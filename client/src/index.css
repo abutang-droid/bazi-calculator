@@ -1,3 +1,10 @@
+/*
+ * 八字排盘 — 水墨金色主题
+ * Design Philosophy: 墨金相融 · 古典文人美学
+ * Color Palette: 深墨黑 + 古铜金 + 烟灰白
+ * Typography: ZCOOL XiaoWei (标题) + Noto Serif SC (正文)
+ */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -40,77 +47,49 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 自定义金色变量 */
+  --color-gold-light: #f0d080;
+  --color-gold: #c8a84b;
+  --color-gold-dark: #8b6914;
+  --color-ink: #0d0d0d;
+  --color-ink-card: rgba(10, 10, 12, 0.82);
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
+  --radius: 0.5rem;
+  --background: oklch(0.08 0.005 60);
+  --foreground: oklch(0.92 0.03 80);
+  --card: oklch(0.10 0.006 60 / 0.85);
+  --card-foreground: oklch(0.88 0.04 80);
+  --popover: oklch(0.12 0.006 60);
+  --popover-foreground: oklch(0.88 0.04 80);
+  --primary: oklch(0.72 0.12 75);
+  --primary-foreground: oklch(0.10 0.005 60);
+  --secondary: oklch(0.18 0.008 60);
+  --secondary-foreground: oklch(0.80 0.04 80);
+  --muted: oklch(0.16 0.006 60);
+  --muted-foreground: oklch(0.60 0.02 75);
+  --accent: oklch(0.72 0.12 75);
+  --accent-foreground: oklch(0.10 0.005 60);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
-}
-
-.dark {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-500);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.85 0.005 65);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.85 0.005 65);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.85 0.005 65);
-  --secondary: oklch(0.24 0.006 286.033);
-  --secondary-foreground: oklch(0.7 0.005 65);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.488 0.243 264.376);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.85 0.005 65);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.488 0.243 264.376);
+  --border: oklch(0.72 0.10 75 / 0.30);
+  --input: oklch(0.72 0.10 75 / 0.15);
+  --ring: oklch(0.72 0.12 75 / 0.5);
+  --chart-1: oklch(0.72 0.12 75);
+  --chart-2: oklch(0.60 0.10 75);
+  --chart-3: oklch(0.50 0.08 75);
+  --chart-4: oklch(0.40 0.06 75);
+  --chart-5: oklch(0.30 0.04 75);
+  --sidebar: oklch(0.10 0.006 60);
+  --sidebar-foreground: oklch(0.88 0.04 80);
+  --sidebar-primary: oklch(0.72 0.12 75);
+  --sidebar-primary-foreground: oklch(0.10 0.005 60);
+  --sidebar-accent: oklch(0.18 0.008 60);
+  --sidebar-accent-foreground: oklch(0.80 0.04 80);
+  --sidebar-border: oklch(0.72 0.10 75 / 0.20);
+  --sidebar-ring: oklch(0.72 0.12 75 / 0.5);
 }
 
 @layer base {
@@ -119,6 +98,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Noto Serif SC', 'SimSun', serif;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -134,24 +114,11 @@
 }
 
 @layer components {
-  /**
-   * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
-   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem; /* 16px - mobile padding */
+    padding-left: 1rem;
     padding-right: 1rem;
   }
 
@@ -162,16 +129,188 @@
 
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem; /* 24px - tablet padding */
+      padding-left: 1.5rem;
       padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem; /* 32px - desktop padding */
+      padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 1280px; /* Standard content width */
+      max-width: 1280px;
     }
   }
+
+  /* 金色渐变文字 */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #f0d080 0%, #c8a84b 40%, #f5e090 70%, #a07820 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* 金色边框 */
+  .border-gold {
+    border-color: rgba(200, 168, 75, 0.5);
+  }
+
+  /* 毛玻璃卡片 */
+  .glass-card {
+    background: rgba(10, 10, 12, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(200, 168, 75, 0.35);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(200,168,75,0.1);
+  }
+
+  /* 金色按钮 */
+  .btn-gold {
+    background: linear-gradient(135deg, #c8a84b 0%, #f0d080 35%, #c8a84b 65%, #8b6914 100%);
+    color: #1a0e00;
+    font-weight: 700;
+    border: 1px solid rgba(200, 168, 75, 0.8);
+    box-shadow: 0 4px 20px rgba(200, 168, 75, 0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .btn-gold:hover {
+    box-shadow: 0 6px 28px rgba(200, 168, 75, 0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+  }
+  .btn-gold:active {
+    transform: scale(0.97) translateY(0);
+    box-shadow: 0 2px 10px rgba(200, 168, 75, 0.3);
+  }
+
+  /* 暗色选项按钮（选中态） */
+  .btn-option-active {
+    background: rgba(200, 168, 75, 0.18);
+    border-color: rgba(200, 168, 75, 0.7);
+    color: #f0d080;
+  }
+
+  /* 暗色选项按钮（未选中态） */
+  .btn-option-inactive {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(200, 168, 75, 0.25);
+    color: rgba(200, 168, 75, 0.55);
+  }
+
+  /* 输入框 */
+  .input-ink {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200, 168, 75, 0.3);
+    color: rgba(240, 208, 128, 0.9);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input-ink::placeholder {
+    color: rgba(200, 168, 75, 0.35);
+  }
+  .input-ink:focus {
+    outline: none;
+    border-color: rgba(200, 168, 75, 0.7);
+    box-shadow: 0 0 0 2px rgba(200, 168, 75, 0.15);
+  }
+
+  /* select 下拉 */
+  .select-ink {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200, 168, 75, 0.3);
+    color: rgba(240, 208, 128, 0.9);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c8a84b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    transition: border-color 0.2s ease;
+  }
+  .select-ink:focus {
+    outline: none;
+    border-color: rgba(200, 168, 75, 0.7);
+    box-shadow: 0 0 0 2px rgba(200, 168, 75, 0.15);
+  }
+  .select-ink option {
+    background: #1a1208;
+    color: #f0d080;
+  }
+
+  /* 分割线 */
+  .divider-gold {
+    border-color: rgba(200, 168, 75, 0.2);
+  }
+
+  /* 标签文字 */
+  .label-gold {
+    color: #c8a84b;
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  /* 模式切换 Tab */
+  .tab-mode-active {
+    background: rgba(200, 168, 75, 0.15);
+    border-bottom: 2px solid #c8a84b;
+    color: #f0d080;
+  }
+  .tab-mode-inactive {
+    border-bottom: 2px solid transparent;
+    color: rgba(200, 168, 75, 0.45);
+  }
+
+  /* 人物 Tab */
+  .person-tab-active {
+    background: rgba(200, 168, 75, 0.18);
+    border: 1px solid rgba(200, 168, 75, 0.6);
+    color: #f0d080;
+  }
+  .person-tab-inactive {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200, 168, 75, 0.2);
+    color: rgba(200, 168, 75, 0.45);
+  }
+
+  /* 古典角饰边框 */
+  .corner-frame {
+    position: relative;
+  }
+  .corner-frame::before,
+  .corner-frame::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: rgba(200, 168, 75, 0.7);
+    border-style: solid;
+  }
+  .corner-frame::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  .corner-frame::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(200, 168, 75, 0.3); border-radius: 2px; }
+
+/* 动画 */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.4s ease both;
 }
