@@ -1,13 +1,14 @@
 /*
  * 八字排盘 — 主页面
  * Design: 水墨山水背景 + 古铜金色文字 + 毛玻璃表单卡片
- * View: form → loading → result (页内切换，无弹窗)
+ * 所有输入均在页内完成，无系统弹窗
  */
 
 import { useState } from "react";
 import { toast } from "sonner";
 import { calcBazi, type BaziResult } from "@/lib/bazi";
 import BaziResultView from "@/components/BaziResult";
+import { WheelPicker, ListPicker } from "@/components/WheelPicker";
 
 // ─── 数据 ─────────────────────────────────────────────────────────────────────
 
@@ -43,39 +44,11 @@ interface PersonForm {
 }
 
 const emptyForm = (): PersonForm => ({
-  name: "", year: "", month: "", day: "", hour: "", minute: "",
+  name: "", year: "1990", month: "01", day: "01", hour: "08", minute: "00",
   gender: "", calendar: "solar", birthplace: "",
 });
 
 type ViewState = "form" | "loading" | "result";
-
-// ─── 子组件：下拉选择 ──────────────────────────────────────────────────────────
-
-function InkSelect({
-  label, value, onChange, options, placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: string[];
-  placeholder?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-xs label-gold">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="select-ink rounded px-2 py-2 text-sm"
-      >
-        <option value="">{placeholder ?? "请选择"}</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 // ─── 子组件：单个人的表单 ──────────────────────────────────────────────────────
 
@@ -86,7 +59,7 @@ function PersonFormPanel({
   onChange: (patch: Partial<PersonForm>) => void;
 }) {
   return (
-    <div className="flex flex-col gap-5 animate-fade-in-up">
+    <div className="flex flex-col gap-5">
       {/* 姓名 */}
       <div className="flex flex-col gap-1.5">
         <label className="flex items-center gap-2 label-gold text-sm">
@@ -104,7 +77,7 @@ function PersonFormPanel({
         />
       </div>
 
-      {/* 出生日期与时间 */}
+      {/* 出生日期与时间 — 滚轮选择器 */}
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2 label-gold text-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -112,12 +85,12 @@ function PersonFormPanel({
           </svg>
           出生日期与时间
         </label>
-        <div className="grid grid-cols-5 gap-1.5">
-          <InkSelect label="年" value={form.year} onChange={(v) => onChange({ year: v })} options={YEARS} />
-          <InkSelect label="月" value={form.month} onChange={(v) => onChange({ month: v })} options={MONTHS} />
-          <InkSelect label="日" value={form.day} onChange={(v) => onChange({ day: v })} options={DAYS} />
-          <InkSelect label="时辰" value={form.hour} onChange={(v) => onChange({ hour: v })} options={HOURS} />
-          <InkSelect label="分钟" value={form.minute} onChange={(v) => onChange({ minute: v })} options={MINUTES} />
+        <div className="flex gap-1.5">
+          <WheelPicker label="年" options={YEARS} value={form.year} onChange={(v) => onChange({ year: v })} />
+          <WheelPicker label="月" options={MONTHS} value={form.month} onChange={(v) => onChange({ month: v })} />
+          <WheelPicker label="日" options={DAYS} value={form.day} onChange={(v) => onChange({ day: v })} />
+          <WheelPicker label="时" options={HOURS} value={form.hour} onChange={(v) => onChange({ hour: v })} />
+          <WheelPicker label="分" options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
         </div>
       </div>
 
@@ -183,7 +156,7 @@ function PersonFormPanel({
         </div>
       </div>
 
-      {/* 出生地 */}
+      {/* 出生地 — 页内列表选择 */}
       <div className="flex flex-col gap-1.5">
         <label className="flex items-center gap-2 label-gold text-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -191,16 +164,12 @@ function PersonFormPanel({
           </svg>
           出生地
         </label>
-        <select
+        <ListPicker
+          options={PROVINCES}
           value={form.birthplace}
-          onChange={(e) => onChange({ birthplace: e.target.value })}
-          className="select-ink rounded px-3 py-2.5 text-sm w-full"
-        >
-          <option value="">请选择出生地</option>
-          {PROVINCES.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </select>
+          onChange={(v) => onChange({ birthplace: v })}
+          placeholder="请选择出生地"
+        />
       </div>
     </div>
   );
@@ -211,7 +180,6 @@ function PersonFormPanel({
 function LoadingView() {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-6 animate-fade-in">
-      {/* 旋转八卦 */}
       <div className="relative w-20 h-20">
         <svg
           width="80" height="80" viewBox="0 0 100 100" fill="none"
@@ -230,7 +198,6 @@ function LoadingView() {
             </g>
           ))}
         </svg>
-        {/* 中心光点 */}
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-3 h-3 rounded-full" style={{ background: "rgba(200,168,75,0.8)", boxShadow: "0 0 12px rgba(200,168,75,0.6)" }} />
         </div>
@@ -264,27 +231,25 @@ export default function Home() {
 
   const handleSubmit = () => {
     const f = forms[0];
-    if (!f.name || !f.year || !f.month || !f.day || !f.hour || !f.minute || !f.gender || !f.birthplace) {
-      toast.error("请完整填写所有信息", {
+    if (!f.name || !f.gender || !f.birthplace) {
+      toast.error("请完整填写姓名、性别和出生地", {
         style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
       });
       return;
     }
     if (mode === "couple") {
       const f2 = forms[1];
-      if (!f2.name || !f2.year || !f2.month || !f2.day || !f2.hour || !f2.minute || !f2.gender || !f2.birthplace) {
-        toast.error("请完整填写第二位的信息", {
+      if (!f2.name || !f2.gender || !f2.birthplace) {
+        toast.error("请完整填写第二位的姓名、性别和出生地", {
           style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
         });
         return;
       }
     }
 
-    // 切换到加载状态
     setView("loading");
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    // 模拟推算延迟，增加仪式感
     setTimeout(() => {
       try {
         const r = calcBazi(
@@ -324,13 +289,12 @@ export default function Home() {
         backgroundRepeat: "no-repeat",
       }}
     >
-      {/* 背景遮罩 */}
       <div className="absolute inset-0 bg-black/25 pointer-events-none" style={{ minHeight: "100%" }} />
 
       <div className="relative z-10 w-full max-w-[420px] mx-auto px-4 py-6 flex flex-col gap-0">
 
-        {/* ── 标题区（始终显示） ── */}
-        <div className="flex flex-col items-center pt-4 pb-6 animate-fade-in-up" style={{ animationDelay: "0ms" }}>
+        {/* ── 标题区 ── */}
+        <div className="flex flex-col items-center pt-4 pb-6 animate-fade-in-up">
           <div className="mb-3 opacity-80">
             <svg width="52" height="52" viewBox="0 0 100 100" fill="none">
               <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.5)" strokeWidth="1.5"/>
@@ -368,9 +332,7 @@ export default function Home() {
         {/* ── 表单视图 ── */}
         {view === "form" && (
           <>
-            {/* 表单卡片 */}
             <div className="glass-card rounded-xl px-5 py-5 animate-fade-in-up corner-frame" style={{ animationDelay: "80ms" }}>
-              {/* 双人合盘时的人物 Tab */}
               {mode === "couple" && (
                 <div className="flex gap-2 mb-5">
                   {(["第一位（TA）", "第二位（TA）"] as const).map((label, idx) => (
@@ -431,7 +393,7 @@ export default function Home() {
               <div className="relative">
                 <div className="absolute -inset-1 rounded-xl opacity-40"
                   style={{ background: "linear-gradient(135deg, rgba(200,168,75,0.6), transparent, rgba(200,168,75,0.6))", padding: "1px" }}>
-                  <div className="w-full h-full rounded-xl" style={{ background: "transparent" }} />
+                  <div className="w-full h-full rounded-xl" />
                 </div>
                 <button
                   type="button"
