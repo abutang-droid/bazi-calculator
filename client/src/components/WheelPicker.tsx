@@ -116,14 +116,14 @@ export function WheelPicker({ options, value, onChange, label, unit }: WheelPick
           className="absolute inset-x-0 top-0 z-10 pointer-events-none"
           style={{
             height: ITEM_HEIGHT * paddingItems,
-            background: "linear-gradient(to bottom, rgba(10,10,12,0.92) 0%, rgba(10,10,12,0.3) 100%)",
+            background: "linear-gradient(to bottom, rgba(5,5,8,0.88) 0%, rgba(5,5,8,0.2) 100%)",
           }}
         />
         <div
           className="absolute inset-x-0 bottom-0 z-10 pointer-events-none"
           style={{
             height: ITEM_HEIGHT * paddingItems,
-            background: "linear-gradient(to top, rgba(10,10,12,0.92) 0%, rgba(10,10,12,0.3) 100%)",
+            background: "linear-gradient(to top, rgba(5,5,8,0.88) 0%, rgba(5,5,8,0.2) 100%)",
           }}
         />
 
