@@ -4,6 +4,163 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord } from "./db";
+import { invokeLLM } from "./_core/llm";
+
+// ─── 八字解读 Prompt 构建 ──────────────────────────────────────────────────────
+
+function buildSingleBaziPrompt(data: Record<string, unknown>): string {
+  const {
+    name, gender, birthStr, riZhu, strength, favorable, unfavorable,
+    wuXing, mingLiSummary, daYun, shensha, shiShen, birthCity, trueSolarNote,
+    year, month, day, hour,
+  } = data as Record<string, unknown>;
+
+  const genderStr = gender === "male" ? "男" : "女";
+  const wxObj = wuXing as Record<string, number> | undefined;
+  const wxStr = wxObj
+    ? Object.entries(wxObj).map(([k, v]) => `${k}${v}`).join("、")
+    : "";
+
+  const favArr = Array.isArray(favorable) ? (favorable as string[]).join("、") : "";
+  const unfavArr = Array.isArray(unfavorable) ? (unfavorable as string[]).join("、") : "";
+
+  const pillars = [year, month, day, hour] as Array<{ tg: string; dz: string; naYin?: string } | undefined>;
+  const pillarLabels = ["年柱", "月柱", "日柱", "时柱"];
+  const pillarStr = pillars
+    .map((p, i) => p ? `${pillarLabels[i]}：${p.tg}${p.dz}（${p.naYin ?? ""}）` : "")
+    .filter(Boolean)
+    .join("，");
+
+  const dyArr = Array.isArray(daYun) ? (daYun as Array<{ age: number; ganzhi: string; startYear: number }>) : [];
+  const dyStr = dyArr.slice(0, 6).map(d => `${d.age}岁起 ${d.ganzhi}（${d.startYear}年）`).join("；");
+
+  const ssObj = shensha as Record<string, string[]> | undefined;
+  const ssStr = ssObj
+    ? Object.entries(ssObj).filter(([, v]) => v.length > 0).map(([k, v]) => `${k}：${v.join("、")}`).join("；")
+    : "";
+
+  const stObj = shiShen as Record<string, string> | undefined;
+  const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
+
+  const summaryObj = mingLiSummary as Record<string, string> | undefined;
+
+  return `你是一位融合传统命理与现代心理学的东方神秘学顾问，擅长将八字命理转化为温暖、有洞察力的人生指引。
+
+请根据以下八字排盘数据，为${name}（${genderStr}）撰写一份**个性化 AI 解读报告**。
+
+## 排盘数据
+
+- **姓名**：${name}（${genderStr}）
+- **出生信息**：${birthStr}${birthCity ? `，出生地：${birthCity}` : ""}${trueSolarNote ? `（${trueSolarNote}）` : ""}
+- **四柱**：${pillarStr}
+- **日柱**：${riZhu}
+- **日主强弱**：${strength}
+- **五行分布**：${wxStr}
+- **喜用神**：${favArr}
+- **忌神**：${unfavArr}
+- **十神**：${stStr}
+- **神煞**：${ssStr}
+- **大运**：${dyStr}
+${summaryObj?.overview ? `- **命理概述**：${summaryObj.overview}` : ""}
+${summaryObj?.character ? `- **性格特质**：${summaryObj.character}` : ""}
+${summaryObj?.career ? `- **事业方向**：${summaryObj.career}` : ""}
+${summaryObj?.relationship ? `- **感情婚姻**：${summaryObj.relationship}` : ""}
+${summaryObj?.wealth ? `- **财运格局**：${summaryObj.wealth}` : ""}
+${summaryObj?.health ? `- **健康提示**：${summaryObj.health}` : ""}
+
+## 报告要求
+
+请按以下结构撰写，语言温暖、有深度，避免机械罗列，结合现代心理学视角给出实用建议：
+
+### 命盘总览
+用 2-3 段话描述整体命局特点，日主的能量状态，以及这个人的核心生命主题。
+
+### 性格与天赋
+从日柱、十神、五行分布解读性格底色、核心优势与潜在挑战。
+
+### 事业与财富
+结合喜用神、大运走势，分析适合的发展方向、财富模式与当前大运机遇。
+
+### 感情与关系
+从夫妻宫、感情星解读感情模式、关系中的需求与成长方向。
+
+### 健康与能量管理
+根据五行偏颇，给出身体关注重点与日常调养建议。
+
+### 近期大运指引
+结合当前所走大运，给出未来 3-5 年的重点方向与行动建议。
+
+### 给${name}的一句话
+用一句富有诗意且充满力量的话，总结这个命盘的核心启示。
+
+---
+*注：本报告结合传统命理与现代心理学，仅供参考，不构成任何决策依据。*`;
+}
+
+function buildDoubleBaziPrompt(data: Record<string, unknown>): string {
+  const { person1, person2, score, rating, scoreDetails } = data as {
+    person1: Record<string, unknown>;
+    person2: Record<string, unknown>;
+    score: number;
+    rating: string;
+    scoreDetails: Array<{ label: string; score: number; detail: string }>;
+  };
+
+  const p1 = person1;
+  const p2 = person2;
+  const detailStr = (scoreDetails || [])
+    .map(d => `${d.label}（${d.score}分）：${d.detail}`)
+    .join("\n- ");
+
+  return `你是一位融合传统命理与现代心理学的东方神秘学顾问，擅长将合盘分析转化为温暖、有洞察力的关系指引。
+
+请根据以下双人合盘数据，撰写一份**个性化合盘解读报告**。
+
+## 合盘数据
+
+**${p1.name}（${p1.gender === "male" ? "男" : "女"}）**
+- 日柱：${p1.riZhu}，日主强弱：${p1.strength}
+- 五行：${p1.wuXing ? Object.entries(p1.wuXing as Record<string, number>).map(([k, v]) => `${k}${v}`).join("、") : ""}
+- 喜用神：${Array.isArray(p1.favorable) ? (p1.favorable as string[]).join("、") : ""}
+
+**${p2.name}（${p2.gender === "male" ? "男" : "女"}）**
+- 日柱：${p2.riZhu}，日主强弱：${p2.strength}
+- 五行：${p2.wuXing ? Object.entries(p2.wuXing as Record<string, number>).map(([k, v]) => `${k}${v}`).join("、") : ""}
+- 喜用神：${Array.isArray(p2.favorable) ? (p2.favorable as string[]).join("、") : ""}
+
+**合盘总分**：${score}分（${rating}）
+
+**各维度评分**：
+- ${detailStr}
+
+## 报告要求
+
+请按以下结构撰写，语言温暖、有洞察力，从命理与心理学双重视角解读这段关系：
+
+### 缘分总评
+用 2-3 段话描述两人的整体缘分质量，命盘的契合点与互补之处。
+
+### 五行与能量互动
+分析两人五行如何相互影响，谁给谁带来能量，谁在关系中更需要被滋养。
+
+### 性格互动模式
+从日柱、十神解读两人的性格碰撞，相处中的默契与摩擦点。
+
+### 感情与婚姻展望
+结合合盘评分，分析这段关系的长期发展潜力、需要共同努力的方向。
+
+### 关系中的成长功课
+每个人在这段关系中能学到什么，如何让彼此都成为更好的人。
+
+### 给两人的建议
+3 条具体、可操作的相处建议，帮助两人扬长避短、深化连接。
+
+### 一句话总结
+用一句富有诗意的话，概括这段缘分的核心主题。
+
+---
+*注：本报告结合传统命理与现代心理学，仅供参考，不构成任何决策依据。*`;
+}
 
 export const appRouter = router({
   system: systemRouter,
@@ -17,6 +174,32 @@ export const appRouter = router({
   }),
 
   bazi: router({
+    /** AI 解读（公开接口，无需登录） */
+    analyze: publicProcedure
+      .input(z.object({
+        type: z.enum(["single", "couple"]),
+        resultData: z.record(z.string(), z.unknown()),
+      }))
+      .mutation(async ({ input }) => {
+        const prompt = input.type === "single"
+          ? buildSingleBaziPrompt(input.resultData)
+          : buildDoubleBaziPrompt(input.resultData);
+
+        const response = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: "你是一位专业的东方命理与现代心理学融合顾问，以温暖、有深度的方式为用户提供个性化的命理解读。请用中文撰写，语言流畅优美，避免机械罗列，注重情感共鸣与实用价值。",
+            },
+            { role: "user", content: prompt },
+          ],
+        });
+
+        const content = response.choices?.[0]?.message?.content;
+        if (!content) throw new Error("LLM 返回内容为空");
+        return { report: content };
+      }),
+
     /** 保存排盘记录（需登录） */
     saveRecord: protectedProcedure
       .input(z.object({

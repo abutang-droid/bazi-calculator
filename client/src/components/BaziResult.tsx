@@ -2,8 +2,10 @@
  * 八字排盘结果组件 v2
  * 墨金风格：命盘表格 + 五行柱状图 + 身强弱 + 喜忌神 + 神煞 + 大运 + 双人合盘
  */
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { toast } from "sonner";
+import { Streamdown } from "streamdown";
+import { trpc } from "@/lib/trpc";
 import {
   SingleBaziResult, DoubleBaziResult, ScoreDimension,
   DailyFortune,
@@ -851,6 +853,159 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
   );
 }
 
+// ── 打字机动画 Hook ──────────────────────────────────────────────────────────
+function useTypewriter(text: string | undefined, speed = 18) {
+  const [displayed, setDisplayed] = useState("");
+
+  useEffect(() => {
+    if (!text) {
+      setDisplayed("");
+      return;
+    }
+    // Reset to empty immediately when new text arrives
+    setDisplayed("");
+    let i = 0;
+    const interval = setInterval(() => {
+      i += 3; // advance 3 chars per tick for snappy feel
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) clearInterval(interval);
+    }, speed);
+    return () => clearInterval(interval);
+  }, [text, speed]);
+
+  return displayed;
+}
+
+// ── AI 解读面板 ──────────────────────────────────────────────────────────────
+function AIAnalysisPanel({
+  resultData,
+  type,
+}: {
+  resultData: Record<string, unknown>;
+  type: "single" | "couple";
+}) {
+  const [open, setOpen] = useState(false);
+  const analyzeMutation = trpc.bazi.analyze.useMutation({
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    onSuccess: () => {},  // triggers re-render for typewriter
+    onError: (err) => {
+      toast.error("AI 解读失败：" + err.message);
+    },
+  });
+
+  const reportText = analyzeMutation.data?.report ? String(analyzeMutation.data.report) : undefined;
+  const displayedReport = useTypewriter(reportText);
+
+  const handleAnalyze = () => {
+    if (!open) setOpen(true);
+    if (!analyzeMutation.data && !analyzeMutation.isPending) {
+      analyzeMutation.mutate({ type, resultData });
+    }
+  };
+
+  return (
+    <div className="rounded-sm overflow-hidden" style={{ border: `1px solid rgba(200,168,75,0.22)`, background: "rgba(14,10,4,0.88)" }}>
+      {/* 按钮 */}
+      <button
+        type="button"
+        onClick={handleAnalyze}
+        className="w-full py-3 flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
+        style={{
+          background: open
+            ? "rgba(200,168,75,0.08)"
+            : "linear-gradient(135deg, rgba(92,64,16,0.9) 0%, rgba(168,136,42,0.9) 50%, rgba(92,64,16,0.9) 100%)",
+          color: open ? "rgba(200,168,75,0.7)" : "#1a0e00",
+          fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+          fontSize: "0.9rem",
+          fontWeight: 700,
+          letterSpacing: "0.22em",
+          borderBottom: open ? `1px solid rgba(200,168,75,0.15)` : "none",
+        }}
+      >
+        {/* 星盘图标 */}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="2" x2="12" y2="6"/>
+          <line x1="12" y1="18" x2="12" y2="22"/>
+          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+          <line x1="2" y1="12" x2="6" y2="12"/>
+          <line x1="18" y1="12" x2="22" y2="12"/>
+          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+        </svg>
+        {analyzeMutation.isPending
+          ? "正在推演 · 请稍候…"
+          : analyzeMutation.data
+          ? "AI 解读报告"
+          : "✦ AI 深度解读"}
+      </button>
+
+      {/* 报告内容 */}
+      {open && (
+        <div className="px-4 py-4">
+          {analyzeMutation.isPending && (
+            <div className="flex flex-col items-center gap-4 py-8">
+              {/* 旋转太极动画 */}
+              <svg
+                width="48" height="48" viewBox="0 0 100 100" fill="none"
+                className="animate-spin"
+                style={{ animationDuration: "3s" }}
+              >
+                <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.3)" strokeWidth="2"/>
+                <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(200,168,75,0.12)"/>
+                <circle cx="50" cy="27" r="11.5" fill="rgba(200,168,75,0.12)"/>
+                <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)"/>
+                <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.8)"/>
+                <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.25)"/>
+              </svg>
+              <p style={{ color: "rgba(200,168,75,0.55)", fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", fontSize: "0.8rem", letterSpacing: "0.3em" }}>
+                天机推演中…
+              </p>
+            </div>
+          )}
+          {analyzeMutation.data && (
+            <div
+              className="prose prose-sm max-w-none"
+              style={{
+                color: "rgba(200,168,75,0.82)",
+                fontSize: "0.8125rem",
+                lineHeight: 1.9,
+                fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
+              }}
+            >
+              <Streamdown>{displayedReport}</Streamdown>
+              {/* 光标闪烁：打字进行中显示 */}
+              {displayedReport.length < (reportText?.length ?? 0) && (
+                <span
+                  className="inline-block w-0.5 h-4 ml-0.5 align-middle"
+                  style={{
+                    background: "rgba(200,168,75,0.7)",
+                    animation: "blink 0.8s step-end infinite",
+                  }}
+                />
+              )}
+            </div>
+          )}
+          {analyzeMutation.isError && (
+            <div className="py-4 text-center">
+              <p style={{ color: "rgba(248,113,113,0.7)", fontSize: "0.8rem" }}>解读失败，请重试</p>
+              <button
+                type="button"
+                onClick={() => analyzeMutation.mutate({ type, resultData })}
+                className="mt-3 px-4 py-1.5 rounded-sm text-xs transition-all active:scale-95"
+                style={{ border: "1px solid rgba(200,168,75,0.3)", color: "rgba(200,168,75,0.6)" }}
+              >
+                重新解读
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const [unlocked, setUnlocked] = useState(false);
@@ -901,6 +1056,11 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       )}
       {/* 今日运势——免费展示，无需解锁 */}
       <DailyFortuneCard fortune={dailyFortune} />
+      {/* AI 深度解读——免费展示，无需解锁 */}
+      <AIAnalysisPanel
+        resultData={result as unknown as Record<string, unknown>}
+        type="single"
+      />
       {/* 已解锁后底部按钮区 */}
       {unlocked && (
         <div className="flex flex-col gap-3 pt-2">
@@ -1056,6 +1216,11 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </SectionCard>
+      {/* AI 深度解读——免费展示 */}
+      <AIAnalysisPanel
+        resultData={result as unknown as Record<string, unknown>}
+        type="couple"
+      />
       {/* 两人命盘 — 计费墙控制 */}
       {unlocked ? (
         <>

@@ -17,3 +17,13 @@
 - [x] 前端：历史记录页面 /history（查看/删除排盘，五行分布可视化）
 - [x] 注册 /history 路由到 App.tsx
 - [x] 编写 vitest 测试（8 个测试全部通过）
+
+## AI 解读功能
+- [x] 后端：添加 bazi.analyze tRPC 接口（publicProcedure，接收排盘结果，调用 LLM 生成解读）
+- [x] 后端：设计八字解读 prompt（单人/双人两种模板）
+- [x] 前端：BaziResult.tsx 中 SingleBaziResultView 添加 AI 解读按钮
+- [x] 前端：DoubleBaziResultView 添加 AI 解读按钮
+- [x] 前端：AI 解读报告展示面板（墓金风格，Streamdown 渲染 Markdown）
+- [x] 前端：加载状态动画（太极旋转）
+- [x] 前端：报告展示添加打字机动画（报告内容逐字显示 + 金色光标闪烁）
+- [x] TypeScript 零错误，8 个测试全部通过
