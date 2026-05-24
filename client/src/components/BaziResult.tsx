@@ -978,7 +978,38 @@ function getSectionIcon(title: string): React.ReactElement {
   return SECTION_ICONS.default;
 }
 
-/** 单节折叠卡片 */
+/** 从内容中提取关键词标签 */
+function extractKeywords(content: string): string[] {
+  const matches: string[] = [];
+  const quoted = content.match(/[「」『』【】]([^「」『』【】]{2,8})[「」『』【】]/g);
+  if (quoted) {
+    quoted.slice(0, 3).forEach(m => {
+      const inner = m.replace(/[「」『』【】]/g, "").trim();
+      if (inner) matches.push(inner);
+    });
+  }
+  if (matches.length < 2) {
+    const firstLine = content.split("\n")[0];
+    const words = firstLine.match(/[\u4e00-\u9fa5]{2,4}/g);
+    if (words) {
+      words.slice(0, 3 - matches.length).forEach(w => {
+        if (!matches.includes(w)) matches.push(w);
+      });
+    }
+  }
+  return matches.slice(0, 3);
+}
+
+/** 从内容中提取引言（第一句话） */
+function extractQuote(content: string): string {
+  const firstSentence = content.split(/[。！？\n]/)[0];
+  if (firstSentence && firstSentence.length >= 8 && firstSentence.length <= 40) {
+    return firstSentence.trim();
+  }
+  return "";
+}
+
+/** 单节折叠卡片 — 视觉升级版 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
   G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast,
@@ -995,26 +1026,40 @@ function SectionCard({
   SERIF: string;
   isLast: boolean;
 }) {
+  const keywords = extractKeywords(content);
+  const quote = extractQuote(content);
+
+  const sectionAccents = [
+    "rgba(200,168,75,0.12)",
+    "rgba(100,160,200,0.08)",
+    "rgba(180,140,60,0.10)",
+    "rgba(200,80,100,0.07)",
+    "rgba(80,180,120,0.07)",
+    "rgba(160,100,200,0.07)",
+    "rgba(200,168,75,0.08)",
+  ];
+  const accentBg = sectionAccents[index % sectionAccents.length];
+
   return (
-    <div style={{ borderBottom: isLast ? "none" : `1px solid ${G_FAINT}` }}>
-      {/* 节标题栏（点击折叠/展开） */}
+    <div style={{ borderBottom: isLast ? "none" : `1px solid ${G_FAINT}`, transition: "background 0.3s ease" }}>
+      {/* 节标题栏 */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center gap-3 px-4 py-3 transition-all duration-150 active:scale-[0.99]"
+        className="w-full flex items-center gap-3 px-4 py-3.5 transition-all duration-200 active:scale-[0.99]"
         style={{
           background: isOpen
-            ? `linear-gradient(90deg, rgba(200,168,75,0.08) 0%, transparent 100%)`
+            ? `linear-gradient(90deg, ${accentBg} 0%, rgba(200,168,75,0.03) 60%, transparent 100%)`
             : "transparent",
           textAlign: "left",
         }}
       >
-        {/* 序号 */}
+        {/* 序号圆圈 */}
         <span
           style={{
             flexShrink: 0,
-            width: 20,
-            height: 20,
+            width: 22,
+            height: 22,
             borderRadius: "50%",
             border: `1px solid ${isOpen ? G_MID : G_FAINT}`,
             display: "flex",
@@ -1023,7 +1068,9 @@ function SectionCard({
             fontSize: "0.6rem",
             color: isOpen ? G_MID : "rgba(200,168,75,0.4)",
             fontFamily: SERIF,
-            transition: "all 0.2s",
+            background: isOpen ? "rgba(200,168,75,0.08)" : "transparent",
+            transition: "all 0.25s",
+            boxShadow: isOpen ? `0 0 8px rgba(200,168,75,0.15)` : "none",
           }}
         >
           {index + 1}
@@ -1032,20 +1079,41 @@ function SectionCard({
         <span style={{ color: isOpen ? G_MID : "rgba(200,168,75,0.45)", flexShrink: 0, transition: "color 0.2s" }}>
           {getSectionIcon(title)}
         </span>
-        {/* 标题 */}
-        <span
-          style={{
-            flex: 1,
-            fontFamily: SERIF,
-            fontSize: "0.8125rem",
-            fontWeight: 600,
-            letterSpacing: "0.12em",
-            color: isOpen ? "rgba(240,208,128,0.9)" : G_DIM,
-            transition: "color 0.2s",
-          }}
-        >
-          {title}
-        </span>
+        {/* 标题 + 关键词标签 */}
+        <div className="flex flex-col gap-1" style={{ flex: 1, minWidth: 0 }}>
+          <span
+            style={{
+              fontFamily: SERIF,
+              fontSize: "0.8125rem",
+              fontWeight: 600,
+              letterSpacing: "0.12em",
+              color: isOpen ? "rgba(240,208,128,0.95)" : G_DIM,
+              transition: "color 0.2s",
+            }}
+          >
+            {title}
+          </span>
+          {!isOpen && keywords.length > 0 && (
+            <div className="flex gap-1 flex-wrap">
+              {keywords.map((kw, i) => (
+                <span
+                  key={i}
+                  style={{
+                    fontSize: "0.58rem",
+                    padding: "1px 6px",
+                    border: `1px solid rgba(200,168,75,0.2)`,
+                    color: "rgba(200,168,75,0.45)",
+                    fontFamily: SERIF,
+                    letterSpacing: "0.08em",
+                    background: "rgba(200,168,75,0.04)",
+                  }}
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         {/* 展开/收起箭头 */}
         <svg
           width="12" height="12" viewBox="0 0 24 24" fill="none"
@@ -1064,13 +1132,51 @@ function SectionCard({
       {/* 节内容（展开时显示） */}
       {isOpen && (
         <div
-          className="px-5 pb-4 pt-1"
-          style={{
-            background: `linear-gradient(180deg, rgba(200,168,75,0.03) 0%, transparent 100%)`,
-          }}
+          className="px-4 pb-5 pt-2"
+          style={{ background: `linear-gradient(180deg, ${accentBg} 0%, transparent 40%)` }}
         >
-          {/* 左侧细金线 */}
-          <div style={{ position: "relative", paddingLeft: "0.875rem" }}>
+          {/* 引言高亮框 */}
+          {quote && (
+            <div
+              className="mb-3"
+              style={{
+                padding: "0.625rem 0.875rem",
+                borderLeft: `2px solid ${G_MID}`,
+                background: "rgba(200,168,75,0.06)",
+                position: "relative",
+              }}
+            >
+              <span
+                style={{
+                  position: "absolute",
+                  top: -6,
+                  left: 8,
+                  fontSize: "1.5rem",
+                  color: "rgba(200,168,75,0.25)",
+                  fontFamily: "Georgia, serif",
+                  lineHeight: 1,
+                }}
+              >
+                "
+              </span>
+              <p
+                style={{
+                  fontFamily: SERIF,
+                  fontSize: "0.78rem",
+                  color: "rgba(240,208,128,0.8)",
+                  lineHeight: 1.7,
+                  letterSpacing: "0.06em",
+                  fontStyle: "italic",
+                  margin: 0,
+                }}
+              >
+                {quote}
+              </p>
+            </div>
+          )}
+
+          {/* 正文内容 */}
+          <div style={{ position: "relative", paddingLeft: "0.5rem" }}>
             <div
               style={{
                 position: "absolute",
@@ -1078,27 +1184,51 @@ function SectionCard({
                 top: 4,
                 bottom: 4,
                 width: 1,
-                background: `linear-gradient(to bottom, ${G_FAINT}, rgba(200,168,75,0.35) 40%, rgba(200,168,75,0.35) 60%, ${G_FAINT})`,
+                background: `linear-gradient(to bottom, transparent, rgba(200,168,75,0.3) 20%, rgba(200,168,75,0.3) 80%, transparent)`,
               }}
             />
             <div
-              className="prose prose-sm max-w-none"
               style={{
-                color: "rgba(240,208,128,0.75)",
+                color: "rgba(240,208,128,0.78)",
                 fontSize: "0.8rem",
-                lineHeight: 1.95,
+                lineHeight: 2.0,
                 fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
+                letterSpacing: "0.04em",
               }}
             >
               <Streamdown>{content}</Streamdown>
             </div>
           </div>
+
+          {/* 底部关键词标签 */}
+          {keywords.length > 0 && (
+            <div className="flex gap-1.5 flex-wrap mt-3 pt-3" style={{ borderTop: `1px solid rgba(200,168,75,0.1)` }}>
+              <span style={{ fontSize: "0.58rem", color: "rgba(200,168,75,0.35)", fontFamily: SERIF, letterSpacing: "0.1em", alignSelf: "center" }}>
+                关键词
+              </span>
+              {keywords.map((kw, i) => (
+                <span
+                  key={i}
+                  style={{
+                    fontSize: "0.6rem",
+                    padding: "2px 8px",
+                    border: `1px solid rgba(200,168,75,0.3)`,
+                    color: "rgba(200,168,75,0.65)",
+                    fontFamily: SERIF,
+                    letterSpacing: "0.1em",
+                    background: "rgba(200,168,75,0.06)",
+                  }}
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
-
 
 
 function AIAnalysisPanel({
@@ -1255,17 +1385,54 @@ function AIAnalysisPanel({
             <div>
               {/* 装饰标题区 */}
               <div
-                className="flex flex-col items-center gap-2.5 py-5"
+                className="flex flex-col items-center gap-3 py-6"
                 style={{
                   borderBottom: `1px solid ${G_FAINT}`,
-                  background: "linear-gradient(180deg, rgba(200,168,75,0.04) 0%, transparent 100%)",
+                  background: "linear-gradient(180deg, rgba(200,168,75,0.06) 0%, rgba(200,168,75,0.01) 100%)",
+                  position: "relative",
+                  overflow: "hidden",
                 }}
               >
-                <BaguaDecor size={34} opacity={0.5} />
-                <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.62rem", letterSpacing: "0.55em" }}>
-                  命 理 解 读 报 告
-                </p>
+                {/* 背景装饰圆 */}
+                <div style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                  width: 120,
+                  height: 120,
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle, rgba(200,168,75,0.06) 0%, transparent 70%)",
+                  pointerEvents: "none",
+                }} />
+                <BaguaDecor size={40} opacity={0.6} />
+                <div className="flex flex-col items-center gap-1">
+                  <p style={{ color: "rgba(240,208,128,0.85)", fontFamily: SERIF, fontSize: "0.68rem", letterSpacing: "0.6em", fontWeight: 600 }}>
+                    命 理 解 读 报 告
+                  </p>
+                  <p style={{ color: "rgba(200,168,75,0.35)", fontFamily: SERIF, fontSize: "0.55rem", letterSpacing: "0.3em" }}>
+                    AI · 天干地支 · 五行八卦
+                  </p>
+                </div>
                 <GoldDivider />
+                {/* 报告概览：节数统计 */}
+                <div className="flex items-center gap-3">
+                  {(sections || []).slice(0, 6).map((sec, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col items-center gap-0.5 cursor-pointer transition-opacity hover:opacity-100"
+                      style={{ opacity: openSections.has(i) ? 1 : 0.4 }}
+                      onClick={() => toggleSection(i)}
+                    >
+                      <span style={{ color: openSections.has(i) ? G_MID : "rgba(200,168,75,0.4)", transition: "color 0.2s" }}>
+                        {getSectionIcon(sec.title)}
+                      </span>
+                      <span style={{ fontSize: "0.5rem", color: "rgba(200,168,75,0.4)", fontFamily: SERIF, letterSpacing: "0.05em" }}>
+                        {sec.title.slice(0, 2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* 分节折叠列表 */}
