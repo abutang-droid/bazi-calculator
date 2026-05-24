@@ -877,6 +877,42 @@ function useTypewriter(text: string | undefined, speed = 18) {
 }
 
 // ── AI 解读面板 ──────────────────────────────────────────────────────────────
+
+/** 八卦装饰符 SVG */
+function BaguaDecor({ size = 20, opacity = 0.35 }: { size?: number; opacity?: number }) {
+  const degs = [0,45,90,135,180,225,270,315];
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" style={{ opacity }}>
+      <circle cx="50" cy="50" r="44" stroke="rgba(200,168,75,1)" strokeWidth="2"/>
+      <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(200,168,75,0.25)"/>
+      <circle cx="50" cy="28" r="11" fill="rgba(200,168,75,0.2)" />
+      <circle cx="50" cy="72" r="11" fill="rgba(200,168,75,0.08)" />
+      <circle cx="50" cy="28" r="4" fill="rgba(200,168,75,0.9)" />
+      <circle cx="50" cy="72" r="4" fill="rgba(200,168,75,0.3)" />
+      {degs.map((deg, i) => (
+        <g key={i} transform={`rotate(${deg} 50 50)`}>
+          <line x1="50" y1="2" x2="50" y2="10" stroke="rgba(200,168,75,1)" strokeWidth="2.5" strokeLinecap="round"/>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** 装饰分隔线 */
+function GoldDivider() {
+  return (
+    <div className="flex items-center justify-center gap-1.5">
+      {[0,1,2,3,4].map(i => (
+        <div key={i} style={{
+          width: i === 2 ? 18 : i === 1 || i === 3 ? 7 : 3,
+          height: 1,
+          background: i === 2 ? "rgba(200,168,75,0.7)" : "rgba(200,168,75,0.22)",
+        }} />
+      ))}
+    </div>
+  );
+}
+
 function AIAnalysisPanel({
   resultData,
   type,
@@ -887,7 +923,7 @@ function AIAnalysisPanel({
   const [open, setOpen] = useState(false);
   const analyzeMutation = trpc.bazi.analyze.useMutation({
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    onSuccess: () => {},  // triggers re-render for typewriter
+    onSuccess: () => {},
     onError: (err) => {
       toast.error("AI 解读失败：" + err.message);
     },
@@ -895,6 +931,7 @@ function AIAnalysisPanel({
 
   const reportText = analyzeMutation.data?.report ? String(analyzeMutation.data.report) : undefined;
   const displayedReport = useTypewriter(reportText);
+  const isTyping = displayedReport.length < (reportText?.length ?? 0);
 
   const handleAnalyze = () => {
     if (!open) setOpen(true);
@@ -903,98 +940,214 @@ function AIAnalysisPanel({
     }
   };
 
+  const G_MID = "#c8a84b";
+  const G_DIM = "rgba(200,168,75,0.6)";
+  const G_FAINT = "rgba(200,168,75,0.22)";
+  const G_GHOST = "rgba(200,168,75,0.10)";
+  const SERIF = "'ZCOOL XiaoWei','Noto Serif SC',serif";
+
   return (
-    <div className="rounded-sm overflow-hidden" style={{ border: `1px solid rgba(200,168,75,0.22)`, background: "rgba(14,10,4,0.88)" }}>
-      {/* 按钮 */}
+    <div
+      className="overflow-hidden"
+      style={{
+        border: `1px solid ${G_FAINT}`,
+        background: "rgba(10,8,4,0.95)",
+        boxShadow: open
+          ? "0 0 40px rgba(200,168,75,0.06), inset 0 0 60px rgba(200,168,75,0.02)"
+          : "none",
+        transition: "box-shadow 0.4s ease",
+      }}
+    >
+      {/* ── 解锁按钮 ── */}
       <button
         type="button"
         onClick={handleAnalyze}
-        className="w-full py-3 flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
+        className="w-full flex items-center justify-center gap-3 transition-all duration-200 active:scale-[0.98]"
         style={{
+          padding: "0.875rem 1rem",
           background: open
-            ? "rgba(200,168,75,0.08)"
-            : "linear-gradient(135deg, rgba(92,64,16,0.9) 0%, rgba(168,136,42,0.9) 50%, rgba(92,64,16,0.9) 100%)",
-          color: open ? "rgba(200,168,75,0.7)" : "#1a0e00",
-          fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
-          fontSize: "0.9rem",
-          fontWeight: 700,
-          letterSpacing: "0.22em",
-          borderBottom: open ? `1px solid rgba(200,168,75,0.15)` : "none",
+            ? "linear-gradient(180deg, rgba(200,168,75,0.06) 0%, transparent 100%)"
+            : "linear-gradient(135deg, #3d2a08 0%, #7a5c1e 30%, #c8a84b 50%, #7a5c1e 70%, #3d2a08 100%)",
+          color: open ? G_DIM : "#0e0c09",
+          fontFamily: SERIF,
+          fontSize: "0.875rem",
+          fontWeight: 800,
+          letterSpacing: "0.28em",
+          borderBottom: open ? `1px solid ${G_FAINT}` : "none",
         }}
       >
-        {/* 星盘图标 */}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="2" x2="12" y2="6"/>
-          <line x1="12" y1="18" x2="12" y2="22"/>
-          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
-          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
-          <line x1="2" y1="12" x2="6" y2="12"/>
-          <line x1="18" y1="12" x2="22" y2="12"/>
-          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
-          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
-        </svg>
-        {analyzeMutation.isPending
-          ? "正在推演 · 请稍候…"
-          : analyzeMutation.data
-          ? "AI 解读报告"
-          : "✦ AI 深度解读"}
+        {/* 左装饰线 */}
+        {!open && (
+          <span style={{ flex: 1, height: "1px", background: "linear-gradient(to right, transparent, rgba(14,12,9,0.5))" }} />
+        )}
+        {/* 图标 */}
+        {analyzeMutation.isPending ? (
+          <svg width="16" height="16" viewBox="0 0 100 100" fill="none" className="animate-spin" style={{ animationDuration: "2s", opacity: 0.8 }}>
+            <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="rgba(14,12,9,0.6)"/>
+            <circle cx="50" cy="31" r="7" fill="rgba(14,12,9,0.8)"/>
+            <circle cx="50" cy="69" r="7" fill="rgba(14,12,9,0.3)"/>
+            <circle cx="50" cy="31" r="3" fill="rgba(14,12,9,1)"/>
+            <circle cx="50" cy="69" r="3" fill="rgba(14,12,9,0.5)"/>
+          </svg>
+        ) : open ? (
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={G_DIM} strokeWidth="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v4l3 3"/>
+          </svg>
+        ) : (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0e0c09" strokeWidth="1.8">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        )}
+        <span>
+          {analyzeMutation.isPending
+            ? "天机推演中…"
+            : analyzeMutation.data
+            ? "AI 解读报告"
+            : "AI 深度解读"}
+        </span>
+        {/* 右装饰线 */}
+        {!open && (
+          <span style={{ flex: 1, height: "1px", background: "linear-gradient(to left, transparent, rgba(14,12,9,0.5))" }} />
+        )}
       </button>
 
-      {/* 报告内容 */}
+      {/* ── 内容区 ── */}
       {open && (
-        <div className="px-4 py-4">
+        <div>
+          {/* 加载中状态 */}
           {analyzeMutation.isPending && (
-            <div className="flex flex-col items-center gap-4 py-8">
-              {/* 旋转太极动画 */}
-              <svg
-                width="48" height="48" viewBox="0 0 100 100" fill="none"
-                className="animate-spin"
-                style={{ animationDuration: "3s" }}
-              >
-                <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.3)" strokeWidth="2"/>
-                <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(200,168,75,0.12)"/>
-                <circle cx="50" cy="27" r="11.5" fill="rgba(200,168,75,0.12)"/>
-                <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)"/>
-                <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.8)"/>
-                <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.25)"/>
-              </svg>
-              <p style={{ color: "rgba(200,168,75,0.55)", fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", fontSize: "0.8rem", letterSpacing: "0.3em" }}>
-                天机推演中…
-              </p>
+            <div className="flex flex-col items-center gap-5 py-10">
+              {/* 双圈旋转动画 */}
+              <div className="relative" style={{ width: 64, height: 64 }}>
+                {/* 外圈虚线慢转 */}
+                <svg width="64" height="64" viewBox="0 0 100 100" fill="none"
+                  className="absolute inset-0 animate-spin"
+                  style={{ animationDuration: "8s", animationTimingFunction: "linear" }}
+                >
+                  <circle cx="50" cy="50" r="46" stroke={G_FAINT} strokeWidth="1" strokeDasharray="4 7"/>
+                </svg>
+                {/* 内圈太极快转 */}
+                <svg width="64" height="64" viewBox="0 0 100 100" fill="none"
+                  className="absolute inset-0 animate-spin"
+                  style={{ animationDuration: "3s", animationTimingFunction: "linear" }}
+                >
+                  <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="rgba(200,168,75,0.15)"/>
+                  <circle cx="50" cy="31" r="9.5" fill="rgba(200,168,75,0.12)"/>
+                  <circle cx="50" cy="69" r="9.5" fill="rgba(200,168,75,0.04)"/>
+                  <circle cx="50" cy="31" r="3.5" fill="rgba(200,168,75,0.85)"/>
+                  <circle cx="50" cy="69" r="3.5" fill="rgba(200,168,75,0.25)"/>
+                </svg>
+                {/* 中心光点 */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div style={{ width: 6, height: 6, borderRadius: "50%", background: G_MID, boxShadow: `0 0 12px ${G_MID}` }} />
+                </div>
+              </div>
+              <div className="text-center">
+                <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.8rem", letterSpacing: "0.4em" }}>
+                  天机推演中
+                </p>
+                <p style={{ color: "rgba(200,168,75,0.3)", fontSize: "0.68rem", marginTop: "0.25rem", letterSpacing: "0.2em" }}>
+                  天干地支 · 五行流转
+                </p>
+              </div>
             </div>
           )}
+
+          {/* 报告内容 */}
           {analyzeMutation.data && (
-            <div
-              className="prose prose-sm max-w-none"
-              style={{
-                color: "rgba(200,168,75,0.82)",
-                fontSize: "0.8125rem",
-                lineHeight: 1.9,
-                fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
-              }}
-            >
-              <Streamdown>{displayedReport}</Streamdown>
-              {/* 光标闪烁：打字进行中显示 */}
-              {displayedReport.length < (reportText?.length ?? 0) && (
-                <span
-                  className="inline-block w-0.5 h-4 ml-0.5 align-middle"
+            <div>
+              {/* 装饰标题区 */}
+              <div
+                className="flex flex-col items-center gap-2.5 py-5"
+                style={{
+                  borderBottom: `1px solid ${G_FAINT}`,
+                  background: "linear-gradient(180deg, rgba(200,168,75,0.04) 0%, transparent 100%)",
+                }}
+              >
+                <BaguaDecor size={34} opacity={0.5} />
+                <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.62rem", letterSpacing: "0.55em" }}>
+                  命 理 解 读 报 告
+                </p>
+                <GoldDivider />
+              </div>
+
+              {/* 报告正文 */}
+              <div className="px-5 py-5" style={{ position: "relative" }}>
+                {/* 左侧金色竖线 */}
+                <div
                   style={{
-                    background: "rgba(200,168,75,0.7)",
-                    animation: "blink 0.8s step-end infinite",
+                    position: "absolute",
+                    left: 16,
+                    top: 20,
+                    bottom: 20,
+                    width: 1,
+                    background: `linear-gradient(to bottom, transparent, ${G_FAINT} 20%, ${G_FAINT} 80%, transparent)`,
                   }}
                 />
+                <div
+                  className="prose prose-sm max-w-none"
+                  style={{
+                    paddingLeft: "1rem",
+                    color: "rgba(240,208,128,0.78)",
+                    fontSize: "0.8125rem",
+                    lineHeight: 2.0,
+                    fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
+                  }}
+                >
+                  <Streamdown>{displayedReport}</Streamdown>
+                  {/* 光标闪烁 */}
+                  {isTyping && (
+                    <span
+                      className="inline-block w-0.5 h-3.5 ml-0.5 align-middle"
+                      style={{
+                        background: G_MID,
+                        boxShadow: `0 0 6px ${G_MID}`,
+                        animation: "blink 0.7s step-end infinite",
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* 底部装饰（打字完成后显示） */}
+              {!isTyping && (
+                <div
+                  className="flex flex-col items-center gap-2 py-4"
+                  style={{
+                    borderTop: `1px solid ${G_FAINT}`,
+                    background: "linear-gradient(0deg, rgba(200,168,75,0.03) 0%, transparent 100%)",
+                  }}
+                >
+                  <GoldDivider />
+                  <p style={{ color: "rgba(200,168,75,0.28)", fontSize: "0.6rem", letterSpacing: "0.3em", fontFamily: SERIF }}>
+                    以上解读仅供参考 · 不构成任何决策依据
+                  </p>
+                </div>
               )}
             </div>
           )}
+
+          {/* 错误状态 */}
           {analyzeMutation.isError && (
-            <div className="py-4 text-center">
-              <p style={{ color: "rgba(248,113,113,0.7)", fontSize: "0.8rem" }}>解读失败，请重试</p>
+            <div className="flex flex-col items-center gap-3 py-8">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <p style={{ color: "rgba(248,113,113,0.6)", fontSize: "0.78rem", letterSpacing: "0.1em" }}>解读失败，请重试</p>
               <button
                 type="button"
                 onClick={() => analyzeMutation.mutate({ type, resultData })}
-                className="mt-3 px-4 py-1.5 rounded-sm text-xs transition-all active:scale-95"
-                style={{ border: "1px solid rgba(200,168,75,0.3)", color: "rgba(200,168,75,0.6)" }}
+                className="px-5 py-1.5 text-xs transition-all active:scale-95"
+                style={{
+                  border: `1px solid rgba(200,168,75,0.25)`,
+                  color: G_DIM,
+                  fontFamily: SERIF,
+                  letterSpacing: "0.15em",
+                  background: G_GHOST,
+                }}
               >
                 重新解读
               </button>
@@ -1005,7 +1158,6 @@ function AIAnalysisPanel({
     </div>
   );
 }
-
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const [unlocked, setUnlocked] = useState(false);
