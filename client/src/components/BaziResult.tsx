@@ -24,14 +24,14 @@ const PILLAR_LABELS = ["年柱", "月柱", "日柱", "时柱"];
 const GOLD = "#f0d080";
 const GOLD_DIM = "rgba(200,168,75,0.6)";
 const GOLD_FAINT = "rgba(200,168,75,0.25)";
-const CARD_BG = "rgba(0,0,0,0.35)";
-const CARD_BORDER = "rgba(200,168,75,0.28)";
+const CARD_BG = "rgba(8,6,2,0.52)";
+const CARD_BORDER = "rgba(200,168,75,0.22)";
 
 // ── 子组件 ────────────────────────────────────────────────────────────────────
 
 function SectionCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}`, backdropFilter: "blur(4px)" }}>
+    <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
       <h3 className="text-sm mb-3 flex items-center gap-2" style={{ color: GOLD_DIM }}>
         {icon}
         {title}
@@ -302,7 +302,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       </button>
 
       {/* 合盘综合评分 */}
-      <div className="rounded-xl px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}`, backdropFilter: "blur(4px)" }}>
+      <div className="rounded-sm px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <p className="text-xs mb-2" style={{ color: GOLD_DIM }}>双人合盘综合评分</p>
         <div className="text-5xl font-black mb-1" style={{ color: scoreColor, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
           {result.score}
@@ -352,14 +352,14 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       </SectionCard>
 
       {/* 两人命盘 */}
-      <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}`, backdropFilter: "blur(4px)" }}>
+      <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
           {result.person1.name} 的命盘
         </p>
         <SingleResultBody result={result.person1} compact />
       </div>
 
-      <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}`, backdropFilter: "blur(4px)" }}>
+      <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
           {result.person2.name} 的命盘
         </p>
