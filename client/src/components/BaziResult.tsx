@@ -2,16 +2,16 @@
  * 八字排盘结果组件 v2
  * 墨金风格：命盘表格 + 五行柱状图 + 身强弱 + 喜忌神 + 神煞 + 大运 + 双人合盘
  */
-
+import { useState } from "react";
 import {
   SingleBaziResult, DoubleBaziResult,
   WU_XING_COLOR, WU_XING_BG, DI_ZHI_CANG_GAN,
 } from "@/lib/bazi";
-
 // ── 类型 ──────────────────────────────────────────────────────────────────────
 interface SingleProps {
   result: SingleBaziResult;
   onBack: () => void;
+  onStartDouble?: () => void;
 }
 interface DoubleProps {
   result: DoubleBaziResult;
@@ -95,6 +95,215 @@ function WuXingBar({ label, value, max }: { label: string; value: number; max: n
   );
 }
 
+// ── 单人结果预览（计费墙前展示的内容）────────────────────────────────────────
+function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
+  const pillars = [result.year, result.month, result.day, result.hour];
+  const shenshaCnt = Object.keys(result.shensha ?? {}).length;
+  const wxEntries = Object.entries(result.wuXing) as [string, number][];
+  const totalWx = wxEntries.reduce((s, [, v]) => s + v, 0);
+  return (
+    <div className="flex flex-col gap-4">
+      {/* 命盘头部 */}
+      <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+              {result.name}
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: GOLD_DIM }}>
+              {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs" style={{ color: "rgba(200,168,75,0.4)" }}>日主</p>
+            <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+              {result.riZhu}
+            </p>
+          </div>
+        </div>
+      </div>
+      {/* 八字命盘 */}
+      <SectionCard title="八字命盘" icon={
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+      }>
+        <div className="flex gap-2 justify-around pt-3">
+          {pillars.map((p, i) => (
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
+          ))}
+        </div>
+      </SectionCard>
+      {/* 命局分析 */}
+      <SectionCard title="命局分析" icon={
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      }>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
+            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>日主</span>
+            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{result.riZhu}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
+            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>强弱</span>
+            <span className="text-base font-bold" style={{ color: result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD }}>
+              {result.strength}
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
+            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>神煞</span>
+            <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : "无"}</span>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-lg px-3 py-2" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.2)" }}>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(74,222,128,0.6)" }}>喜用神</p>
+            <p className="text-sm font-bold" style={{ color: "#4ade80" }}>
+              {result.favorable.length > 0 ? result.favorable.join(" / ") : "均衡"}
+            </p>
+          </div>
+          <div className="rounded-lg px-3 py-2" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)" }}>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(248,113,113,0.6)" }}>忌神</p>
+            <p className="text-sm font-bold" style={{ color: "#f87171" }}>
+              {result.unfavorable.length > 0 ? result.unfavorable.join(" / ") : "均衡"}
+            </p>
+          </div>
+        </div>
+      </SectionCard>
+      {/* 五行分析 */}
+      <SectionCard title="五行分析" icon={
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      }>
+        <div className="flex flex-col gap-2">
+          {wxEntries.map(([label, value]) => (
+            <WuXingBar key={label} label={label} value={value} max={totalWx} />
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(200,168,75,0.1)" }}>
+          {wxEntries.sort((a, b) => b[1] - a[1]).map(([label, value]) => (
+            <span key={label} className="text-xs px-2 py-1 rounded-full"
+              style={{ background: WU_XING_BG[label], color: WU_XING_COLOR[label], border: `1px solid ${WU_XING_COLOR[label]}30` }}>
+              {label} {value % 1 === 0 ? value : value.toFixed(1)}
+            </span>
+          ))}
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+// ── 计费墙组件 ────────────────────────────────────────────────────────────────
+function PaywallOverlay({ onUnlock, onStartDouble }: { onUnlock: () => void; onStartDouble?: () => void }) {
+  return (
+    <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
+      {/* 模糊遮挡层 */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 10,
+          background: "linear-gradient(to bottom, transparent 0%, rgba(14,12,9,0.72) 22%, rgba(14,12,9,0.97) 52%, #0e0c09 100%)",
+          backdropFilter: "blur(2px)",
+          WebkitBackdropFilter: "blur(2px)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          paddingBottom: 28,
+          paddingLeft: 20,
+          paddingRight: 20,
+        }}
+      >
+        {/* 锁图标 */}
+        <div className="mb-3" style={{ opacity: 0.9 }}>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c8a84b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        {/* 标题 */}
+        <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: "0.12em" }}>
+          完整命盘待解锁
+        </p>
+        <p className="text-xs text-center mb-5" style={{ color: "rgba(200,168,75,0.5)", lineHeight: 1.7 }}>
+          大运排列、神煞分析、命理小结属于深度解读内容
+          <br />解锁后可查看完整命盘分析
+        </p>
+        {/* 解锁按钮 */}
+        <button
+          type="button"
+          onClick={onUnlock}
+          className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
+          style={{
+            background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
+            color: "#0e0c09",
+            fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+            letterSpacing: "0.18em",
+            boxShadow: "0 0 18px rgba(200,168,75,0.35)",
+          }}
+        >
+          解锁完整命盘 · 免费体验
+        </button>
+        {/* 与TA合盘按钮 */}
+        {onStartDouble && (
+          <button
+            type="button"
+            onClick={onStartDouble}
+            className="w-full mt-2.5 py-2.5 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+            style={{
+              background: "transparent",
+              color: GOLD,
+              border: `1px solid rgba(200,168,75,0.4)`,
+              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              letterSpacing: "0.12em",
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            与TA合盘
+          </button>
+        )}
+      </div>
+      {/* 被遮挡的预览内容（模糊层下方） */}
+      <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
+        <div className="flex flex-col gap-4">
+          {/* 大运预览 */}
+          <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <h3 className="text-sm mb-3" style={{ color: GOLD_DIM }}>大运排列</h3>
+            <div className="grid grid-cols-4 gap-2">
+              {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
+                <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
+                  style={{ background: "rgba(200,168,75,0.08)", border: `1px solid rgba(200,168,75,0.15)` }}>
+                  <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.5)" }}>{i+1}运</span>
+                  <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
+                  <span className="text-base font-bold" style={{ color: "#c8a84b" }}>{s[1]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* 命理小结预览 */}
+          <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <h3 className="text-sm mb-3" style={{ color: GOLD_DIM }}>命理小结</h3>
+            <div className="space-y-2">
+              {["命主日主天干赋质中和，五行流通较为均衡。","喜用神得力，事业运势平稳上升。"].map((t, i) => (
+                <p key={i} className="text-xs" style={{ color: "rgba(200,168,75,0.45)", lineHeight: 1.8 }}>{t}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 // 单人结果主体（可复用于双人合盘中）
 function SingleResultBody({ result, compact }: { result: SingleBaziResult; compact?: boolean }) {
   const pillars = [result.year, result.month, result.day, result.hour];
@@ -269,18 +478,89 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
 }
 
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
-export function SingleBaziResultView({ result, onBack }: SingleProps) {
+export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
+  const [unlocked, setUnlocked] = useState(false);
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
-      <button type="button" onClick={onBack}
-        className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"
-        style={{ color: GOLD_DIM }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-        重新排盘
-      </button>
-      <SingleResultBody result={result} />
+      {/* 顶部操作栏 */}
+      <div className="flex items-center justify-between">
+        <button type="button" onClick={onBack}
+          className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"
+          style={{ color: GOLD_DIM }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          重新排盘
+        </button>
+        {onStartDouble && (
+          <button type="button" onClick={onStartDouble}
+            className="flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80 active:scale-95 px-3 py-1.5 rounded-full"
+            style={{ color: GOLD, border: "1px solid rgba(200,168,75,0.35)", background: "rgba(200,168,75,0.06)" }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            与TA合盘
+          </button>
+        )}
+      </div>
+      {/* 已解锁：展示完整命盘 */}
+      {unlocked ? (
+        <SingleResultBody result={result} />
+      ) : (
+        <>
+          {/* 免费展示前三项：命盘表格 + 命局分析 + 五行分析 */}
+          <SingleResultBodyPreview result={result} />
+          {/* 计费墙 */}
+          <PaywallOverlay
+            onUnlock={() => setUnlocked(true)}
+            onStartDouble={onStartDouble}
+          />
+        </>
+      )}
+      {/* 已解锁后底部按钮区 */}
+      {unlocked && (
+        <div className="flex flex-col gap-3 pt-2">
+          {onStartDouble && (
+            <button
+              type="button"
+              onClick={onStartDouble}
+              className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+              style={{
+                background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
+                color: "#0e0c09",
+                fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+                letterSpacing: "0.18em",
+                boxShadow: "0 0 18px rgba(200,168,75,0.25)",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              与TA合盘
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95"
+            style={{
+              background: "transparent",
+              color: GOLD_DIM,
+              border: `1px solid rgba(200,168,75,0.25)`,
+              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              letterSpacing: "0.12em",
+            }}
+          >
+            重新排盘
+          </button>
+        </div>
+      )}
       <div className="h-4" />
     </div>
   );

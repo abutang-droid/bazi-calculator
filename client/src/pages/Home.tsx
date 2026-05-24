@@ -334,6 +334,15 @@ export default function Home() {
     setResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  // 单人结果页点击「与TA合盘」：将第一人数据带入双人模式
+  const handleStartDouble = () => {
+    // 如果当前有单人结果，将第一人表单保留，切换到双人模式并展示表单
+    setMode("couple");
+    setActivePerson(1); // 跳到第二人输入
+    setView("form");
+    setResult(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div
@@ -397,7 +406,7 @@ export default function Home() {
           {/* 结果页 */}
           {view === "result" && result && (
             result.type === "single"
-              ? <SingleBaziResultView result={result.data} onBack={handleBack} />
+              ? <SingleBaziResultView result={result.data} onBack={handleBack} onStartDouble={handleStartDouble} />
               : <DoubleBaziResultView result={result.data} onBack={handleBack} />
           )}
 
