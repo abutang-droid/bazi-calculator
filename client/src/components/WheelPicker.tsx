@@ -5,8 +5,8 @@
 
 import { useRef, useEffect, useCallback, useState } from "react";
 
-const ITEM_HEIGHT = 40; // px
-const VISIBLE_COUNT = 5; // 可见行数（奇数，中间为选中项）
+const ITEM_HEIGHT = 32; // px
+const VISIBLE_COUNT = 3; // 可见行数（奇数，中间为选中项）
 
 interface WheelPickerProps {
   options: string[];
