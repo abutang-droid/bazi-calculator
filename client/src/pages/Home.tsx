@@ -19,7 +19,7 @@ import {
   type SingleBaziResult, type DoubleBaziResult,
 } from "@/lib/bazi";
 import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziResult";
-import { WheelPicker, ListPicker } from "@/components/WheelPicker";
+import { WheelPicker, RegionPicker } from "@/components/WheelPicker";
 
 // ─── 数据 ─────────────────────────────────────────────────────────────────────
 const YEARS = Array.from({ length: 120 }, (_, i) => String(2024 - i));
@@ -28,16 +28,6 @@ const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0")
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
 
-const PROVINCES = [
-  "北京市", "天津市", "上海市", "重庆市",
-  "河北省", "山西省", "辽宁省", "吉林省", "黑龙江省",
-  "江苏省", "浙江省", "安徽省", "福建省", "江西省", "山东省",
-  "河南省", "湖北省", "湖南省", "广东省", "海南省",
-  "四川省", "贵州省", "云南省", "陕西省", "甘肃省",
-  "青海省", "内蒙古自治区", "广西壮族自治区", "西藏自治区",
-  "宁夏回族自治区", "新疆维吾尔自治区",
-  "香港特别行政区", "澳门特别行政区", "台湾省",
-];
 
 // ─── 类型 ─────────────────────────────────────────────────────────────────────
 interface PersonForm {
@@ -49,12 +39,13 @@ interface PersonForm {
   minute: string;
   gender: "male" | "female" | "";
   calendar: "solar" | "lunar";
-  birthplace: string;
+  birthplace: { province: string; city: string; district: string };
 }
 
 const emptyForm = (): PersonForm => ({
   name: "", year: "1990", month: "01", day: "01", hour: "08", minute: "00",
-  gender: "", calendar: "solar", birthplace: "",
+  gender: "", calendar: "solar",
+  birthplace: { province: "", city: "", district: "" },
 });
 
 type ViewState = "form" | "loading" | "result";
@@ -201,15 +192,19 @@ function PersonFormPanel({ form, onChange }: {
           style={{
             width: "100%",
             background: "transparent",
-            border: "none",
-            borderBottom: `1px solid ${G_FAINT}`,
+            borderTopWidth: "0",
+            borderLeftWidth: "0",
+            borderRightWidth: "0",
+            borderBottomWidth: "1px",
+            borderBottomStyle: "solid",
+            borderBottomColor: G_FAINT,
             color: G_BRIGHT,
             fontFamily: SERIF,
             fontSize: "1rem",
             padding: "0.5rem 0",
             outline: "none",
             caretColor: G_MID,
-            transition: "border-color 0.2s",
+            transition: "border-bottom-color 0.2s",
           }}
           onFocus={(e) => (e.target.style.borderBottomColor = G_MID)}
           onBlur={(e) => (e.target.style.borderBottomColor = G_FAINT)}
@@ -257,11 +252,9 @@ function PersonFormPanel({ form, onChange }: {
       {/* 出生地 */}
       <div>
         <FieldLabel icon={<IPin />}>出生地</FieldLabel>
-        <ListPicker
-          options={PROVINCES}
+        <RegionPicker
           value={form.birthplace}
           onChange={(v) => onChange({ birthplace: v })}
-          placeholder="请选择出生省份"
         />
       </div>
 
@@ -319,7 +312,7 @@ export default function Home() {
           hour: parseInt(f.hour),
           minute: parseInt(f.minute),
           calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
-          birthplace: f.birthplace,
+          birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
         });
         if (mode === "single") {
           setResult({ type: "single", data: calcSingleBazi(toInput(f0)) });
@@ -426,10 +419,11 @@ export default function Home() {
                         fontSize: "0.75rem",
                         letterSpacing: "0.1em",
                         color: activePerson === idx ? G_BRIGHT : G_FAINT,
-                        borderBottom: `2px solid ${activePerson === idx ? G_MID : "transparent"}`,
                         marginBottom: "-1px",
                         background: "transparent",
-                        border: "none",
+                        borderTopWidth: "0",
+                        borderLeftWidth: "0",
+                        borderRightWidth: "0",
                         borderBottomWidth: "2px",
                         borderBottomStyle: "solid",
                         borderBottomColor: activePerson === idx ? G_MID : "transparent",

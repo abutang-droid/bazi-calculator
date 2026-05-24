@@ -4,6 +4,7 @@
  */
 
 import { useRef, useEffect, useCallback, useState } from "react";
+import { provinces, getCities, getDistricts } from "@/lib/regionData";
 
 const ITEM_HEIGHT = 32; // px
 const VISIBLE_COUNT = 3; // 可见行数（奇数，中间为选中项）
@@ -192,7 +193,183 @@ export function WheelPicker({ options, value, onChange, label, unit }: WheelPick
   );
 }
 
-// ─── 组合选择器：出生地（可搜索列表） ────────────────────────────────────────────
+// ─── 三级联动出生地选择器 ────────────────────────────────────────────────────────
+
+interface RegionPickerProps {
+  value: { province: string; city: string; district: string };
+  onChange: (val: { province: string; city: string; district: string }) => void;
+}
+
+export function RegionPicker({ value, onChange }: RegionPickerProps) {
+  const [step, setStep] = useState<'province' | 'city' | 'district' | null>(null);
+  const [search, setSearch] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const cities = value.province ? getCities(value.province) : [];
+  const districts = value.province && value.city ? getDistricts(value.province, value.city) : [];
+
+  // 点击外部关闭
+  useEffect(() => {
+    if (!step) return;
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setStep(null);
+        setSearch("");
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [step]);
+
+  const openStep = (s: 'province' | 'city' | 'district') => {
+    setStep(step === s ? null : s);
+    setSearch("");
+  };
+
+  const selectProvince = (p: string) => {
+    const firstCity = getCities(p)[0] || "";
+    const firstDistrict = firstCity ? getDistricts(p, firstCity)[0] || "" : "";
+    onChange({ province: p, city: firstCity, district: firstDistrict });
+    setStep('city');
+    setSearch("");
+  };
+
+  const selectCity = (c: string) => {
+    const firstDistrict = getDistricts(value.province, c)[0] || "";
+    onChange({ ...value, city: c, district: firstDistrict });
+    setStep('district');
+    setSearch("");
+  };
+
+  const selectDistrict = (d: string) => {
+    onChange({ ...value, district: d });
+    setStep(null);
+    setSearch("");
+  };
+
+  const getFilteredList = () => {
+    if (step === 'province') return provinces.filter(p => p.includes(search));
+    if (step === 'city') return cities.filter(c => c.includes(search));
+    if (step === 'district') return districts.filter(d => d.includes(search));
+    return [];
+  };
+
+  const getPlaceholder = () => {
+    if (step === 'province') return "搜索省份...";
+    if (step === 'city') return "搜索城市...";
+    if (step === 'district') return "搜索区县...";
+    return "";
+  };
+
+  const handleSelect = (item: string) => {
+    if (step === 'province') selectProvince(item);
+    else if (step === 'city') selectCity(item);
+    else if (step === 'district') selectDistrict(item);
+  };
+
+  const getSelectedForStep = (s: 'province' | 'city' | 'district') => {
+    if (s === 'province') return value.province;
+    if (s === 'city') return value.city;
+    return value.district;
+  };
+
+  const btnStyle = (active: boolean, hasValue: boolean) => ({
+    flex: 1,
+    padding: '8px 6px',
+    background: active ? 'rgba(200,168,75,0.12)' : 'rgba(255,255,255,0.03)',
+    border: `1px solid ${active ? 'rgba(200,168,75,0.7)' : 'rgba(200,168,75,0.25)'}`,
+    borderRadius: '6px',
+    color: hasValue ? 'rgba(240,208,128,0.9)' : 'rgba(200,168,75,0.35)',
+    fontSize: '12px',
+    fontFamily: "'Noto Serif SC', serif",
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    textAlign: 'center' as const,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap' as const,
+  });
+
+  return (
+    <div className="relative" ref={containerRef}>
+      {/* 三个按钮并排 */}
+      <div className="flex gap-1.5">
+        {(['province', 'city', 'district'] as const).map((s) => {
+          const labels = { province: '省份', city: '城市', district: '区县' };
+          const val = getSelectedForStep(s);
+          const disabled = s === 'city' && !value.province || s === 'district' && !value.city;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => !disabled && openStep(s)}
+              style={{
+                ...btnStyle(step === s, !!val),
+                opacity: disabled ? 0.35 : 1,
+                cursor: disabled ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {val || labels[s]}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 下拉列表 */}
+      {step && (
+        <div
+          className="absolute left-0 right-0 z-50 rounded-lg overflow-hidden"
+          style={{
+            bottom: 'calc(100% + 4px)',
+            background: 'rgba(14,12,8,0.97)',
+            border: '1px solid rgba(200,168,75,0.35)',
+            boxShadow: '0 -8px 32px rgba(0,0,0,0.6)',
+          }}
+        >
+          <div className="px-3 py-2" style={{ borderBottom: '1px solid rgba(200,168,75,0.15)' }}>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={getPlaceholder()}
+              className="w-full bg-transparent text-sm outline-none"
+              style={{ color: 'rgba(240,208,128,0.8)', caretColor: '#c8a84b' }}
+              autoFocus
+            />
+          </div>
+          <div className="overflow-y-auto" style={{ maxHeight: '200px' }}>
+            {getFilteredList().length === 0 ? (
+              <div className="px-3 py-3 text-xs text-center" style={{ color: 'rgba(200,168,75,0.4)' }}>无匹配结果</div>
+            ) : (
+              getFilteredList().map((item) => {
+                const isSelected = item === getSelectedForStep(step);
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => handleSelect(item)}
+                    className="w-full text-left px-3 py-2.5 text-sm transition-colors duration-150"
+                    style={{
+                      color: isSelected ? '#f0d080' : 'rgba(200,168,75,0.65)',
+                      background: isSelected ? 'rgba(200,168,75,0.12)' : 'transparent',
+                      fontFamily: "'Noto Serif SC', serif",
+                    }}
+                    onMouseEnter={(e) => { if (!isSelected) (e.currentTarget as HTMLElement).style.background = 'rgba(200,168,75,0.06)'; }}
+                    onMouseLeave={(e) => { if (!isSelected) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+                  >
+                    {item}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── 组合选择器：出生地（可搜索列表，保留向后兼容） ─────────────────────────────
 
 interface ListPickerProps {
   options: string[];
@@ -202,6 +379,7 @@ interface ListPickerProps {
 }
 
 export function ListPicker({ options, value, onChange, placeholder }: ListPickerProps) {
+  // (kept for backward compat)
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
