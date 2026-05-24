@@ -22,6 +22,10 @@ import {
 } from "@/lib/bazi";
 import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziResult";
 import { WheelPicker, RegionPicker } from "@/components/WheelPicker";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
+import { getLoginUrl } from "@/const";
+import { Link } from "wouter";
 
 // ─── 数据 ─────────────────────────────────────────────────────────────────────
 const YEARS = Array.from({ length: 120 }, (_, i) => String(2024 - i));
@@ -330,6 +334,17 @@ export default function Home() {
   const [forms, setForms] = useState<[PersonForm, PersonForm]>([emptyForm(), emptyForm()]);
   const [view, setView] = useState<ViewState>("form");
   const [result, setResult] = useState<ResultData | null>(null);
+  const { user, isAuthenticated } = useAuth();
+  const utils = trpc.useUtils();
+  const saveRecord = trpc.bazi.saveRecord.useMutation({
+    onSuccess: () => {
+      utils.bazi.getRecords.invalidate();
+    },
+    onError: (err) => {
+      console.error("[保存排盘记录失败]", err);
+      toast.error("排盘记录保存失败，请稍后重试");
+    },
+  });
   // 本地农历数据模块始终可用，无需等待 CDN 加载
   useEffect(() => {
     loadLunarLib();
@@ -385,12 +400,41 @@ export default function Home() {
         };
 
         if (mode === "single") {
-          const data = await calcSingleBazi(await toInput(f0));
+          const input0 = await toInput(f0);
+          const data = await calcSingleBazi(input0);
           setResult({ type: "single", data });
+          // 已登录则自动保存排盘记录
+          if (isAuthenticated) {
+            saveRecord.mutate({
+              type: "single",
+              name1: f0.name,
+              inputData: input0,
+              resultSummary: {
+                riZhu: data.riZhu,
+                strength: data.strength,
+                wuXing: data.wuXing,
+                favorable: data.favorable,
+                unfavorable: data.unfavorable,
+              },
+            });
+          }
         } else {
           const [input0, input1] = await Promise.all([toInput(f0), toInput(forms[1])]);
           const data = await calcDoubleBazi(input0, input1);
           setResult({ type: "double", data });
+          // 已登录则自动保存合盘记录
+          if (isAuthenticated) {
+            saveRecord.mutate({
+              type: "couple",
+              name1: f0.name,
+              name2: forms[1].name,
+              inputData: { person1: input0, person2: input1 },
+              resultSummary: {
+                score: data.score,
+                rating: data.rating,
+              },
+            });
+          }
         }
         setView("result");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -428,6 +472,57 @@ export default function Home() {
         style={{ maxWidth: "430px", background: INK_PANEL }}
       >
 
+        {/* ══ 顶部导航栏 ══ */}
+        <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: `1px solid ${G_FAINT}` }}>
+          <span style={{ fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.2em", color: G_DIM }}>
+            八字排盘
+          </span>
+          <div className="flex items-center gap-3">
+            {isAuthenticated ? (
+              <>
+                <Link href="/history">
+                  <span
+                    className="cursor-pointer transition-colors duration-200"
+                    style={{ fontFamily: SERIF, fontSize: "0.7rem", letterSpacing: "0.1em", color: G_DIM }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = G_MID)}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = G_DIM)}
+                  >
+                    历史记录
+                  </span>
+                </Link>
+                <span style={{ color: G_FAINT, fontSize: "0.6rem" }}>|</span>
+                <span style={{ fontFamily: SERIF, fontSize: "0.7rem", letterSpacing: "0.05em", color: G_MID }}>
+                  {user?.name || "已登录"}
+                </span>
+              </>
+            ) : (
+              <a
+                href={getLoginUrl()}
+                style={{
+                  fontFamily: SERIF,
+                  fontSize: "0.7rem",
+                  letterSpacing: "0.15em",
+                  color: G_MID,
+                  textDecoration: "none",
+                  padding: "0.25rem 0.75rem",
+                  border: `1px solid ${G_FAINT}`,
+                  borderRadius: "2px",
+                  transition: "border-color 0.2s, color 0.2s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = G_MID;
+                  (e.currentTarget as HTMLElement).style.color = G_BRIGHT;
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLElement).style.borderColor = G_FAINT;
+                  (e.currentTarget as HTMLElement).style.color = G_MID;
+                }}
+              >
+                登录
+              </a>
+            )}
+          </div>
+        </div>
         {/* ══ 顶部标题区 ══ */}
         <div className="flex flex-col items-center pt-12 pb-6 px-6">
           {/* 太极图 */}
