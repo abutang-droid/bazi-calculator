@@ -24,8 +24,8 @@ const PILLAR_LABELS = ["年柱", "月柱", "日柱", "时柱"];
 const GOLD = "#f0d080";
 const GOLD_DIM = "rgba(200,168,75,0.6)";
 const GOLD_FAINT = "rgba(200,168,75,0.25)";
-const CARD_BG = "rgba(8,6,2,0.52)";
-const CARD_BORDER = "rgba(200,168,75,0.22)";
+const CARD_BG = "rgba(14,10,4,0.88)";
+const CARD_BORDER = "rgba(200,168,75,0.18)";
 
 // ── 子组件 ────────────────────────────────────────────────────────────────────
 
