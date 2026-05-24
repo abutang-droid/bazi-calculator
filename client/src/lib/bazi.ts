@@ -100,11 +100,19 @@ export interface SingleBaziResult {
   riZhu: string;
 }
 
+export interface ScoreDimension {
+  label: string;    // 维度名称
+  score: number;    // 该维度得分（0-100）
+  weight: number;   // 权重（0-1，所有维度之和=1）
+  detail: string;   // 简短说明
+}
+
 export interface DoubleBaziResult {
   person1: SingleBaziResult;
   person2: SingleBaziResult;
   score: number;
   rating: string;
+  scoreDetails: ScoreDimension[];
 }
 
 // 兼容旧类型别名
@@ -375,45 +383,139 @@ export function calcSingleBazi(person: PersonInput): SingleBaziResult {
   };
 }
 
+// ── 纳音五行表（六十甲子） ──────────────────────────────────────────────────
+const NAYIN_MAP: Record<string, string> = {
+  '甲子': '海中金', '乙丑': '海中金', '丙寅': '炉中火', '丁卯': '炉中火',
+  '戊辰': '大林木', '己巳': '大林木', '庚午': '路旁土', '辛未': '路旁土',
+  '壬申': '剑锋金', '癸酉': '剑锋金', '甲戌': '山头火', '乙亥': '山头火',
+  '丙子': '涧下水', '丁丑': '涧下水', '戊寅': '城头土', '己卯': '城头土',
+  '庚辰': '白蜡金', '辛巳': '白蜡金', '壬午': '杨柳木', '癸未': '杨柳木',
+  '甲申': '泉中水', '乙酉': '泉中水', '丙戌': '屋上土', '丁亥': '屋上土',
+  '戊子': '霹雳火', '己丑': '霹雳火', '庚寅': '松柏木', '辛卯': '松柏木',
+  '壬辰': '长流水', '癸巳': '长流水', '甲午': '沙中金', '乙未': '沙中金',
+  '丙申': '山下火', '丁酉': '山下火', '戊戌': '平地木', '己亥': '平地木',
+  '庚子': '壁上土', '辛丑': '壁上土', '壬寅': '金箔金', '癸卯': '金箔金',
+  '甲辰': '覆灯火', '乙巳': '覆灯火', '丙午': '天河水', '丁未': '天河水',
+  '戊申': '大驿土', '己酉': '大驿土', '庚戌': '钗钏金', '辛亥': '钗钏金',
+  '壬子': '桑柘木', '癸丑': '桑柘木', '甲寅': '大溪水', '乙卯': '大溪水',
+  '丙辰': '沙中土', '丁巳': '沙中土', '戊午': '天上火', '己未': '天上火',
+  '庚申': '石榴木', '辛酉': '石榴木', '壬戌': '大海水', '癸亥': '大海水',
+};
+
+// 地支六合（吉合）
+const ZHI_HE_PAIRS = new Set(['子丑', '丑子', '寅亥', '亥寅', '卯戌', '戌卯', '辰酉', '酉辰', '巳申', '申巳', '午未', '未午']);
+// 地支三合局
+const ZHI_SAN_HE: string[][] = [['申', '子', '辰'], ['寅', '午', '戌'], ['巳', '酉', '丑'], ['亥', '卯', '未']];
+// 地支六冲（凶）
+const ZHI_CHONG_PAIRS = new Set(['子午', '午子', '丑未', '未丑', '寅申', '申寅', '卯酉', '酉卯', '辰戌', '戌辰', '巳亥', '亥巳']);
+// 天干五合
+const GAN_HE_PAIRS = new Set(['甲己', '己甲', '乙庚', '庚乙', '丙辛', '辛丙', '丁壬', '壬丁', '戊癸', '癸戊']);
+
+function getNayin(gan: string, zhi: string): string {
+  return NAYIN_MAP[gan + zhi] ?? '';
+}
+
+function getNayinWuXing(nayin: string): string {
+  if (nayin.includes('金')) return '金';
+  if (nayin.includes('木')) return '木';
+  if (nayin.includes('水')) return '水';
+  if (nayin.includes('火')) return '火';
+  if (nayin.includes('土')) return '土';
+  return '';
+}
+
 export function calcDoubleBazi(person1: PersonInput, person2: PersonInput): DoubleBaziResult {
   const bazi1 = calcSingleBazi(person1);
   const bazi2 = calcSingleBazi(person2);
 
-  let score = 70;
-
-  // 五行互补评分
+  // ── 维度一：五行互补（权重 0.30）────────────────────────────────────────────
   const wuxingDiff =
     Math.abs(bazi1.wuXing.木 - bazi2.wuXing.木) +
     Math.abs(bazi1.wuXing.火 - bazi2.wuXing.火) +
     Math.abs(bazi1.wuXing.土 - bazi2.wuXing.土) +
     Math.abs(bazi1.wuXing.金 - bazi2.wuXing.金) +
     Math.abs(bazi1.wuXing.水 - bazi2.wuXing.水);
-  score += Math.max(0, 15 - wuxingDiff);
+  const wxScore = Math.round(Math.max(0, 100 - wuxingDiff * 6));
+  const wxDetail = wuxingDiff < 3 ? '五行高度互补，相辅相成' :
+    wuxingDiff < 8 ? '五行有一定互补' : '五行偏差较大，需多包容';
 
-  // 日支不同加分
-  if (bazi1.day.zhi !== bazi2.day.zhi) score += 5;
+  // ── 维度二：日主生克关系（权重 0.25）────────────────────────────────────────
+  const dayGan1 = bazi1.day.gan;
+  const dayGan2 = bazi2.day.gan;
+  const wx1 = WU_XING_MAP[dayGan1];
+  const wx2 = WU_XING_MAP[dayGan2];
+  // 五行生克关系
+  const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+  const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+  let dayRelScore = 60;
+  let dayRelDetail = '日主五行中性';
+  if (wx1 === wx2) { dayRelScore = 75; dayRelDetail = '日主同五行，志趣相投'; }
+  else if (SHENG[wx1] === wx2 || SHENG[wx2] === wx1) { dayRelScore = 90; dayRelDetail = '日主相生，感情滋养'; }
+  else if (KE[wx1] === wx2 || KE[wx2] === wx1) { dayRelScore = 35; dayRelDetail = '日主相克，需要磨合'; }
+  // 天干五合加成
+  if (GAN_HE_PAIRS.has(dayGan1 + dayGan2)) { dayRelScore = Math.min(100, dayRelScore + 15); dayRelDetail += '，天干化合'; }
 
-  // 大运同步加分
-  const dy1Year = bazi1.daYun[0]?.startAge ?? 0;
-  const dy2Year = bazi2.daYun[0]?.startAge ?? 0;
-  if (Math.abs(dy1Year - dy2Year) < 5) score += 5;
+  // ── 维度三：地支合冲（权重 0.20）────────────────────────────────────────────
+  const dayZhi1 = bazi1.day.zhi;
+  const dayZhi2 = bazi2.day.zhi;
+  let zhiScore = 60;
+  let zhiDetail = '日支无特殊关系';
+  if (ZHI_HE_PAIRS.has(dayZhi1 + dayZhi2)) { zhiScore = 92; zhiDetail = '日支六合，情投意合'; }
+  else if (ZHI_CHONG_PAIRS.has(dayZhi1 + dayZhi2)) { zhiScore = 30; zhiDetail = '日支相冲，容易争执'; }
+  else {
+    // 三合局检查（两人日支是否同属一个三合局）
+    const inSameHe = ZHI_SAN_HE.some(g => g.includes(dayZhi1) && g.includes(dayZhi2));
+    if (inSameHe) { zhiScore = 82; zhiDetail = '日支三合，志同道合'; }
+  }
 
-  // 喜忌互克扣分
+  // ── 维度四：纳音相生（权重 0.15）────────────────────────────────────────────
+  const nayin1 = getNayin(bazi1.year.gan, bazi1.year.zhi);
+  const nayin2 = getNayin(bazi2.year.gan, bazi2.year.zhi);
+  const nayinWx1 = getNayinWuXing(nayin1);
+  const nayinWx2 = getNayinWuXing(nayin2);
+  let nayinScore = 60;
+  let nayinDetail = nayin1 && nayin2 ? `${nayin1}×${nayin2}，纳音中性` : '纳音关系中性';
+  if (nayinWx1 && nayinWx2) {
+    if (nayinWx1 === nayinWx2) { nayinScore = 78; nayinDetail = `${nayin1}×${nayin2}，同类相亲`; }
+    else if (SHENG[nayinWx1] === nayinWx2 || SHENG[nayinWx2] === nayinWx1) {
+      nayinScore = 88; nayinDetail = `${nayin1}×${nayin2}，纳音相生`;
+    } else if (KE[nayinWx1] === nayinWx2 || KE[nayinWx2] === nayinWx1) {
+      nayinScore = 40; nayinDetail = `${nayin1}×${nayin2}，纳音相克`;
+    }
+  }
+
+  // ── 维度五：喜忌互补（权重 0.10）────────────────────────────────────────────
   const fav1 = new Set(bazi1.favorable);
   const fav2 = new Set(bazi2.favorable);
   const unfav1 = new Set(bazi1.unfavorable);
   const unfav2 = new Set(bazi2.unfavorable);
-  bazi1.favorable.forEach(f => { if (unfav2.has(f)) score -= 3; });
-  bazi2.favorable.forEach(f => { if (unfav1.has(f)) score -= 3; });
+  let clashCount = 0;
+  bazi1.favorable.forEach(f => { if (unfav2.has(f)) clashCount++; });
+  bazi2.favorable.forEach(f => { if (unfav1.has(f)) clashCount++; });
+  let complementCount = 0;
+  bazi1.favorable.forEach(f => { if (fav2.has(f)) complementCount++; });
+  const xijScore = Math.max(20, Math.min(100, 70 + complementCount * 10 - clashCount * 15));
+  const xijDetail = clashCount > 1 ? '喜忌冲突较多，需相互理解' :
+    complementCount > 1 ? '喜用相同，目标一致' : '喜忌基本相容';
 
-  score = Math.min(100, Math.max(0, Math.round(score)));
+  // ── 加权综合得分 ─────────────────────────────────────────────────────────────
+  const scoreDetails: ScoreDimension[] = [
+    { label: '五行互补', score: wxScore,      weight: 0.30, detail: wxDetail },
+    { label: '日主生克', score: dayRelScore,  weight: 0.25, detail: dayRelDetail },
+    { label: '地支合冲', score: zhiScore,     weight: 0.20, detail: zhiDetail },
+    { label: '纳音相生', score: nayinScore,   weight: 0.15, detail: nayinDetail },
+    { label: '喜忌互补', score: xijScore,     weight: 0.10, detail: xijDetail },
+  ];
+  const totalScore = scoreDetails.reduce((sum, d) => sum + d.score * d.weight, 0);
+  const score = Math.min(100, Math.max(0, Math.round(totalScore)));
+
   const rating =
     score >= 85 ? '天作之合' :
     score >= 75 ? '非常合适' :
     score >= 65 ? '比较合适' :
     score >= 55 ? '需要磨合' : '不太合适';
 
-  return { person1: bazi1, person2: bazi2, score, rating };
+  return { person1: bazi1, person2: bazi2, score, rating, scoreDetails };
 }
 
 // ==================== 兼容旧接口（供现有组件使用） ====================

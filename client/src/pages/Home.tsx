@@ -11,7 +11,7 @@
  * - 主按钮：金色渐变填充
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import {
   loadLunarLib, isLunarLoaded,
@@ -178,6 +178,22 @@ function PersonFormPanel({ form, onChange }: {
   form: PersonForm;
   onChange: (patch: Partial<PersonForm>) => void;
 }) {
+  // ── 日期联动：根据年月动态计算当月最大天数 ──────────────────────────────────
+  const dynamicDays = useMemo(() => {
+    const y = parseInt(form.year) || 1990;
+    const m = parseInt(form.month) || 1;
+    const max = new Date(y, m, 0).getDate(); // Date(y, m, 0) = 当月最后一天
+    return Array.from({ length: max }, (_, i) => String(i + 1).padStart(2, "0"));
+  }, [form.year, form.month]);
+
+  // 当月最大天数变化时，若当前选中日超出范围则自动修正
+  useEffect(() => {
+    const maxDay = dynamicDays.length;
+    if (parseInt(form.day) > maxDay) {
+      onChange({ day: String(maxDay).padStart(2, "0") });
+    }
+  }, [dynamicDays, form.day, onChange]);
+
   return (
     <div className="flex flex-col" style={{ gap: "1.5rem" }}>
 
@@ -217,7 +233,7 @@ function PersonFormPanel({ form, onChange }: {
         <div className="flex gap-1">
           <WheelPicker label="年" options={YEARS}   value={form.year}   onChange={(v) => onChange({ year: v })} />
           <WheelPicker label="月" options={MONTHS}  value={form.month}  onChange={(v) => onChange({ month: v })} />
-          <WheelPicker label="日" options={DAYS}    value={form.day}    onChange={(v) => onChange({ day: v })} />
+          <WheelPicker label="日" options={dynamicDays} value={form.day} onChange={(v) => onChange({ day: v })} />
           <WheelPicker label="时" options={HOURS}   value={form.hour}   onChange={(v) => onChange({ hour: v })} />
           <WheelPicker label="分" options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
         </div>

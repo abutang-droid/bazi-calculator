@@ -2,11 +2,31 @@
  * 八字排盘结果组件 v2
  * 墨金风格：命盘表格 + 五行柱状图 + 身强弱 + 喜忌神 + 神煞 + 大运 + 双人合盘
  */
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { toast } from "sonner";
 import {
-  SingleBaziResult, DoubleBaziResult,
+  SingleBaziResult, DoubleBaziResult, ScoreDimension,
   WU_XING_COLOR, WU_XING_BG, DI_ZHI_CANG_GAN,
 } from "@/lib/bazi";
+
+async function saveAsImage(el: HTMLElement, filename: string) {
+  try {
+    const html2canvas = (await import('html2canvas')).default;
+    const canvas = await html2canvas(el, {
+      backgroundColor: '#0e0c09',
+      scale: 2,
+      useCORS: true,
+      logging: false,
+    });
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast.success('命盘图片已保存');
+  } catch {
+    toast.error('保存失败，请截图保存');
+  }
+}
 // ── 类型 ──────────────────────────────────────────────────────────────────────
 interface SingleProps {
   result: SingleBaziResult;
@@ -26,6 +46,143 @@ const GOLD_DIM = "rgba(200,168,75,0.6)";
 const GOLD_FAINT = "rgba(200,168,75,0.25)";
 const CARD_BG = "rgba(14,10,4,0.88)";
 const CARD_BORDER = "rgba(200,168,75,0.18)";
+
+// ── 五行雷达图（SVG五边形） ──────────────────────────────────────────────────────
+function WuXingRadar({
+  data1, data2, name1, name2,
+}: {
+  data1: Record<string, number>;
+  data2?: Record<string, number>;
+  name1: string;
+  name2?: string;
+}) {
+  const SIZE = 140;
+  const CX = SIZE / 2;
+  const CY = SIZE / 2;
+  const R = 52;
+  const LABELS = ['木', '火', '土', '金', '水'];
+  // 五个顶点角度：从顶部(-90°)开始，顺时针
+  const angles = LABELS.map((_, i) => (i * 72 - 90) * (Math.PI / 180));
+
+  // 将五行值（0-5）归一化到 0-1
+  const maxVal = 5;
+  const toXY = (vals: Record<string, number>, idx: number) => {
+    const v = Math.min(maxVal, vals[LABELS[idx]] ?? 0) / maxVal;
+    return {
+      x: CX + R * v * Math.cos(angles[idx]),
+      y: CY + R * v * Math.sin(angles[idx]),
+    };
+  };
+
+  const polyPoints = (vals: Record<string, number>) =>
+    LABELS.map((_, i) => {
+      const p = toXY(vals, i);
+      return `${p.x},${p.y}`;
+    }).join(' ');
+
+  // 背景网格（20%, 40%, 60%, 80%, 100%）
+  const gridLevels = [0.2, 0.4, 0.6, 0.8, 1.0];
+
+  return (
+    <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ overflow: 'visible' }}>
+      {/* 背景网格 */}
+      {gridLevels.map((level) => (
+        <polygon key={level}
+          points={LABELS.map((_, i) => {
+            const x = CX + R * level * Math.cos(angles[i]);
+            const y = CY + R * level * Math.sin(angles[i]);
+            return `${x},${y}`;
+          }).join(' ')}
+          fill="none"
+          stroke="rgba(200,168,75,0.1)"
+          strokeWidth="0.8"
+        />
+      ))}
+      {/* 轴线 */}
+      {LABELS.map((_, i) => (
+        <line key={i}
+          x1={CX} y1={CY}
+          x2={CX + R * Math.cos(angles[i])}
+          y2={CY + R * Math.sin(angles[i])}
+          stroke="rgba(200,168,75,0.12)" strokeWidth="0.8"
+        />
+      ))}
+      {/* 第二人数据（若有，先画底层） */}
+      {data2 && (
+        <polygon
+          points={polyPoints(data2)}
+          fill="rgba(96,165,250,0.12)"
+          stroke="rgba(96,165,250,0.6)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      )}
+      {/* 第一人数据 */}
+      <polygon
+        points={polyPoints(data1)}
+        fill="rgba(200,168,75,0.15)"
+        stroke="rgba(200,168,75,0.85)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* 标签 */}
+      {LABELS.map((label, i) => {
+        const lx = CX + (R + 14) * Math.cos(angles[i]);
+        const ly = CY + (R + 14) * Math.sin(angles[i]);
+        return (
+          <text key={label} x={lx} y={ly}
+            textAnchor="middle" dominantBaseline="middle"
+            fontSize="10" fontWeight="700"
+            fill={WU_XING_COLOR[label]}
+          >{label}</text>
+        );
+      })}
+      {/* 数据点 */}
+      {LABELS.map((_, i) => {
+        const p = toXY(data1, i);
+        return <circle key={i} cx={p.x} cy={p.y} r="2.5" fill="rgba(200,168,75,0.9)" />;
+      })}
+      {data2 && LABELS.map((_, i) => {
+        const p = toXY(data2!, i);
+        return <circle key={i} cx={p.x} cy={p.y} r="2.5" fill="rgba(96,165,250,0.9)" />;
+      })}
+    </svg>
+  );
+}
+
+// ── 合盘评分维度明细 ──────────────────────────────────────────────────────────
+function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {details.map((d) => {
+        const pct = d.score;
+        const color = pct >= 75 ? '#4ade80' : pct >= 55 ? GOLD : '#f87171';
+        return (
+          <div key={d.label}>
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold" style={{ color: GOLD_DIM }}>{d.label}</span>
+                <span className="text-[10px]" style={{ color: 'rgba(200,168,75,0.35)' }}>
+                  ×{(d.weight * 100).toFixed(0)}%
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px]" style={{ color: 'rgba(200,168,75,0.45)' }}>{d.detail}</span>
+                <span className="text-xs font-bold tabular-nums" style={{ color, minWidth: 28, textAlign: 'right' }}>{pct}</span>
+              </div>
+            </div>
+            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}80, ${color})` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 // ── 子组件 ────────────────────────────────────────────────────────────────────
 
@@ -180,10 +337,15 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
       }>
-        <div className="flex flex-col gap-2">
-          {wxEntries.map(([label, value]) => (
-            <WuXingBar key={label} label={label} value={value} max={totalWx} />
-          ))}
+        <div className="flex items-center gap-4">
+          <div className="shrink-0">
+            <WuXingRadar data1={result.wuXing as unknown as Record<string, number>} name1={result.name} />
+          </div>
+          <div className="flex-1 flex flex-col gap-2 min-w-0">
+            {wxEntries.map(([label, value]) => (
+              <WuXingBar key={label} label={label} value={value} max={totalWx} />
+            ))}
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(200,168,75,0.1)" }}>
           {wxEntries.sort((a, b) => b[1] - a[1]).map(([label, value]) => (
@@ -396,10 +558,15 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
       }>
-        <div className="flex flex-col gap-2">
-          {wxEntries.map(([label, value]) => (
-            <WuXingBar key={label} label={label} value={value} max={totalWx} />
-          ))}
+        <div className="flex items-center gap-4">
+          <div className="shrink-0">
+            <WuXingRadar data1={result.wuXing as unknown as Record<string, number>} name1={result.name} />
+          </div>
+          <div className="flex-1 flex flex-col gap-2 min-w-0">
+            {wxEntries.map(([label, value]) => (
+              <WuXingBar key={label} label={label} value={value} max={totalWx} />
+            ))}
+          </div>
         </div>
         <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(200,168,75,0.1)" }}>
           {wxEntries.sort((a, b) => b[1] - a[1]).map(([label, value]) => (
@@ -480,6 +647,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const [unlocked, setUnlocked] = useState(false);
+  const captureRef = useRef<HTMLDivElement>(null);
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部操作栏 */}
@@ -508,7 +676,9 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       </div>
       {/* 已解锁：展示完整命盘 */}
       {unlocked ? (
-        <SingleResultBody result={result} />
+        <div ref={captureRef}>
+          <SingleResultBody result={result} />
+        </div>
       ) : (
         <>
           {/* 免费展示前三项：命盘表格 + 命局分析 + 五行分析 */}
@@ -559,6 +729,23 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           >
             重新排盘
           </button>
+          <button
+            type="button"
+            onClick={() => captureRef.current && saveAsImage(captureRef.current, `命盘_${result.name}.png`)}
+            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+            style={{
+              background: "transparent",
+              color: "rgba(200,168,75,0.4)",
+              border: `1px solid rgba(200,168,75,0.12)`,
+              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              letterSpacing: "0.12em",
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            保存命盘图片
+          </button>
         </div>
       )}
       <div className="h-4" />
@@ -569,6 +756,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const [unlocked, setUnlocked] = useState(false);
+  const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
   return (
@@ -595,12 +783,39 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name} · {result.person2.riZhu}</span>
         </div>
       </div>
+      {/* 评分维度明细 — 始终展示 */}
+      <SectionCard title="合盘评分维度" icon={
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+        </svg>
+      }>
+        <ScoreDetailsPanel details={result.scoreDetails} />
+      </SectionCard>
       {/* 五行互补对比 — 始终展示 */}
-      <SectionCard title="五行互补分析" icon={
+      <SectionCard title="五行对比分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
       }>
+        {/* 双人雷达图叠加 */}
+        <div className="flex flex-col items-center gap-2 mb-3">
+          <WuXingRadar
+            data1={result.person1.wuXing as unknown as Record<string, number>}
+            data2={result.person2.wuXing as unknown as Record<string, number>}
+            name1={result.person1.name}
+            name2={result.person2.name}
+          />
+          <div className="flex gap-4 text-[10px]">
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-0.5 rounded" style={{ background: 'rgba(200,168,75,0.85)' }} />
+              <span style={{ color: GOLD_DIM }}>{result.person1.name}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-0.5 rounded" style={{ background: 'rgba(96,165,250,0.7)' }} />
+              <span style={{ color: 'rgba(96,165,250,0.7)' }}>{result.person2.name}</span>
+            </div>
+          </div>
+        </div>
         {(['木', '火', '土', '金', '水'] as const).map(wx => {
           const v1 = result.person1.wuXing[wx] ?? 0;
           const v2 = result.person2.wuXing[wx] ?? 0;
@@ -633,17 +848,19 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       {/* 两人命盘 — 计费墙控制 */}
       {unlocked ? (
         <>
-          <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
-              {result.person1.name} 的命盘
-            </p>
-            <SingleResultBody result={result.person1} compact />
-          </div>
-          <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
-              {result.person2.name} 的命盘
-            </p>
-            <SingleResultBody result={result.person2} compact />
+          <div ref={captureRef}>
+            <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+              <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+                {result.person1.name} 的命盘
+              </p>
+              <SingleResultBody result={result.person1} compact />
+            </div>
+            <div className="rounded-sm px-4 py-3 mt-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+              <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+                {result.person2.name} 的命盘
+              </p>
+              <SingleResultBody result={result.person2} compact />
+            </div>
           </div>
           <button
             type="button"
@@ -658,6 +875,23 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             }}
           >
             重新排盘
+          </button>
+          <button
+            type="button"
+            onClick={() => captureRef.current && saveAsImage(captureRef.current, `合盘_${result.person1.name}×${result.person2.name}.png`)}
+            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+            style={{
+              background: "transparent",
+              color: "rgba(200,168,75,0.4)",
+              border: `1px solid rgba(200,168,75,0.12)`,
+              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              letterSpacing: "0.12em",
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            保存合盘图片
           </button>
         </>
       ) : (
