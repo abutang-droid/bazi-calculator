@@ -322,6 +322,8 @@ export interface PersonInput {
   hour: number;
   minute: number;
   calendar: 'gregorian' | 'lunar';
+  /** 是否为农历闰月（仅 calendar='lunar' 时有效） */
+  isLeapMonth?: boolean;
   birthplace?: string;
   /** 城市名称（用于显示） */
   cityName?: string;
@@ -344,7 +346,12 @@ function toDateStr(y: number, m: number, d: number): string {
  * 农历转公历：给定农历年月日，返回对应公历日期字符串
  * 简化实现：扫描当年平均天数范围内的每一天，匹配 lunar_month/lunar_day
  */
-async function lunarToSolar(lunarYear: number, lunarMonth: number, lunarDay: number): Promise<string | null> {
+async function lunarToSolar(
+  lunarYear: number,
+  lunarMonth: number,
+  lunarDay: number,
+  isLeap = false
+): Promise<string | null> {
   // 扫描该农历年对应的公历年份范围（农历年可能跨公历年）
   for (let cy = lunarYear; cy <= lunarYear + 1; cy++) {
     for (let cm = 1; cm <= 12; cm++) {
@@ -352,7 +359,13 @@ async function lunarToSolar(lunarYear: number, lunarMonth: number, lunarDay: num
       for (let cd = 1; cd <= daysInMonth; cd++) {
         const ds = toDateStr(cy, cm, cd);
         const rec = await getLunarData(ds);
-        if (rec && rec.lunar_year === lunarYear && rec.lunar_month === lunarMonth && rec.lunar_day === lunarDay && !rec.is_leap) {
+        if (
+          rec &&
+          rec.lunar_year === lunarYear &&
+          rec.lunar_month === lunarMonth &&
+          rec.lunar_day === lunarDay &&
+          (rec.is_leap === true) === isLeap
+        ) {
           return ds;
         }
       }
@@ -384,7 +397,7 @@ function applyTrueSolarTime(
 }
 
 export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziResult> {
-  const { name, gender, year, month, day, calendar, lng, timezone, cityName } = person;
+  const { name, gender, year, month, day, calendar, lng, timezone, cityName, isLeapMonth } = person;
   let { hour, minute } = person;
 
   // 真太阳时修正（如果提供了经度）
@@ -408,10 +421,11 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
   let displayYear = year, displayMonth = month, displayDay = day;
 
   if (calendar === 'lunar') {
-    // 农历转公历
-    const converted = await lunarToSolar(year, month, day);
+    // 农历转公历（闰月时传入 isLeap=true）
+    const converted = await lunarToSolar(year, month, day, isLeapMonth === true);
     if (!converted) {
-      throw new Error(`无法将农历 ${year}年${month}月${day}日 转换为公历`);
+      const leapLabel = isLeapMonth ? '闰' : '';
+      throw new Error(`无法将农历 ${year}年${leapLabel}${month}月${day}日 转换为公历，请确认日期在 1900-2100 年内`);
     }
     solarDateStr = converted;
     const parts = converted.split('-').map(Number);
@@ -443,9 +457,10 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
   const shiShen = calcShiShen(pillars);
 
   const calStr = calendar === 'lunar' ? '农历' : '公历';
+  const leapPrefix = (calendar === 'lunar' && isLeapMonth) ? '闰' : '';
   // 展示用的出生时间（如有真太阳时修正则附加注释）
   const origHour = person.hour, origMin = person.minute;
-  const birthStr = `${calStr} ${displayYear}年${displayMonth}月${displayDay}日 ${String(origHour).padStart(2, '0')}:${String(origMin).padStart(2, '0')}${trueSolarNote}`;
+  const birthStr = `${calStr} ${year}年${leapPrefix}${month}月${day}日 ${String(origHour).padStart(2, '0')}:${String(origMin).padStart(2, '0')}${trueSolarNote}`;
 
   return {
     name,

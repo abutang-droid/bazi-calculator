@@ -364,15 +364,20 @@ export default function Home() {
         const toInput = async (f: PersonForm) => {
           const cityName = f.birthplace.city || f.birthplace.province;
           const coords = cityName ? await getCityCoords(cityName) : null;
+          // 解析闰月标志：如果月份以 'L' 开头（如 'L02'），则为闰月
+          const rawMonth = f.month;
+          const isLeapMonth = rawMonth.startsWith('L');
+          const monthNum = parseInt(isLeapMonth ? rawMonth.slice(1) : rawMonth);
           return {
             name: f.name,
             gender: f.gender as "male" | "female",
             year: parseInt(f.year),
-            month: parseInt(f.month),
+            month: monthNum,
             day: parseInt(f.day),
             hour: parseInt(f.hour),
             minute: parseInt(f.minute),
             calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
+            ...(isLeapMonth ? { isLeapMonth: true } : {}),
             birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
             cityName: cityName || undefined,
             ...(coords ? { lng: coords.lng, lat: coords.lat, timezone: coords.timezone } : {}),
