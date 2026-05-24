@@ -83,19 +83,29 @@ async function saveAsImage(el: HTMLElement, filename: string) {
     ctx.fillStyle = 'rgba(200,168,75,0.45)';
     ctx.fillText('orasage.com  ·  八字命盘 · 合盘分析', textX, centerY + 10 * scale);
 
-    // 右侧二维码占位符（文字替代）
-    const qrSize = 36 * scale;
-    const qrX = finalCanvas.width - qrSize - 28 * scale;
+    // 右侧真实二维码（qrcode 库生成）
+    const qrSize = 44 * scale;
+    const qrX = finalCanvas.width - qrSize - 20 * scale;
     const qrY = barY + (wh - qrSize) / 2;
-    ctx.strokeStyle = 'rgba(200,168,75,0.3)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(qrX, qrY, qrSize, qrSize);
-    ctx.font = `400 ${7 * scale}px 'Arial', sans-serif`;
-    ctx.fillStyle = 'rgba(200,168,75,0.35)';
-    ctx.textAlign = 'center';
-    ctx.fillText('SCAN', qrX + qrSize / 2, qrY + qrSize / 2 - 4 * scale);
-    ctx.fillText('ME', qrX + qrSize / 2, qrY + qrSize / 2 + 5 * scale);
-    ctx.textAlign = 'left';
+    try {
+      const QRCode = (await import('qrcode')).default;
+      // 生成二维码到临时 canvas
+      const qrCanvas = document.createElement('canvas');
+      await QRCode.toCanvas(qrCanvas, 'https://orasage.com', {
+        width: qrSize,
+        margin: 1,
+        color: {
+          dark: '#c8a84b',   // 金色模块
+          light: '#0a0804',  // 深色背景，与水印条融合
+        },
+      });
+      ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+    } catch {
+      // 生成失败时降级为占位框
+      ctx.strokeStyle = 'rgba(200,168,75,0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+    }
 
     const link = document.createElement('a');
     link.download = filename;
