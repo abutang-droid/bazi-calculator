@@ -4,10 +4,14 @@
  * 输入控件采用极简下划线风格，与背景融为一体
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { calcBazi, type BaziResult } from "@/lib/bazi";
-import BaziResultView from "@/components/BaziResult";
+import {
+  loadLunarLib, isLunarLoaded,
+  calcSingleBazi, calcDoubleBazi,
+  type SingleBaziResult, type DoubleBaziResult,
+} from "@/lib/bazi";
+import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziResult";
 import { WheelPicker, ListPicker } from "@/components/WheelPicker";
 
 // ─── 数据 ─────────────────────────────────────────────────────────────────────
@@ -49,6 +53,9 @@ const emptyForm = (): PersonForm => ({
 });
 
 type ViewState = "form" | "loading" | "result";
+type ResultData =
+  | { type: "single"; data: SingleBaziResult }
+  | { type: "double"; data: DoubleBaziResult };
 
 // ─── 分隔线 ───────────────────────────────────────────────────────────────────
 
@@ -258,7 +265,15 @@ export default function Home() {
   const [activePerson, setActivePerson] = useState<0 | 1>(0);
   const [forms, setForms] = useState<[PersonForm, PersonForm]>([emptyForm(), emptyForm()]);
   const [view, setView] = useState<ViewState>("form");
-  const [result, setResult] = useState<BaziResult | null>(null);
+  const [result, setResult] = useState<ResultData | null>(null);
+  const [lunarReady, setLunarReady] = useState(isLunarLoaded());
+
+  // 预加载 lunar-javascript
+  useEffect(() => {
+    if (!isLunarLoaded()) {
+      loadLunarLib().then((ok) => setLunarReady(ok));
+    }
+  }, []);
 
   const updateForm = (idx: 0 | 1, patch: Partial<PersonForm>) => {
     setForms((prev) => {
@@ -269,26 +284,60 @@ export default function Home() {
   };
 
   const handleSubmit = () => {
-    const f = forms[0];
-    if (!f.name || !f.gender || !f.birthplace) {
-      toast.error("请完整填写姓名、性别和出生地", {
+    if (!lunarReady) {
+      toast.error("核心库尚未加载完成，请稍后再试", {
         style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
       });
       return;
     }
+
+    const f0 = forms[0];
+    if (!f0.name || !f0.gender) {
+      toast.error("请填写完整的姓名和性别", {
+        style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
+      });
+      return;
+    }
+
+    if (mode === "couple") {
+      const f1 = forms[1];
+      if (!f1.name || !f1.gender) {
+        toast.error("请填写第二位的姓名和性别", {
+          style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
+        });
+        return;
+      }
+    }
+
     setView("loading");
     window.scrollTo({ top: 0, behavior: "smooth" });
+
     setTimeout(() => {
       try {
-        const r = calcBazi(
-          f.name, f.gender as "male" | "female",
-          parseInt(f.year), parseInt(f.month), parseInt(f.day),
-          parseInt(f.hour), parseInt(f.minute),
-        );
-        setResult(r);
+        const toInput = (f: PersonForm) => ({
+          name: f.name,
+          gender: f.gender as "male" | "female",
+          year: parseInt(f.year),
+          month: parseInt(f.month),
+          day: parseInt(f.day),
+          hour: parseInt(f.hour),
+          minute: parseInt(f.minute),
+          calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
+          birthplace: f.birthplace,
+        });
+
+        if (mode === "single") {
+          const r = calcSingleBazi(toInput(f0));
+          setResult({ type: "single", data: r });
+        } else {
+          const r = calcDoubleBazi(toInput(f0), toInput(forms[1]));
+          setResult({ type: "double", data: r });
+        }
+
         setView("result");
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch {
+      } catch (err) {
+        console.error(err);
         toast.error("排盘计算出错，请检查输入信息", {
           style: { background: "#1a1208", color: "#f0d080", border: "1px solid rgba(200,168,75,0.4)" },
         });
@@ -354,7 +403,9 @@ export default function Home() {
 
         {/* ── 结果视图 ── */}
         {view === "result" && result && (
-          <BaziResultView result={result} onBack={handleBack} />
+          result.type === "single"
+            ? <SingleBaziResultView result={result.data} onBack={handleBack} />
+            : <DoubleBaziResultView result={result.data} onBack={handleBack} />
         )}
 
         {/* ── 表单视图 ── */}
