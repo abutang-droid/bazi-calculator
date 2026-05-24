@@ -11,8 +11,9 @@
  * - 主按钮：金色渐变填充
  */
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { getCityCoords, preloadCityData } from "@/lib/cityData";
+import { getLeapMonthOfYear, preloadDecade } from "@/lib/lunarData";
 import { toast } from "sonner";
 import {
   loadLunarLib,
@@ -179,13 +180,38 @@ function PersonFormPanel({ form, onChange }: {
   form: PersonForm;
   onChange: (patch: Partial<PersonForm>) => void;
 }) {
+  const isLunar = form.calendar === "lunar";
+  const [leapMonth, setLeapMonth] = useState<number>(0); // 0 = 无闰月
+
+  // ── 农历：当年份变化时，查询该年闰月 ─────────────────────────────────────────
+  useEffect(() => {
+    if (!isLunar) { setLeapMonth(0); return; }
+    const y = parseInt(form.year) || 1990;
+    preloadDecade(y);
+    getLeapMonthOfYear(y).then(setLeapMonth);
+  }, [form.year, isLunar]);
+
+  // ── 农历月份选项：正常12个月，若有闰月则在对应月后插入「闰X月」 ──────────────
+  const lunarMonths = useMemo(() => {
+    const base = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
+    if (!isLunar || leapMonth === 0) return base;
+    // 在 leapMonth 后插入「闰X月」，用特殊前缀 "L" 区分
+    const result: string[] = [];
+    for (const m of base) {
+      result.push(m);
+      if (parseInt(m) === leapMonth) result.push(`L${String(leapMonth).padStart(2, "0")}`);
+    }
+    return result;
+  }, [isLunar, leapMonth]);
+
   // ── 日期联动：根据年月动态计算当月最大天数 ──────────────────────────────────
   const dynamicDays = useMemo(() => {
     const y = parseInt(form.year) || 1990;
     const m = parseInt(form.month) || 1;
-    const max = new Date(y, m, 0).getDate(); // Date(y, m, 0) = 当月最后一天
+    // 农历月固定 29-30 天；公历用 Date API
+    const max = isLunar ? 30 : new Date(y, m, 0).getDate();
     return Array.from({ length: max }, (_, i) => String(i + 1).padStart(2, "0"));
-  }, [form.year, form.month]);
+  }, [form.year, form.month, isLunar]);
 
   // 当月最大天数变化时，若当前选中日超出范围则自动修正
   useEffect(() => {
@@ -194,6 +220,13 @@ function PersonFormPanel({ form, onChange }: {
       onChange({ day: String(maxDay).padStart(2, "0") });
     }
   }, [dynamicDays, form.day, onChange]);
+
+  // 当历法切换时，重置月份为普通月份（避免「L02」在公历模式下残留）
+  useEffect(() => {
+    if (!isLunar && form.month.startsWith("L")) {
+      onChange({ month: form.month.slice(1) });
+    }
+  }, [isLunar, form.month, onChange]);
 
   return (
     <div className="flex flex-col" style={{ gap: "1.5rem" }}>
@@ -233,11 +266,22 @@ function PersonFormPanel({ form, onChange }: {
         <FieldLabel icon={<ICal />}>出生日期与时间</FieldLabel>
         <div className="flex gap-1">
           <WheelPicker label="年" options={YEARS}   value={form.year}   onChange={(v) => onChange({ year: v })} />
-          <WheelPicker label="月" options={MONTHS}  value={form.month}  onChange={(v) => onChange({ month: v })} />
+          <WheelPicker
+            label="月"
+            options={isLunar ? lunarMonths : MONTHS}
+            value={form.month}
+            onChange={(v) => onChange({ month: v })}
+            formatLabel={(v) => v.startsWith("L") ? `闰${parseInt(v.slice(1))}` : v}
+          />
           <WheelPicker label="日" options={dynamicDays} value={form.day} onChange={(v) => onChange({ day: v })} />
           <WheelPicker label="时" options={HOURS}   value={form.hour}   onChange={(v) => onChange({ hour: v })} />
           <WheelPicker label="分" options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
         </div>
+        {isLunar && leapMonth > 0 && (
+          <p style={{ color: 'rgba(200,168,75,0.5)', fontSize: '0.68rem', marginTop: '0.375rem', letterSpacing: '0.1em' }}>
+            {parseInt(form.year)}年闰{leapMonth}月
+          </p>
+        )}
       </div>
 
       {/* 性别 */}
@@ -330,6 +374,7 @@ export default function Home() {
             minute: parseInt(f.minute),
             calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
             birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
+            cityName: cityName || undefined,
             ...(coords ? { lng: coords.lng, lat: coords.lat, timezone: coords.timezone } : {}),
           };
         };

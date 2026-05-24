@@ -149,3 +149,35 @@ export function getShiZhu(dayGanzhi: string, hour: number): string {
 export function getLunarDataSync(dateStr: string): LunarRecord | null {
   return memoryIndex.get(dateStr) ?? null;
 }
+
+/**
+ * 查询某农历年是否有闰月，返回闰月的月份（0 表示无闰月）
+ * 内部扫描该农历年对应公历年份范围内的已缓存数据
+ * 如果数据尚未加载，则先加载再查询
+ */
+export async function getLeapMonthOfYear(lunarYear: number): Promise<number> {
+  // 确保该年对应的公历年份数据已加载
+  await loadDecade(lunarYear);
+  await loadDecade(lunarYear + 1); // 农历年可能跨公历年
+
+  const records = Array.from(memoryIndex.values());
+  for (const rec of records) {
+    if (rec.lunar_year === lunarYear && rec.is_leap) {
+      return rec.lunar_month;
+    }
+  }
+  return 0; // 无闰月
+}
+
+/**
+ * 同步版查询某农历年的闰月（仅在数据已缓存时有效）
+ */
+export function getLeapMonthOfYearSync(lunarYear: number): number {
+  const records = Array.from(memoryIndex.values());
+  for (const rec of records) {
+    if (rec.lunar_year === lunarYear && rec.is_leap) {
+      return rec.lunar_month;
+    }
+  }
+  return 0;
+}

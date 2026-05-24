@@ -15,9 +15,11 @@ interface WheelPickerProps {
   onChange: (val: string) => void;
   label?: string;
   unit?: string;
+  /** 自定义显示文本（默认直接显示 value） */
+  formatLabel?: (val: string) => string;
 }
 
-export function WheelPicker({ options, value, onChange, label, unit }: WheelPickerProps) {
+export function WheelPicker({ options, value, onChange, label, unit, formatLabel }: WheelPickerProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startY = useRef(0);
@@ -178,7 +180,7 @@ export function WheelPicker({ options, value, onChange, label, unit }: WheelPick
                   transform: `scale(${isSelected ? 1 : distance === 1 ? 0.92 : 0.85})`,
                 }}
               >
-                {opt}{unit && isSelected ? unit : ""}
+                {formatLabel ? formatLabel(opt) : opt}{unit && isSelected ? unit : ""}
               </div>
             );
           })}

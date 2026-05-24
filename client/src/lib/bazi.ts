@@ -98,6 +98,11 @@ export interface SingleBaziResult {
   shensha: Record<string, string[]>;
   shiShen: Record<string, string>;
   riZhu: string;
+  // 出生地信息（经度修正真太阳时）
+  birthCity?: string;       // 城市名称，如「北京」
+  birthLng?: number;        // 经度，如 116.4
+  trueSolarOffset?: number; // 真太阳时偏差分钟（负=向西偏）
+  trueSolarNote?: string;   // 中文说明，如「已修正 -16 分钟」
 }
 
 export interface ScoreDimension {
@@ -318,6 +323,8 @@ export interface PersonInput {
   minute: number;
   calendar: 'gregorian' | 'lunar';
   birthplace?: string;
+  /** 城市名称（用于显示） */
+  cityName?: string;
   /** 出生地经度（用于真太阳时修正） */
   lng?: number;
   /** 出生地纬度 */
@@ -377,13 +384,17 @@ function applyTrueSolarTime(
 }
 
 export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziResult> {
-  const { name, gender, year, month, day, calendar, lng, timezone } = person;
+  const { name, gender, year, month, day, calendar, lng, timezone, cityName } = person;
   let { hour, minute } = person;
 
   // 真太阳时修正（如果提供了经度）
   let trueSolarNote = '';
+  let trueSolarOffset: number | undefined;
   if (lng !== undefined) {
     const tst = applyTrueSolarTime(hour, minute, lng, timezone);
+    const tzOffset = timezone ? parseFloat(timezone) : 8;
+    const stdLng = tzOffset * 15;
+    trueSolarOffset = Math.round((lng - stdLng) * 4); // 偏差分钟
     if (tst.hour !== hour || tst.minute !== minute) {
       trueSolarNote = `（真太阳时 ${String(tst.hour).padStart(2,'0')}:${String(tst.minute).padStart(2,'0')}）`;
     }
@@ -452,6 +463,11 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
     shensha,
     shiShen,
     riZhu: pillars.day.gan,
+    // 出生地信息
+    ...(cityName ? { birthCity: cityName } : {}),
+    ...(lng !== undefined ? { birthLng: lng } : {}),
+    ...(trueSolarOffset !== undefined ? { trueSolarOffset } : {}),
+    ...(trueSolarNote ? { trueSolarNote } : {}),
   };
 }
 

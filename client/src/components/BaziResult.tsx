@@ -270,6 +270,22 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             <p className="text-xs mt-0.5" style={{ color: GOLD_DIM }}>
               {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
             </p>
+            {result.birthCity && result.birthLng !== undefined && (
+              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(200,168,75,0.45)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                {result.birthCity} · 东经{result.birthLng.toFixed(1)}°
+                {result.trueSolarOffset !== undefined && result.trueSolarOffset !== 0 && (
+                  <span style={{ color: result.trueSolarOffset > 0 ? "rgba(96,165,250,0.7)" : "rgba(251,191,36,0.7)" }}>
+                    · 真太阳时{result.trueSolarOffset > 0 ? '+' : ''}{result.trueSolarOffset}分钟
+                  </span>
+                )}
+                {result.trueSolarOffset === 0 && (
+                  <span style={{ color: "rgba(200,168,75,0.35)" }}>· 无需修正</span>
+                )}
+              </p>
+            )}
           </div>
           <div className="text-right">
             <p className="text-xs" style={{ color: "rgba(200,168,75,0.4)" }}>日主</p>
@@ -487,6 +503,22 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
               <p className="text-xs mt-0.5" style={{ color: "rgba(200,168,75,0.5)" }}>
                 {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
               </p>
+              {result.birthCity && result.birthLng !== undefined && (
+                <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(200,168,75,0.4)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  {result.birthCity} · 东经{result.birthLng.toFixed(1)}°
+                  {result.trueSolarOffset !== undefined && result.trueSolarOffset !== 0 && (
+                    <span style={{ color: result.trueSolarOffset > 0 ? "rgba(96,165,250,0.7)" : "rgba(251,191,36,0.7)" }}>
+                      · 真太阳时{result.trueSolarOffset > 0 ? '+' : ''}{result.trueSolarOffset}分钟
+                    </span>
+                  )}
+                  {result.trueSolarOffset === 0 && (
+                    <span style={{ color: "rgba(200,168,75,0.3)" }}>· 无需修正</span>
+                  )}
+                </p>
+              )}
             </div>
             <div className="text-right">
               <p className="text-xs" style={{ color: "rgba(200,168,75,0.4)" }}>日主</p>
