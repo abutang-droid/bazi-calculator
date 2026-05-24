@@ -12,18 +12,98 @@ import {
 async function saveAsImage(el: HTMLElement, filename: string) {
   try {
     const html2canvas = (await import('html2canvas')).default;
-    const canvas = await html2canvas(el, {
+    const contentCanvas = await html2canvas(el, {
       backgroundColor: '#0e0c09',
       scale: 2,
       useCORS: true,
       logging: false,
     });
+
+    // 创建最终画布（内容 + 底部水印条）
+    const WATERMARK_H = 64; // 水印条高度（未缩放）
+    const scale = 2;
+    const wh = WATERMARK_H * scale;
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = contentCanvas.width;
+    finalCanvas.height = contentCanvas.height + wh;
+
+    const ctx = finalCanvas.getContext('2d')!;
+
+    // 绘制内容
+    ctx.drawImage(contentCanvas, 0, 0);
+
+    // 水印条背景
+    const barY = contentCanvas.height;
+    ctx.fillStyle = '#0a0804';
+    ctx.fillRect(0, barY, finalCanvas.width, wh);
+
+    // 分隔线
+    ctx.strokeStyle = 'rgba(200,168,75,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, barY);
+    ctx.lineTo(finalCanvas.width, barY);
+    ctx.stroke();
+
+    // 绘制太极 SVG 图标（内联 SVG 转 Image）
+    const svgSize = 28 * scale;
+    const iconX = 28 * scale;
+    const iconY = barY + (wh - svgSize) / 2;
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.4)" stroke-width="2"/>
+      <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(200,168,75,0.18)"/>
+      <circle cx="50" cy="27" r="11.5" fill="rgba(200,168,75,0.18)" stroke="rgba(200,168,75,0.35)" stroke-width="1.5"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)" stroke="rgba(200,168,75,0.35)" stroke-width="1.5"/>
+      <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.85)"/>
+      <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.3)"/>
+    </svg>`;
+    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    await new Promise<void>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, iconX, iconY, svgSize, svgSize);
+        URL.revokeObjectURL(svgUrl);
+        resolve();
+      };
+      img.onerror = () => { URL.revokeObjectURL(svgUrl); resolve(); };
+      img.src = svgUrl;
+    });
+
+    // 品牌名称 Orasage
+    const textX = iconX + svgSize + 16 * scale;
+    const centerY = barY + wh / 2;
+    ctx.font = `600 ${18 * scale}px 'Georgia', 'Times New Roman', serif`;
+    ctx.fillStyle = 'rgba(240,208,128,0.92)';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Orasage', textX, centerY - 6 * scale);
+
+    // 副标题
+    ctx.font = `400 ${10 * scale}px 'Arial', sans-serif`;
+    ctx.fillStyle = 'rgba(200,168,75,0.45)';
+    ctx.fillText('orasage.com  ·  八字命盘 · 合盘分析', textX, centerY + 10 * scale);
+
+    // 右侧二维码占位符（文字替代）
+    const qrSize = 36 * scale;
+    const qrX = finalCanvas.width - qrSize - 28 * scale;
+    const qrY = barY + (wh - qrSize) / 2;
+    ctx.strokeStyle = 'rgba(200,168,75,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+    ctx.font = `400 ${7 * scale}px 'Arial', sans-serif`;
+    ctx.fillStyle = 'rgba(200,168,75,0.35)';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCAN', qrX + qrSize / 2, qrY + qrSize / 2 - 4 * scale);
+    ctx.fillText('ME', qrX + qrSize / 2, qrY + qrSize / 2 + 5 * scale);
+    ctx.textAlign = 'left';
+
     const link = document.createElement('a');
     link.download = filename;
-    link.href = canvas.toDataURL('image/png');
+    link.href = finalCanvas.toDataURL('image/png');
     link.click();
     toast.success('命盘图片已保存');
-  } catch {
+  } catch (e) {
+    console.error(e);
     toast.error('保存失败，请截图保存');
   }
 }
