@@ -466,7 +466,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
   );
 }
 // ── 计费墙组件 ────────────────────────────────────────────────────────────────
-function PaywallOverlay({ onUnlock, onStartDouble }: { onUnlock: () => void; onStartDouble?: () => void }) {
+function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => void; onStartDouble?: () => void; result: SingleBaziResult }) {
   return (
     <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
       {/* 模糊遮挡层 */}
@@ -562,9 +562,8 @@ function PaywallOverlay({ onUnlock, onStartDouble }: { onUnlock: () => void; onS
           <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
             <h3 className="text-sm mb-3" style={{ color: GOLD_DIM }}>命理小结</h3>
             <div className="space-y-2">
-              {["命主日主天干赋质中和，五行流通较为均衡。","喜用神得力，事业运势平稳上升。"].map((t, i) => (
-                <p key={i} className="text-xs" style={{ color: "rgba(200,168,75,0.45)", lineHeight: 1.8 }}>{t}</p>
-              ))}
+              <p className="text-xs" style={{ color: "rgba(200,168,75,0.45)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
+              <p className="text-xs" style={{ color: "rgba(200,168,75,0.35)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
             </div>
           </div>
         </div>
@@ -744,21 +743,35 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
         </svg>
       }>
-        <div className="text-xs leading-relaxed space-y-2" style={{ color: GOLD_DIM }}>
-          <p>
-            命主 <span style={{ color: GOLD }}>{result.name}</span>，
-            日主 <span style={{ color: GOLD }}>{result.riZhu}</span> 干，
-            命局 <span style={{ color: result.strength === '身强' ? '#4ade80' : result.strength === '身弱' ? '#f87171' : GOLD }}>{result.strength}</span>，
-            {result.favorable.length > 0 && <>喜用 <span style={{ color: '#4ade80' }}>{result.favorable.join('、')}</span>，</>}
-            {result.unfavorable.length > 0 && <>忌 <span style={{ color: '#f87171' }}>{result.unfavorable.join('、')}</span>。</>}
-          </p>
-          <p>
-            {wxEntries.sort((a, b) => b[1] - a[1])[0][0]}行最旺，
-            {wxEntries.sort((a, b) => a[1] - b[1])[0][0]}行最弱，
-            宜补{wxEntries.sort((a, b) => a[1] - b[1])[0][0]}以调候。
-          </p>
-          <p className="text-[10px] pt-1" style={{ color: "rgba(200,168,75,0.3)" }}>
-            ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请咨询专业命理师。
+        <div className="space-y-4">
+          {/* 命局概述 */}
+          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(200,168,75,0.06)', border: '1px solid rgba(200,168,75,0.15)' }}>
+            <p className="text-xs leading-relaxed" style={{ color: GOLD_DIM }}>{result.mingLiSummary.overview}</p>
+          </div>
+          {/* 三维解读 */}
+          {([
+            { label: '性格特征', icon: '✨', text: result.mingLiSummary.personality },
+            { label: '事业方向', icon: '⛄', text: result.mingLiSummary.career },
+            { label: '感情倾向', icon: '♥', text: result.mingLiSummary.relationship },
+          ] as const).map(({ label, icon, text }) => (
+            <div key={label}>
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <span className="text-[10px]">{icon}</span>
+                <span className="text-[11px] font-semibold tracking-widest" style={{ color: GOLD }}>{label}</span>
+              </div>
+              <p className="text-xs leading-relaxed pl-4" style={{ color: GOLD_DIM, borderLeft: '2px solid rgba(200,168,75,0.2)' }}>{text}</p>
+            </div>
+          ))}
+          {/* 运势提示 */}
+          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(200,168,75,0.04)', border: '1px solid rgba(200,168,75,0.1)' }}>
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <span className="text-[10px]">★</span>
+              <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(200,168,75,0.6)' }}>运势提示</span>
+            </div>
+            <p className="text-xs leading-relaxed" style={{ color: 'rgba(200,168,75,0.45)' }}>{result.mingLiSummary.fortune}</p>
+          </div>
+          <p className="text-[10px] pt-0.5" style={{ color: 'rgba(200,168,75,0.25)' }}>
+            ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请和询专业命理师。
           </p>
         </div>
       </SectionCard>
@@ -809,6 +822,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           <PaywallOverlay
             onUnlock={() => setUnlocked(true)}
             onStartDouble={onStartDouble}
+            result={result}
           />
         </>
       )}
