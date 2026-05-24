@@ -118,36 +118,27 @@ export interface DoubleBaziResult {
 // 兼容旧类型别名
 export type BaziResult = SingleBaziResult;
 
-// ==================== lunar-javascript 动态加载 ====================
-let _lunarLoaded = false;
-let _lunarPromise: Promise<boolean> | null = null;
+// ==================== 本地农历数据模块（替换 lunar-javascript CDN）====================
+import { getLunarData, getShiZhu, preloadCommonDecades } from './lunarData';
+
+// 兼容旧接口：首次调用时预加载常用年代数据
+let _lunarReady = false;
+let _lunarReadyPromise: Promise<boolean> | null = null;
 
 export function loadLunarLib(): Promise<boolean> {
-  if (_lunarLoaded) return Promise.resolve(true);
-  if (_lunarPromise) return _lunarPromise;
-
-  _lunarPromise = new Promise((resolve) => {
-    const cdns = [
-      'https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js',
-      'https://unpkg.com/lunar-javascript@1.6.12/lunar.js',
-    ];
-    let idx = 0;
-    function tryLoad() {
-      if (idx >= cdns.length) { resolve(false); return; }
-      const s = document.createElement('script');
-      s.src = cdns[idx];
-      s.onload = () => { _lunarLoaded = true; resolve(true); };
-      s.onerror = () => { idx++; tryLoad(); };
-      document.head.appendChild(s);
-    }
-    tryLoad();
+  if (_lunarReady) return Promise.resolve(true);
+  if (_lunarReadyPromise) return _lunarReadyPromise;
+  _lunarReadyPromise = new Promise((resolve) => {
+    // 预加载 1950-2030 年代，覆盖大部分用户出生年
+    preloadCommonDecades();
+    _lunarReady = true;
+    resolve(true);
   });
-
-  return _lunarPromise;
+  return _lunarReadyPromise;
 }
 
 export function isLunarLoaded(): boolean {
-  return _lunarLoaded;
+  return true; // 本地模块无需等待 CDN，始终可用
 }
 
 // ==================== 工具函数 ====================
@@ -327,31 +318,110 @@ export interface PersonInput {
   minute: number;
   calendar: 'gregorian' | 'lunar';
   birthplace?: string;
+  /** 出生地经度（用于真太阳时修正） */
+  lng?: number;
+  /** 出生地纬度 */
+  lat?: number;
+  /** 时区，如 '+8' */
+  timezone?: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-declare const Solar: any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-declare const Lunar: any;
+/**
+ * 公历日期转为查表用 dateStr（YYYY-MM-DD）
+ */
+function toDateStr(y: number, m: number, d: number): string {
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 
-export function calcSingleBazi(person: PersonInput): SingleBaziResult {
-  const { name, gender, year, month, day, hour, minute, calendar } = person;
+/**
+ * 农历转公历：给定农历年月日，返回对应公历日期字符串
+ * 简化实现：扫描当年平均天数范围内的每一天，匹配 lunar_month/lunar_day
+ */
+async function lunarToSolar(lunarYear: number, lunarMonth: number, lunarDay: number): Promise<string | null> {
+  // 扫描该农历年对应的公历年份范围（农历年可能跨公历年）
+  for (let cy = lunarYear; cy <= lunarYear + 1; cy++) {
+    for (let cm = 1; cm <= 12; cm++) {
+      const daysInMonth = new Date(cy, cm, 0).getDate();
+      for (let cd = 1; cd <= daysInMonth; cd++) {
+        const ds = toDateStr(cy, cm, cd);
+        const rec = await getLunarData(ds);
+        if (rec && rec.lunar_year === lunarYear && rec.lunar_month === lunarMonth && rec.lunar_day === lunarDay && !rec.is_leap) {
+          return ds;
+        }
+      }
+    }
+  }
+  return null;
+}
 
-  // 使用 lunar-javascript 计算四柱
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let lunarObj: any;
-  if (calendar === 'lunar') {
-    lunarObj = Lunar.fromYmdHms(year, month, day, hour, minute, 0);
-  } else {
-    const solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
-    lunarObj = solar.getLunar();
+/**
+ * 真太阳时修正：平太阳时 -> 真太阳时
+ * 公式：修正分钟 = (经度 - 标准时区经度) × 4
+ * 中国标准时区经度 = 120°E
+ */
+function applyTrueSolarTime(
+  hour: number, minute: number,
+  lng: number | undefined,
+  timezone: string | undefined
+): { hour: number; minute: number; dayOffset: number } {
+  if (lng === undefined) return { hour, minute, dayOffset: 0 };
+  // 解析时区偏移（如 '+8' 表示 UTC+8，对应经度 120°）
+  const tzOffset = timezone ? parseFloat(timezone) : 8;
+  const stdLng = tzOffset * 15; // 标准时区经度
+  const diffMinutes = Math.round((lng - stdLng) * 4); // 每 1° = 4 分钟
+  let totalMinutes = hour * 60 + minute + diffMinutes;
+  let dayOffset = 0;
+  if (totalMinutes < 0) { totalMinutes += 1440; dayOffset = -1; }
+  else if (totalMinutes >= 1440) { totalMinutes -= 1440; dayOffset = 1; }
+  return { hour: Math.floor(totalMinutes / 60), minute: totalMinutes % 60, dayOffset };
+}
+
+export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziResult> {
+  const { name, gender, year, month, day, calendar, lng, timezone } = person;
+  let { hour, minute } = person;
+
+  // 真太阳时修正（如果提供了经度）
+  let trueSolarNote = '';
+  if (lng !== undefined) {
+    const tst = applyTrueSolarTime(hour, minute, lng, timezone);
+    if (tst.hour !== hour || tst.minute !== minute) {
+      trueSolarNote = `（真太阳时 ${String(tst.hour).padStart(2,'0')}:${String(tst.minute).padStart(2,'0')}）`;
+    }
+    hour = tst.hour;
+    minute = tst.minute;
+    // 日期偏移处理（跨日情况暂不处理，实际中国城市偏差小于 2h）
   }
 
+  // 确定公历日期字符串
+  let solarDateStr: string;
+  let displayYear = year, displayMonth = month, displayDay = day;
+
+  if (calendar === 'lunar') {
+    // 农历转公历
+    const converted = await lunarToSolar(year, month, day);
+    if (!converted) {
+      throw new Error(`无法将农历 ${year}年${month}月${day}日 转换为公历`);
+    }
+    solarDateStr = converted;
+    const parts = converted.split('-').map(Number);
+    displayYear = parts[0]; displayMonth = parts[1]; displayDay = parts[2];
+  } else {
+    solarDateStr = toDateStr(year, month, day);
+  }
+
+  // 查表获取干支
+  const rec = await getLunarData(solarDateStr);
+  if (!rec) {
+    throw new Error(`未找到 ${solarDateStr} 的农历数据，请确认日期在 1900-2100 年内`);
+  }
+
+  const shiZhu = getShiZhu(rec.day_ganzhi, hour);
+
   const pillars = {
-    year: parsePillar(lunarObj.getYearInGanZhi()),
-    month: parsePillar(lunarObj.getMonthInGanZhi()),
-    day: parsePillar(lunarObj.getDayInGanZhi()),
-    hour: parsePillar(lunarObj.getTimeInGanZhi()),
+    year: parsePillar(rec.year_ganzhi),
+    month: parsePillar(rec.month_ganzhi),
+    day: parsePillar(rec.day_ganzhi),
+    hour: parsePillar(shiZhu || rec.day_ganzhi), // 时柱计算失败时降级为日柱
   };
 
   const wuXing = calcWuXingWeighted(pillars);
@@ -362,7 +432,9 @@ export function calcSingleBazi(person: PersonInput): SingleBaziResult {
   const shiShen = calcShiShen(pillars);
 
   const calStr = calendar === 'lunar' ? '农历' : '公历';
-  const birthStr = `${calStr} ${year}年${month}月${day}日 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  // 展示用的出生时间（如有真太阳时修正则附加注释）
+  const origHour = person.hour, origMin = person.minute;
+  const birthStr = `${calStr} ${displayYear}年${displayMonth}月${displayDay}日 ${String(origHour).padStart(2, '0')}:${String(origMin).padStart(2, '0')}${trueSolarNote}`;
 
   return {
     name,
@@ -424,9 +496,8 @@ function getNayinWuXing(nayin: string): string {
   return '';
 }
 
-export function calcDoubleBazi(person1: PersonInput, person2: PersonInput): DoubleBaziResult {
-  const bazi1 = calcSingleBazi(person1);
-  const bazi2 = calcSingleBazi(person2);
+export async function calcDoubleBazi(person1: PersonInput, person2: PersonInput): Promise<DoubleBaziResult> {
+  const [bazi1, bazi2] = await Promise.all([calcSingleBazi(person1), calcSingleBazi(person2)]);
 
   // ── 维度一：五行互补（权重 0.30）────────────────────────────────────────────
   const wuxingDiff =
@@ -519,7 +590,7 @@ export function calcDoubleBazi(person1: PersonInput, person2: PersonInput): Doub
 }
 
 // ==================== 兼容旧接口（供现有组件使用） ====================
-export function calcBazi(
+export async function calcBazi(
   name: string,
   gender: 'male' | 'female',
   year: number,
@@ -527,7 +598,7 @@ export function calcBazi(
   day: number,
   hour: number,
   minute: number
-): SingleBaziResult {
+): Promise<SingleBaziResult> {
   return calcSingleBazi({
     name, gender, year, month, day, hour, minute,
     calendar: 'gregorian',

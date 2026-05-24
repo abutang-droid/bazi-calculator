@@ -1,0 +1,151 @@
+/**
+ * 农历静态数据查询模块（浏览器版）
+ * 数据来源：lunar-data-v1.0.1（1900-2100年，QA Round 2 通过）
+ * 策略：按年代按需 fetch，内存缓存，O(1) 查表
+ */
+
+export interface LunarRecord {
+  date: string;
+  lunar_year: number;
+  lunar_month: number;
+  lunar_day: number;
+  is_leap: boolean;
+  year_ganzhi: string;
+  month_ganzhi: string;
+  day_ganzhi: string;
+  solar_term: string | null;
+  weekday: number;
+}
+
+// ── CDN 路径映射（manus-storage 永久 URL）──────────────────────────────────
+const DECADE_URLS: Record<string, string> = {
+  '1900s': '/manus-storage/data_1900s_106f1867.json',
+  '1910s': '/manus-storage/data_1910s_94b23c04.json',
+  '1920s': '/manus-storage/data_1920s_025859ab.json',
+  '1930s': '/manus-storage/data_1930s_7d7a4970.json',
+  '1940s': '/manus-storage/data_1940s_ebea88e1.json',
+  '1950s': '/manus-storage/data_1950s_ed9444dd.json',
+  '1960s': '/manus-storage/data_1960s_b7022fd3.json',
+  '1970s': '/manus-storage/data_1970s_8074c1ea.json',
+  '1980s': '/manus-storage/data_1980s_85cd49a5.json',
+  '1990s': '/manus-storage/data_1990s_6ce66fb0.json',
+  '2000s': '/manus-storage/data_2000s_b4ca9814.json',
+  '2010s': '/manus-storage/data_2010s_2f6e1237.json',
+  '2020s': '/manus-storage/data_2020s_4602f9e2.json',
+  '2030s': '/manus-storage/data_2030s_85026da9.json',
+  '2040s': '/manus-storage/data_2040s_230c7394.json',
+  '2050s': '/manus-storage/data_2050s_f2d791eb.json',
+  '2060s': '/manus-storage/data_2060s_6ac3b562.json',
+  '2070s': '/manus-storage/data_2070s_a052af28.json',
+  '2080s': '/manus-storage/data_2080s_21ac56f4.json',
+  '2090s': '/manus-storage/data_2090s_e6effd9a.json',
+};
+
+const START_YEAR = 1900;
+const END_YEAR = 2100;
+
+// 内存缓存：decadeKey -> Promise（防止并发重复 fetch）
+const fetchCache = new Map<string, Promise<LunarRecord[]>>();
+// 内存索引：dateStr -> LunarRecord（O(1) 查表）
+const memoryIndex = new Map<string, LunarRecord>();
+
+function getDecadeKey(year: number): string {
+  if (year === 2100) return '2090s';
+  const decade = Math.floor(year / 10) * 10;
+  return `${decade}s`;
+}
+
+async function loadDecade(year: number): Promise<LunarRecord[]> {
+  const key = getDecadeKey(year);
+  if (fetchCache.has(key)) {
+    return fetchCache.get(key)!;
+  }
+  const url = DECADE_URLS[key];
+  if (!url) {
+    console.warn(`lunarData: 未找到年代 ${key} 的数据 URL`);
+    return [];
+  }
+  const promise = fetch(url)
+    .then(r => r.json() as Promise<LunarRecord[]>)
+    .then(records => {
+      for (const rec of records) {
+        memoryIndex.set(rec.date, rec);
+      }
+      return records;
+    })
+    .catch(err => {
+      console.error(`lunarData: 加载 ${key} 失败`, err);
+      fetchCache.delete(key); // 失败时清除，允许重试
+      return [] as LunarRecord[];
+    });
+  fetchCache.set(key, promise);
+  return promise;
+}
+
+/**
+ * 查询指定公历日期的农历数据
+ * @param dateStr "YYYY-MM-DD" 格式
+ * @returns LunarRecord 或 null（超出范围 / 加载失败）
+ */
+export async function getLunarData(dateStr: string): Promise<LunarRecord | null> {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return null;
+  const year = parseInt(match[1], 10);
+  if (year < START_YEAR || year > END_YEAR) return null;
+
+  // 已在索引中
+  if (memoryIndex.has(dateStr)) return memoryIndex.get(dateStr)!;
+
+  // 按需加载
+  await loadDecade(year);
+  return memoryIndex.get(dateStr) ?? null;
+}
+
+/**
+ * 预加载指定年份所在年代的数据（可在排盘前调用）
+ */
+export function preloadDecade(year: number): void {
+  loadDecade(year);
+}
+
+/**
+ * 预加载常用年代（1950-2030）以提升首次排盘速度
+ */
+export function preloadCommonDecades(): void {
+  for (let y = 1950; y <= 2030; y += 10) {
+    loadDecade(y);
+  }
+}
+
+/**
+ * 计算时柱（根据日柱天干和出生小时）
+ */
+export function getShiZhu(dayGanzhi: string, hour: number): string {
+  const TIAN_GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const DI_ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+  const gan = dayGanzhi[0];
+  const ganIdx = TIAN_GAN.indexOf(gan);
+  if (ganIdx === -1) return '';
+
+  // 时辰地支索引（子时=0，跨午夜）
+  let zhiIdx: number;
+  if (hour === 23 || hour === 0) {
+    zhiIdx = 0; // 子时
+  } else {
+    zhiIdx = Math.floor((hour + 1) / 2);
+  }
+
+  // 甲己日起甲子，乙庚日起丙子，丙辛日起戊子，丁壬日起庚子，戊癸日起壬子
+  const startGanIdx = (ganIdx % 5) * 2;
+  const shiGanIdx = (startGanIdx + zhiIdx) % 10;
+
+  return TIAN_GAN[shiGanIdx] + DI_ZHI[zhiIdx];
+}
+
+/**
+ * 同步查询（仅在已缓存时有效，否则返回 null）
+ */
+export function getLunarDataSync(dateStr: string): LunarRecord | null {
+  return memoryIndex.get(dateStr) ?? null;
+}

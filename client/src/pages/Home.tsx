@@ -12,9 +12,10 @@
  */
 
 import { useState, useEffect, useMemo } from "react";
+import { getCityCoords, preloadCityData } from "@/lib/cityData";
 import { toast } from "sonner";
 import {
-  loadLunarLib, isLunarLoaded,
+  loadLunarLib,
   calcSingleBazi, calcDoubleBazi,
   type SingleBaziResult, type DoubleBaziResult,
 } from "@/lib/bazi";
@@ -285,12 +286,10 @@ export default function Home() {
   const [forms, setForms] = useState<[PersonForm, PersonForm]>([emptyForm(), emptyForm()]);
   const [view, setView] = useState<ViewState>("form");
   const [result, setResult] = useState<ResultData | null>(null);
-  const [lunarReady, setLunarReady] = useState(isLunarLoaded());
-
+  // 本地农历数据模块始终可用，无需等待 CDN 加载
   useEffect(() => {
-    if (!isLunarLoaded()) {
-      loadLunarLib().then((ok) => setLunarReady(ok));
-    }
+    loadLunarLib();
+    preloadCityData(); // 预加载城市数据
   }, []);
 
   const updateForm = (idx: 0 | 1, patch: Partial<PersonForm>) => {
@@ -302,10 +301,6 @@ export default function Home() {
   };
 
   const handleSubmit = () => {
-    if (!lunarReady) {
-      toast.error("核心库尚未加载，请稍后再试");
-      return;
-    }
     const f0 = forms[0];
     if (!f0.name || !f0.gender) {
       toast.error("请填写完整的姓名和性别");
@@ -317,23 +312,35 @@ export default function Home() {
     }
     setView("loading");
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => {
+
+    // 延迟 1.8s 展示加载动画，然后异步计算
+    setTimeout(async () => {
       try {
-        const toInput = (f: PersonForm) => ({
-          name: f.name,
-          gender: f.gender as "male" | "female",
-          year: parseInt(f.year),
-          month: parseInt(f.month),
-          day: parseInt(f.day),
-          hour: parseInt(f.hour),
-          minute: parseInt(f.minute),
-          calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
-          birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
-        });
+        // 异步查询城市经纬度（用于真太阳时修正）
+        const toInput = async (f: PersonForm) => {
+          const cityName = f.birthplace.city || f.birthplace.province;
+          const coords = cityName ? await getCityCoords(cityName) : null;
+          return {
+            name: f.name,
+            gender: f.gender as "male" | "female",
+            year: parseInt(f.year),
+            month: parseInt(f.month),
+            day: parseInt(f.day),
+            hour: parseInt(f.hour),
+            minute: parseInt(f.minute),
+            calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
+            birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
+            ...(coords ? { lng: coords.lng, lat: coords.lat, timezone: coords.timezone } : {}),
+          };
+        };
+
         if (mode === "single") {
-          setResult({ type: "single", data: calcSingleBazi(toInput(f0)) });
+          const data = await calcSingleBazi(await toInput(f0));
+          setResult({ type: "single", data });
         } else {
-          setResult({ type: "double", data: calcDoubleBazi(toInput(f0), toInput(forms[1])) });
+          const [input0, input1] = await Promise.all([toInput(f0), toInput(forms[1])]);
+          const data = await calcDoubleBazi(input0, input1);
+          setResult({ type: "double", data });
         }
         setView("result");
         window.scrollTo({ top: 0, behavior: "smooth" });
