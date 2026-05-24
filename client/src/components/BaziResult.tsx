@@ -280,7 +280,8 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
 
 // ── 子组件 ────────────────────────────────────────────────────────────────────
 
-function SectionCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+/** 通用信息卡片（用于命盘各区块展示） */
+function InfoCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
       <h3 className="text-sm mb-3 flex items-center gap-2" style={{ color: GOLD_DIM }}>
@@ -291,6 +292,7 @@ function SectionCard({ title, icon, children }: { title: string; icon: React.Rea
     </div>
   );
 }
+
 
 function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
   gan: string; zhi: string; label: string; isDay?: boolean; shiShen: Record<string, string>;
@@ -390,7 +392,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         </div>
       </div>
       {/* 八字命盘 */}
-      <SectionCard title="八字命盘" icon={
+      <InfoCard title="八字命盘" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
         </svg>
@@ -400,9 +402,9 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
           ))}
         </div>
-      </SectionCard>
+      </InfoCard>
       {/* 命局分析 */}
-      <SectionCard title="命局分析" icon={
+      <InfoCard title="命局分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
@@ -440,9 +442,9 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             </p>
           </div>
         </div>
-      </SectionCard>
+      </InfoCard>
       {/* 五行分析 */}
-      <SectionCard title="五行分析" icon={
+      <InfoCard title="五行分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -465,7 +467,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             </span>
           ))}
         </div>
-      </SectionCard>
+      </InfoCard>
     </div>
   );
 }
@@ -624,7 +626,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       )}
 
       {/* 八字命盘 */}
-      <SectionCard title="八字命盘" icon={
+      <InfoCard title="八字命盘" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
         </svg>
@@ -634,10 +636,10 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
           ))}
         </div>
-      </SectionCard>
+      </InfoCard>
 
       {/* 身强弱 + 喜忌神 */}
-      <SectionCard title="命局分析" icon={
+      <InfoCard title="命局分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
@@ -675,10 +677,10 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             </p>
           </div>
         </div>
-      </SectionCard>
+      </InfoCard>
 
       {/* 五行分析 */}
-      <SectionCard title="五行分析" icon={
+      <InfoCard title="五行分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -701,11 +703,11 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             </span>
           ))}
         </div>
-      </SectionCard>
+      </InfoCard>
 
       {/* 神煞 */}
       {shenshaCnt > 0 && (
-        <SectionCard title="神煞" icon={
+        <InfoCard title="神煞" icon={
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
           </svg>
@@ -720,11 +722,11 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
               </div>
             ))}
           </div>
-        </SectionCard>
+        </InfoCard>
       )}
 
       {/* 大运 */}
-      <SectionCard title="大运排列" icon={
+      <InfoCard title="大运排列" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
@@ -739,10 +741,10 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             </div>
           ))}
         </div>
-      </SectionCard>
+      </InfoCard>
 
       {/* 命理小结 */}
-      <SectionCard title="命理小结" icon={
+      <InfoCard title="命理小结" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
         </svg>
@@ -778,7 +780,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请和询专业命理师。
           </p>
         </div>
-      </SectionCard>
+      </InfoCard>
     </div>
   );
 }
@@ -794,7 +796,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
     '平': 'rgba(200,168,75,0.07)', '小凶': 'rgba(248,113,113,0.08)', '凶': 'rgba(248,113,113,0.14)',
   };
   return (
-    <SectionCard title="今日运势" icon={
+    <InfoCard title="今日运势" icon={
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="5"/>
         <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -849,7 +851,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
         {/* 宜忌 */}
         <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(200,168,75,0.4)', borderTop: '1px solid rgba(200,168,75,0.1)', paddingTop: 10 }}>{fortune.avoidTip}</p>
       </div>
-    </SectionCard>
+    </InfoCard>
   );
 }
 
@@ -912,6 +914,192 @@ function GoldDivider() {
     </div>
   );
 }
+// ─── 章节图标映射 ────────────────────────────────────────────────────────────────
+
+const SECTION_ICONS: Record<string, React.ReactElement> = {
+  default: (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+    </svg>
+  ),
+};
+
+function getSectionIcon(title: string): React.ReactElement {
+  const t = title;
+  if (t.includes("总览") || t.includes("总评") || t.includes("缘分")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><line x1="2" y1="12" x2="22" y2="12"/>
+      </svg>
+    );
+  }
+  if (t.includes("性格") || t.includes("天赋") || t.includes("互动")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+    );
+  }
+  if (t.includes("事业") || t.includes("财富")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    );
+  }
+  if (t.includes("感情") || t.includes("关系") || t.includes("婚姻")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    );
+  }
+  if (t.includes("健康") || t.includes("能量") || t.includes("五行")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    );
+  }
+  if (t.includes("大运") || t.includes("指引") || t.includes("建议") || t.includes("功课")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    );
+  }
+  if (t.includes("一句话") || t.includes("总结")) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    );
+  }
+  return SECTION_ICONS.default;
+}
+
+/** 单节折叠卡片 */
+function SectionCard({
+  index, title, content, isOpen, onToggle,
+  G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast,
+}: {
+  index: number;
+  title: string;
+  content: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  G_MID: string;
+  G_DIM: string;
+  G_FAINT: string;
+  G_GHOST: string;
+  SERIF: string;
+  isLast: boolean;
+}) {
+  return (
+    <div style={{ borderBottom: isLast ? "none" : `1px solid ${G_FAINT}` }}>
+      {/* 节标题栏（点击折叠/展开） */}
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center gap-3 px-4 py-3 transition-all duration-150 active:scale-[0.99]"
+        style={{
+          background: isOpen
+            ? `linear-gradient(90deg, rgba(200,168,75,0.08) 0%, transparent 100%)`
+            : "transparent",
+          textAlign: "left",
+        }}
+      >
+        {/* 序号 */}
+        <span
+          style={{
+            flexShrink: 0,
+            width: 20,
+            height: 20,
+            borderRadius: "50%",
+            border: `1px solid ${isOpen ? G_MID : G_FAINT}`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "0.6rem",
+            color: isOpen ? G_MID : "rgba(200,168,75,0.4)",
+            fontFamily: SERIF,
+            transition: "all 0.2s",
+          }}
+        >
+          {index + 1}
+        </span>
+        {/* 图标 */}
+        <span style={{ color: isOpen ? G_MID : "rgba(200,168,75,0.45)", flexShrink: 0, transition: "color 0.2s" }}>
+          {getSectionIcon(title)}
+        </span>
+        {/* 标题 */}
+        <span
+          style={{
+            flex: 1,
+            fontFamily: SERIF,
+            fontSize: "0.8125rem",
+            fontWeight: 600,
+            letterSpacing: "0.12em",
+            color: isOpen ? "rgba(240,208,128,0.9)" : G_DIM,
+            transition: "color 0.2s",
+          }}
+        >
+          {title}
+        </span>
+        {/* 展开/收起箭头 */}
+        <svg
+          width="12" height="12" viewBox="0 0 24 24" fill="none"
+          stroke={isOpen ? G_MID : "rgba(200,168,75,0.35)"}
+          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          style={{
+            flexShrink: 0,
+            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+            transition: "transform 0.25s cubic-bezier(0.23,1,0.32,1), stroke 0.2s",
+          }}
+        >
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      {/* 节内容（展开时显示） */}
+      {isOpen && (
+        <div
+          className="px-5 pb-4 pt-1"
+          style={{
+            background: `linear-gradient(180deg, rgba(200,168,75,0.03) 0%, transparent 100%)`,
+          }}
+        >
+          {/* 左侧细金线 */}
+          <div style={{ position: "relative", paddingLeft: "0.875rem" }}>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 4,
+                bottom: 4,
+                width: 1,
+                background: `linear-gradient(to bottom, ${G_FAINT}, rgba(200,168,75,0.35) 40%, rgba(200,168,75,0.35) 60%, ${G_FAINT})`,
+              }}
+            />
+            <div
+              className="prose prose-sm max-w-none"
+              style={{
+                color: "rgba(240,208,128,0.75)",
+                fontSize: "0.8rem",
+                lineHeight: 1.95,
+                fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
+              }}
+            >
+              <Streamdown>{content}</Streamdown>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 
 function AIAnalysisPanel({
   resultData,
@@ -929,9 +1117,17 @@ function AIAnalysisPanel({
     },
   });
 
-  const reportText = analyzeMutation.data?.report ? String(analyzeMutation.data.report) : undefined;
-  const displayedReport = useTypewriter(reportText);
-  const isTyping = displayedReport.length < (reportText?.length ?? 0);
+  const sections = analyzeMutation.data?.sections as Array<{ title: string; content: string }> | undefined;
+  // 默认展开第一节
+  const [openSections, setOpenSections] = useState<Set<number>>(new Set([0]));
+  const toggleSection = (idx: number) => {
+    setOpenSections(prev => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
 
   const handleAnalyze = () => {
     if (!open) setOpen(true);
@@ -1072,59 +1268,38 @@ function AIAnalysisPanel({
                 <GoldDivider />
               </div>
 
-              {/* 报告正文 */}
-              <div className="px-5 py-5" style={{ position: "relative" }}>
-                {/* 左侧金色竖线 */}
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 16,
-                    top: 20,
-                    bottom: 20,
-                    width: 1,
-                    background: `linear-gradient(to bottom, transparent, ${G_FAINT} 20%, ${G_FAINT} 80%, transparent)`,
-                  }}
-                />
-                <div
-                  className="prose prose-sm max-w-none"
-                  style={{
-                    paddingLeft: "1rem",
-                    color: "rgba(240,208,128,0.78)",
-                    fontSize: "0.8125rem",
-                    lineHeight: 2.0,
-                    fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
-                  }}
-                >
-                  <Streamdown>{displayedReport}</Streamdown>
-                  {/* 光标闪烁 */}
-                  {isTyping && (
-                    <span
-                      className="inline-block w-0.5 h-3.5 ml-0.5 align-middle"
-                      style={{
-                        background: G_MID,
-                        boxShadow: `0 0 6px ${G_MID}`,
-                        animation: "blink 0.7s step-end infinite",
-                      }}
-                    />
-                  )}
-                </div>
+              {/* 分节折叠列表 */}
+              <div>
+                {(sections || []).map((sec, idx) => (
+                  <SectionCard
+                    key={idx}
+                    index={idx}
+                    title={sec.title}
+                    content={sec.content}
+                    isOpen={openSections.has(idx)}
+                    onToggle={() => toggleSection(idx)}
+                    G_MID={G_MID}
+                    G_DIM={G_DIM}
+                    G_FAINT={G_FAINT}
+                    G_GHOST={G_GHOST}
+                    SERIF={SERIF}
+                    isLast={idx === (sections || []).length - 1}
+                  />
+                ))}
               </div>
-
-              {/* 底部装饰（打字完成后显示） */}
-              {!isTyping && (
-                <div
-                  className="flex flex-col items-center gap-2 py-4"
-                  style={{
-                    borderTop: `1px solid ${G_FAINT}`,
-                    background: "linear-gradient(0deg, rgba(200,168,75,0.03) 0%, transparent 100%)",
-                  }}
-                >
-                  <GoldDivider />
-                  <p style={{ color: "rgba(200,168,75,0.28)", fontSize: "0.6rem", letterSpacing: "0.3em", fontFamily: SERIF }}>
-                    以上解读仅供参考 · 不构成任何决策依据
-                  </p>
-                </div>
-              )}
+              {/* 底部装饰 */}
+              <div
+                className="flex flex-col items-center gap-2 py-4"
+                style={{
+                  borderTop: `1px solid ${G_FAINT}`,
+                  background: "linear-gradient(0deg, rgba(200,168,75,0.03) 0%, transparent 100%)",
+                }}
+              >
+                <GoldDivider />
+                <p style={{ color: "rgba(200,168,75,0.28)", fontSize: "0.6rem", letterSpacing: "0.3em", fontFamily: SERIF }}>
+                  以上解读仅供参考 · 不构成任何决策依据
+                </p>
+              </div>
             </div>
           )}
 
@@ -1307,15 +1482,15 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </div>
       </div>
       {/* 评分维度明细 — 始终展示 */}
-      <SectionCard title="合盘评分维度" icon={
+      <InfoCard title="合盘评分维度" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
         </svg>
       }>
         <ScoreDetailsPanel details={result.scoreDetails} />
-      </SectionCard>
+      </InfoCard>
       {/* 五行互补对比 — 始终展示 */}
-      <SectionCard title="五行对比分析" icon={
+      <InfoCard title="五行对比分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -1367,7 +1542,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person1.name}</span>
           <span>{result.person2.name}</span>
         </div>
-      </SectionCard>
+      </InfoCard>
       {/* AI 深度解读——免费展示 */}
       <AIAnalysisPanel
         resultData={result as unknown as Record<string, unknown>}

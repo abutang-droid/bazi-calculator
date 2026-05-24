@@ -6,6 +6,37 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord } from "./db";
 import { invokeLLM } from "./_core/llm";
 
+// ─── 工具函数 ──────────────────────────────────────────────────────────────
+
+/** 将 Markdown 报告按 ### 标题分割为章节数组 */
+export function parseSections(markdown: string): Array<{ title: string; content: string }> {
+  const lines = markdown.split("\n");
+  const sections: Array<{ title: string; content: string }> = [];
+  let currentTitle = "";
+  let currentLines: string[] = [];
+
+  for (const line of lines) {
+    const headingMatch = line.match(/^###\s+(.+)$/);
+    if (headingMatch) {
+      // 保存上一节（如果有内容）
+      if (currentTitle) {
+        sections.push({ title: currentTitle, content: currentLines.join("\n").trim() });
+      }
+      currentTitle = headingMatch[1].trim();
+      currentLines = [];
+    } else {
+      // 跳过分隔线和免责声明行
+      if (line.trim() === "---" || line.trim().startsWith("*注：")) continue;
+      currentLines.push(line);
+    }
+  }
+  // 添加最后一节
+  if (currentTitle) {
+    sections.push({ title: currentTitle, content: currentLines.join("\n").trim() });
+  }
+  return sections;
+}
+
 // ─── 八字解读 Prompt 构建 ──────────────────────────────────────────────────────
 
 function buildSingleBaziPrompt(data: Record<string, unknown>): string {
@@ -195,9 +226,15 @@ export const appRouter = router({
           ],
         });
 
-        const content = response.choices?.[0]?.message?.content;
-        if (!content) throw new Error("LLM 返回内容为空");
-        return { report: content };
+        const rawContent = response.choices?.[0]?.message?.content;
+        if (!rawContent) throw new Error("LLM 返回内容为空");
+        const content = typeof rawContent === "string"
+          ? rawContent
+          : (rawContent as Array<{ type: string; text?: string }>).map(c => c.text ?? "").join("");
+
+        // 解析 Markdown 章节：按 ### 标题分割
+        const sections = parseSections(content);
+        return { report: content, sections };
       }),
 
     /** 保存排盘记录（需登录） */
