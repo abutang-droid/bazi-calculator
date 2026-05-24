@@ -769,3 +769,178 @@ export async function calcBazi(
     calendar: 'gregorian',
   });
 }
+
+// ==================== 今日运势 ====================
+
+export interface DailyFortuneDimension {
+  label: string;   // 维度名称（事业、财运、感情、健康）
+  score: number;   // 0-100
+  tip: string;     // 简短提示
+}
+
+export interface DailyFortune {
+  date: string;           // 如「2026年5月24日」
+  todayGan: string;       // 今日天干
+  todayZhi: string;       // 今日地支
+  todayWx: string;        // 今日日柱五行
+  overallScore: number;   // 综合运势 0-100
+  overallLabel: string;   // 大吉 / 吉 / 平 / 小凶 / 凶
+  overallTip: string;     // 一句话总结
+  dimensions: DailyFortuneDimension[];
+  luckyColor: string;     // 幸运颜色
+  luckyDirection: string; // 幸运方位
+  avoidTip: string;       // 今日宜忌
+}
+
+/** 根据公历日期计算当日干支（使用甲子纪日法，以2000-01-07甲子日为基准） */
+export function getTodayPillar(date: Date = new Date()): { gan: string; zhi: string } {
+  const BASE = new Date(2000, 0, 7); // 甲子日（2000-01-07）
+  const diffMs = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+    - Date.UTC(BASE.getFullYear(), BASE.getMonth(), BASE.getDate());
+  const diffDays = Math.round(diffMs / 86400000);
+  const ganIdx = ((diffDays % 10) + 10) % 10;
+  const zhiIdx = ((diffDays % 12) + 12) % 12;
+  return { gan: TIAN_GAN[ganIdx], zhi: DI_ZHI[zhiIdx] };
+}
+
+/** 计算今日运势 */
+export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date()): DailyFortune {
+  const { gan: todayGan, zhi: todayZhi } = getTodayPillar(date);
+  const todayWx = WU_XING_MAP[todayGan] ?? '土';
+  const todayZhiWx = BRANCH_WU_XING[todayZhi] ?? '土';
+
+  const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+  const KE: Record<string, string>   = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+
+  const riZhuWx = WU_XING_MAP[result.riZhu] ?? '土';
+  const favSet = new Set(result.favorable);
+  const unfavSet = new Set(result.unfavorable);
+
+  /** 单个五行对命主的影响分（0-100） */
+  function wxScore(wx: string): number {
+    if (favSet.has(wx)) return 85 + Math.random() * 10;   // 喜用神
+    if (unfavSet.has(wx)) return 20 + Math.random() * 15; // 忌神
+    if (SHENG[wx] === riZhuWx) return 75 + Math.random() * 10; // 生日主
+    if (SHENG[riZhuWx] === wx) return 70 + Math.random() * 10; // 日主生之（泄气）
+    if (KE[wx] === riZhuWx) return 25 + Math.random() * 15;    // 克日主
+    if (KE[riZhuWx] === wx) return 60 + Math.random() * 10;    // 日主克之
+    return 55 + Math.random() * 15; // 比和
+  }
+
+  // 天干分（权重0.6）+ 地支分（权重0.4）
+  const ganS = wxScore(todayWx);
+  const zhiS = wxScore(todayZhiWx);
+  const base = Math.round(ganS * 0.6 + zhiS * 0.4);
+
+  // 地支六合/六冲调整
+  const dayZhi = result.day.zhi;
+  let adj = 0;
+  if (ZHI_HE_PAIRS.has(todayZhi + dayZhi)) adj += 8;
+  if (ZHI_CHONG_PAIRS.has(todayZhi + dayZhi)) adj -= 12;
+  // 天干五合
+  if (GAN_HE_PAIRS.has(todayGan + result.day.gan)) adj += 6;
+
+  const overallScore = Math.min(100, Math.max(10, base + adj));
+
+  const overallLabel =
+    overallScore >= 85 ? '大吉' :
+    overallScore >= 70 ? '吉'   :
+    overallScore >= 50 ? '平'   :
+    overallScore >= 35 ? '小凶' : '凶';
+
+  // 各维度得分（在综合分基础上加小幅随机偏差）
+  function dimScore(offset: number): number {
+    return Math.min(100, Math.max(10, Math.round(overallScore + offset + (Math.random() - 0.5) * 14)));
+  }
+
+  // 维度提示库
+  const careerTips: Record<string, string> = {
+    大吉: '思路清晰，决策果断，适合推进重要项目或谈判。',
+    吉:   '工作顺畅，贵人相助，可主动争取新机会。',
+    平:   '按部就班为宜，避免冒进，稳中求胜。',
+    小凶: '易遇阻碍，保持耐心，不宜做重大决定。',
+    凶:   '压力较大，宜低调行事，避免正面冲突。',
+  };
+  const wealthTips: Record<string, string> = {
+    大吉: '财运旺盛，适合投资或谈合作，收益可期。',
+    吉:   '有小财入，日常消费顺畅，可适度理财。',
+    平:   '收支平衡，不宜大额投资，守成为主。',
+    小凶: '财运偏弱，谨防冲动消费，避免借贷。',
+    凶:   '财运低迷，暂缓大额支出，以稳为先。',
+  };
+  const loveTips: Record<string, string> = {
+    大吉: '桃花运旺，感情升温，适合表白或约会。',
+    吉:   '感情和谐，沟通顺畅，关系稳步推进。',
+    平:   '感情平稳，保持真诚，避免无谓争执。',
+    小凶: '易生误解，多倾听少抱怨，以柔克刚。',
+    凶:   '感情波动，冷静处理矛盾，避免冲动言行。',
+  };
+  const healthTips: Record<string, string> = {
+    大吉: '精力充沛，适合运动或户外活动，状态极佳。',
+    吉:   '身体状态良好，保持规律作息即可。',
+    平:   '注意劳逸结合，避免熬夜，补充水分。',
+    小凶: '易感疲劳，注意休息，避免剧烈运动。',
+    凶:   '身体较弱，多休息，注意饮食清淡。',
+  };
+
+  const careerScore = dimScore(+3);
+  const wealthScore = dimScore(-2);
+  const loveScore   = dimScore(+1);
+  const healthScore = dimScore(-1);
+
+  const getLabel = (s: number) =>
+    s >= 85 ? '大吉' : s >= 70 ? '吉' : s >= 50 ? '平' : s >= 35 ? '小凶' : '凶';
+
+  // 幸运颜色（喜用神五行对应颜色）
+  const wxColorName: Record<string, string> = {
+    木: '绿色', 火: '红色', 土: '黄色', 金: '白色', 水: '黑色/蓝色',
+  };
+  const luckyWx = result.favorable[0] ?? todayWx;
+  const luckyColor = wxColorName[luckyWx] ?? '金色';
+
+  // 幸运方位（五行对应方位）
+  const wxDirection: Record<string, string> = {
+    木: '东方', 火: '南方', 土: '中央', 金: '西方', 水: '北方',
+  };
+  const luckyDirection = wxDirection[luckyWx] ?? '中央';
+
+  // 宜忌
+  const yiJi = overallScore >= 70
+    ? `宜：出行、社交、签约。忌：${unfavSet.size > 0 ? `接触${Array.from(unfavSet).join('、')}行事物` : '过度劳累'}。`
+    : overallScore >= 50
+    ? `宜：稳健行事、整理规划。忌：冲动决策、大额消费。`
+    : `宜：休养生息、低调行事。忌：争执、投资、重大决定。`;
+
+  // 日期格式化
+  const dateStr = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+
+  // 一句话总结
+  const overallTipMap: Record<string, string[]> = {
+    大吉: ['今日天时地利俱佳，把握机遇，大展身手。', '运势旺盛，诸事顺遂，宜积极行动。'],
+    吉:   ['今日运势向好，贵人相助，宜主动出击。', '整体顺畅，保持积极心态，事半功倍。'],
+    平:   ['今日运势平稳，守正出奇，稳中求进。', '平稳之日，适合整理思路，积蓄能量。'],
+    小凶: ['今日略有阻碍，保持耐心，静待时机。', '运势偏弱，低调行事，避免正面冲突。'],
+    凶:   ['今日运势低迷，以守为攻，蓄势待发。', '逆境之日，修身养性，等待转机。'],
+  };
+  const tips = overallTipMap[overallLabel] ?? ['今日运势平稳，保持平常心。'];
+  const overallTip = tips[Math.floor(Math.random() * tips.length)];
+
+  return {
+    date: dateStr,
+    todayGan,
+    todayZhi,
+    todayWx,
+    overallScore,
+    overallLabel,
+    overallTip,
+    dimensions: [
+      { label: '事业', score: careerScore, tip: careerTips[getLabel(careerScore)] },
+      { label: '财运', score: wealthScore, tip: wealthTips[getLabel(wealthScore)] },
+      { label: '感情', score: loveScore,   tip: loveTips[getLabel(loveScore)]   },
+      { label: '健康', score: healthScore, tip: healthTips[getLabel(healthScore)] },
+    ],
+    luckyColor,
+    luckyDirection,
+    avoidTip: yiJi,
+  };
+}

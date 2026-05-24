@@ -2,11 +2,13 @@
  * 八字排盘结果组件 v2
  * 墨金风格：命盘表格 + 五行柱状图 + 身强弱 + 喜忌神 + 神煞 + 大运 + 双人合盘
  */
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { toast } from "sonner";
 import {
   SingleBaziResult, DoubleBaziResult, ScoreDimension,
+  DailyFortune,
   WU_XING_COLOR, WU_XING_BG, DI_ZHI_CANG_GAN,
+  calcDailyFortune,
 } from "@/lib/bazi";
 
 async function saveAsImage(el: HTMLElement, filename: string) {
@@ -779,10 +781,81 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
   );
 }
 
+// ── 今日运势卡片 ────────────────────────────────────────────────────────────────
+function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
+  const scoreColor = fortune.overallScore >= 85 ? '#4ade80'
+    : fortune.overallScore >= 70 ? GOLD
+    : fortune.overallScore >= 50 ? GOLD_DIM
+    : '#f87171';
+  const labelBg: Record<string, string> = {
+    '大吉': 'rgba(74,222,128,0.12)', '吉': 'rgba(200,168,75,0.12)',
+    '平': 'rgba(200,168,75,0.07)', '小凶': 'rgba(248,113,113,0.08)', '凶': 'rgba(248,113,113,0.14)',
+  };
+  return (
+    <SectionCard title="今日运势" icon={
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    }>
+      <div className="space-y-4">
+        {/* 日期和日柱 */}
+        <div className="flex items-center justify-between">
+          <span className="text-xs" style={{ color: GOLD_DIM }}>{fortune.date}</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs" style={{ color: 'rgba(200,168,75,0.5)' }}>今日日柱</span>
+            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: '0.1em' }}>
+              {fortune.todayGan}{fortune.todayZhi}
+            </span>
+            <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(200,168,75,0.1)', color: GOLD_DIM }}>{fortune.todayWx}行</span>
+          </div>
+        </div>
+        {/* 综合得分 */}
+        <div className="flex items-center gap-4 rounded-lg px-4 py-3" style={{ background: labelBg[fortune.overallLabel] ?? 'rgba(200,168,75,0.07)', border: '1px solid rgba(200,168,75,0.15)' }}>
+          <div className="text-center" style={{ minWidth: 56 }}>
+            <div className="text-3xl font-bold" style={{ color: scoreColor, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{fortune.overallScore}</div>
+            <div className="text-xs mt-0.5 font-semibold tracking-widest" style={{ color: scoreColor }}>{fortune.overallLabel}</div>
+          </div>
+          <p className="text-xs leading-relaxed flex-1" style={{ color: GOLD_DIM }}>{fortune.overallTip}</p>
+        </div>
+        {/* 四维度 */}
+        <div className="grid grid-cols-2 gap-2">
+          {fortune.dimensions.map(dim => {
+            const dc = dim.score >= 70 ? '#4ade80' : dim.score >= 50 ? GOLD : '#f87171';
+            return (
+              <div key={dim.label} className="rounded-lg px-3 py-2.5" style={{ background: 'rgba(200,168,75,0.05)', border: '1px solid rgba(200,168,75,0.1)' }}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] font-semibold" style={{ color: GOLD }}>{dim.label}</span>
+                  <span className="text-[11px] font-bold" style={{ color: dc }}>{dim.score}</span>
+                </div>
+                <div className="rounded-full overflow-hidden" style={{ height: 3, background: 'rgba(200,168,75,0.12)' }}>
+                  <div className="h-full rounded-full transition-all" style={{ width: `${dim.score}%`, background: dc }} />
+                </div>
+                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'rgba(200,168,75,0.45)' }}>{dim.tip}</p>
+              </div>
+            );
+          })}
+        </div>
+        {/* 幸运提示 */}
+        <div className="flex items-center gap-4 text-xs" style={{ color: GOLD_DIM }}>
+          <span>✨ 幸运颜色：<span style={{ color: GOLD }}>{fortune.luckyColor}</span></span>
+          <span>★ 幸运方位：<span style={{ color: GOLD }}>{fortune.luckyDirection}</span></span>
+        </div>
+        {/* 宜忌 */}
+        <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(200,168,75,0.4)', borderTop: '1px solid rgba(200,168,75,0.1)', paddingTop: 10 }}>{fortune.avoidTip}</p>
+      </div>
+    </SectionCard>
+  );
+}
+
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const [unlocked, setUnlocked] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
+  const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部操作栏 */}
@@ -826,6 +899,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           />
         </>
       )}
+      {/* 今日运势——免费展示，无需解锁 */}
+      <DailyFortuneCard fortune={dailyFortune} />
       {/* 已解锁后底部按钮区 */}
       {unlocked && (
         <div className="flex flex-col gap-3 pt-2">
