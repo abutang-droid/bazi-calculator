@@ -568,10 +568,12 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
+  const [unlocked, setUnlocked] = useState(false);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
+      {/* 顶部重新排盘 */}
       <button type="button" onClick={onBack}
         className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"
         style={{ color: GOLD_DIM }}>
@@ -580,8 +582,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </svg>
         重新排盘
       </button>
-
-      {/* 合盘综合评分 */}
+      {/* 合盘综合评分 — 始终展示 */}
       <div className="rounded-sm px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <p className="text-xs mb-2" style={{ color: GOLD_DIM }}>双人合盘综合评分</p>
         <div className="text-5xl font-black mb-1" style={{ color: scoreColor, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
@@ -594,8 +595,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name} · {result.person2.riZhu}</span>
         </div>
       </div>
-
-      {/* 五行互补对比 */}
+      {/* 五行互补对比 — 始终展示 */}
       <SectionCard title="五行互补分析" icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -630,26 +630,127 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </SectionCard>
-
-      {/* 两人命盘 */}
-      <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
-          {result.person1.name} 的命盘
-        </p>
-        <SingleResultBody result={result.person1} compact />
-      </div>
-
-      <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
-          {result.person2.name} 的命盘
-        </p>
-        <SingleResultBody result={result.person2} compact />
-      </div>
-
+      {/* 两人命盘 — 计费墙控制 */}
+      {unlocked ? (
+        <>
+          <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+              {result.person1.name} 的命盘
+            </p>
+            <SingleResultBody result={result.person1} compact />
+          </div>
+          <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+              {result.person2.name} 的命盘
+            </p>
+            <SingleResultBody result={result.person2} compact />
+          </div>
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95"
+            style={{
+              background: "transparent",
+              color: GOLD_DIM,
+              border: `1px solid rgba(200,168,75,0.25)`,
+              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              letterSpacing: "0.12em",
+            }}
+          >
+            重新排盘
+          </button>
+        </>
+      ) : (
+        /* 合盘计费墙 */
+        <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
+          {/* 遮挡层 */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 10,
+              background: "linear-gradient(to bottom, transparent 0%, rgba(14,12,9,0.75) 20%, rgba(14,12,9,0.97) 50%, #0e0c09 100%)",
+              backdropFilter: "blur(2px)",
+              WebkitBackdropFilter: "blur(2px)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              paddingBottom: 28,
+              paddingLeft: 20,
+              paddingRight: 20,
+            }}
+          >
+            <div className="mb-3" style={{ opacity: 0.9 }}>
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c8a84b" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </div>
+            <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: "0.12em" }}>
+              深度合盘待解锁
+            </p>
+            <p className="text-xs text-center mb-5" style={{ color: "rgba(200,168,75,0.5)", lineHeight: 1.7 }}>
+              两人完整命盘对照、大运交叉分析<br />属于深度合盘内容，解锁后可查看
+            </p>
+            <button
+              type="button"
+              onClick={() => setUnlocked(true)}
+              className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
+              style={{
+                background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
+                color: "#0e0c09",
+                fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+                letterSpacing: "0.18em",
+                boxShadow: "0 0 18px rgba(200,168,75,0.35)",
+              }}
+            >
+              解锁完整合盘 · 免费体验
+            </button>
+          </div>
+          {/* 被遮挡的预览内容（模糊） */}
+          <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
+            <div className="flex flex-col gap-4">
+              <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+                <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>{result.person1.name} 的命盘</p>
+                <div className="flex gap-2 justify-around pt-2">
+                  {[result.person1.year, result.person1.month, result.person1.day, result.person1.hour].map((p, i) => (
+                    <div key={i} className="flex flex-col items-center gap-1 flex-1">
+                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
+                        style={{ background: "rgba(200,168,75,0.1)", color: GOLD }}>
+                        {p.gan}
+                      </div>
+                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
+                        style={{ background: "rgba(255,255,255,0.04)", color: "#c8a84b" }}>
+                        {p.zhi}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+                <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>{result.person2.name} 的命盘</p>
+                <div className="flex gap-2 justify-around pt-2">
+                  {[result.person2.year, result.person2.month, result.person2.day, result.person2.hour].map((p, i) => (
+                    <div key={i} className="flex flex-col items-center gap-1 flex-1">
+                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
+                        style={{ background: "rgba(200,168,75,0.1)", color: GOLD }}>
+                        {p.gan}
+                      </div>
+                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
+                        style={{ background: "rgba(255,255,255,0.04)", color: "#c8a84b" }}>
+                        {p.zhi}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="h-4" />
     </div>
   );
 }
-
 // ── 默认导出（向后兼容） ──────────────────────────────────────────────────────
 export default SingleBaziResultView;
