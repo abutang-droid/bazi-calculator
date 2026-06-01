@@ -1,14 +1,12 @@
 /**
- * 八字排盘 — 主页面 v4
- * Design Philosophy: 墨色禅意 · 金线勾勒
+ * 八字排盘 — 主页面 v5
+ * Design Philosophy: OraSage · 淡紫薄雾 · 浅金点睛
  *
- * - 纯深墨色背景 #0e0c09，无任何图片依赖
- * - 极细微 CSS 噪点纹理增加质感
- * - 金色（#c8a84b / #f0d080）为唯一强调色
- * - 区块用金色横线分隔，无卡片/浮层/毛玻璃
- * - 书法感字体（ZCOOL XiaoWei）贯穿全局
- * - 输入控件：透明底 + 金色下划线
- * - 主按钮：金色渐变填充
+ * - 淡紫薄雾背景 #F7F4FA，白色卡片浮层
+ * - 品牌金 #D9A441 为主强调色
+ * - 深紫 #2E295B 标题，紫灰 #5D5973 正文
+ * - Noto Serif SC 标题，Noto Sans SC 正文
+ * - 圆角 18-24px 卡片，柔和阴影
  */
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
@@ -59,19 +57,31 @@ type ResultData =
   | { type: "single"; data: SingleBaziResult }
   | { type: "double"; data: DoubleBaziResult };
 
-// ─── 设计常量 ─────────────────────────────────────────────────────────────────
-const G_BRIGHT  = "#f0d080";
-const G_MID     = "#c8a84b";
-const G_DIM     = "rgba(200,168,75,0.6)";
-const G_FAINT   = "rgba(200,168,75,0.22)";
-const G_GHOST   = "rgba(200,168,75,0.10)";
-const SERIF     = "'ZCOOL XiaoWei','Noto Serif SC',serif";
-const INK_DEEP  = "#0a0804";
-const INK_PANEL = "rgba(18,14,8,0.92)";  /* 功能面板底色 */
+// ─── OraSage 设计常量 ─────────────────────────────────────────────────────────
+const GOLD       = "#D9A441";   // Brand Gold
+const GOLD_LIGHT = "#F0B354";   // Hover Gold
+const GOLD_FAINT = "rgba(217,164,65,0.18)";
+const GOLD_GHOST = "rgba(217,164,65,0.08)";
+const HEADING    = "#2E295B";   // Ink Purple
+const BODY_CLR   = "#5D5973";   // Body Purple Gray
+const MUTED_CLR  = "#7F778B";   // Muted
+const BG_PAGE    = "#F7F4FA";   // Lavender Mist
+const BG_CARD    = "#FFFFFF";   // White card
+const BORDER_CLR = "#E7E1EE";   // Mist Border
+const SERIF      = "'Noto Serif SC','Source Han Serif SC',serif";
+const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
+// Legacy aliases (for gradual migration)
+const G_BRIGHT   = GOLD;
+const G_MID      = GOLD;
+const G_DIM      = "rgba(217,164,65,0.7)";
+const G_FAINT    = GOLD_FAINT;
+const G_GHOST    = GOLD_GHOST;
+const INK_DEEP   = BG_PAGE;
+const INK_PANEL  = BG_CARD;
 
 // ─── 原子组件 ─────────────────────────────────────────────────────────────────
 
-/** 金色渐变细横线 */
+/** OraSage 分隔线 */
 function GoldRule({ my = "1rem" }: { my?: string }) {
   return (
     <div style={{ margin: `${my} 0`, height: "1px",
@@ -128,15 +138,15 @@ const IFemale = () => <svg width="11" height="11" viewBox="0 0 24 24" fill="none
 function TaijiSVG({ size = 48 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="46" stroke={G_FAINT} strokeWidth="1.5"/>
-      <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={G_GHOST}/>
-      <circle cx="50" cy="27" r="11.5" fill={G_GHOST} stroke={G_FAINT} strokeWidth="1"/>
-      <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)" stroke={G_FAINT} strokeWidth="1"/>
-      <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.7)"/>
-      <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.2)"/>
+      <circle cx="50" cy="50" r="46" stroke={GOLD_FAINT} strokeWidth="1.5"/>
+      <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={GOLD_GHOST}/>
+      <circle cx="50" cy="27" r="11.5" fill={GOLD_GHOST} stroke={GOLD_FAINT} strokeWidth="1"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
+      <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.75)"/>
+      <circle cx="50" cy="73" r="4" fill="rgba(217,164,65,0.25)"/>
       {[0,45,90,135,180,225,270,315].map((deg, i) => (
         <g key={i} transform={`rotate(${deg} 50 50)`}>
-          <line x1="50" y1="2" x2="50" y2="10" stroke={G_DIM} strokeWidth="2" strokeLinecap="round"/>
+          <line x1="50" y1="2" x2="50" y2="10" stroke={GOLD} strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
         </g>
       ))}
     </svg>
@@ -150,28 +160,28 @@ function LoadingView() {
       <div className="relative w-20 h-20">
         <svg width="80" height="80" viewBox="0 0 100 100" fill="none"
           className="animate-spin" style={{ animationDuration: "3s" }}>
-          <circle cx="50" cy="50" r="46" stroke={G_FAINT} strokeWidth="1.5"/>
-          <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={G_GHOST}/>
-          <circle cx="50" cy="27" r="11.5" fill={G_GHOST}/>
-          <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)"/>
-          <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.6)"/>
-          <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.2)"/>
+          <circle cx="50" cy="50" r="46" stroke={GOLD_FAINT} strokeWidth="1.5"/>
+          <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={GOLD_GHOST}/>
+          <circle cx="50" cy="27" r="11.5" fill={GOLD_GHOST}/>
+          <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.04)"/>
+          <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.65)"/>
+          <circle cx="50" cy="73" r="4" fill="rgba(217,164,65,0.2)"/>
           {[0,45,90,135,180,225,270,315].map((deg, i) => (
             <g key={i} transform={`rotate(${deg} 50 50)`}>
-              <line x1="50" y1="2" x2="50" y2="10" stroke={G_DIM} strokeWidth="2" strokeLinecap="round"/>
+              <line x1="50" y1="2" x2="50" y2="10" stroke={GOLD} strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
             </g>
           ))}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-3 h-3 rounded-full"
-            style={{ background: "rgba(200,168,75,0.8)", boxShadow: `0 0 16px ${G_MID}` }} />
+            style={{ background: GOLD, boxShadow: `0 0 16px ${GOLD_FAINT}` }} />
         </div>
       </div>
       <div className="text-center">
-        <p style={{ color: G_MID, fontFamily: SERIF, fontSize: "0.875rem", letterSpacing: "0.35em" }}>
+        <p style={{ color: HEADING, fontFamily: SERIF, fontSize: "0.875rem", fontWeight: 600, letterSpacing: "0.25em" }}>
           正在推演命盘
         </p>
-        <p style={{ color: G_FAINT, fontSize: "0.75rem", marginTop: "0.375rem", letterSpacing: "0.2em" }}>
+        <p style={{ color: MUTED_CLR, fontFamily: SANS, fontSize: "0.75rem", marginTop: "0.375rem", letterSpacing: "0.15em" }}>
           天干地支 · 五行流转
         </p>
       </div>
@@ -386,7 +396,7 @@ function PersonFormPanel({ form, onChange }: {
   }, [isLunar, form.month, onChange]);
 
   return (
-    <div className="flex flex-col" style={{ gap: "1.5rem" }}>
+    <div className="flex flex-col px-5 py-5" style={{ gap: "1.5rem" }}>
 
       {/* 姓名 */}
       <div>
@@ -398,23 +408,25 @@ function PersonFormPanel({ form, onChange }: {
           placeholder="请输入姓名"
           style={{
             width: "100%",
-            background: "transparent",
-            borderTopWidth: "0",
-            borderLeftWidth: "0",
-            borderRightWidth: "0",
-            borderBottomWidth: "1px",
-            borderBottomStyle: "solid",
-            borderBottomColor: G_FAINT,
-            color: G_BRIGHT,
-            fontFamily: SERIF,
+            background: BG_CARD,
+            border: `1.5px solid ${BORDER_CLR}`,
+            borderRadius: "12px",
+            color: HEADING,
+            fontFamily: SANS,
             fontSize: "1rem",
-            padding: "0.5rem 0",
+            padding: "0.75rem 1rem",
             outline: "none",
-            caretColor: G_MID,
-            transition: "border-bottom-color 0.2s",
+            caretColor: GOLD,
+            transition: "border-color 0.2s, box-shadow 0.2s",
           }}
-          onFocus={(e) => (e.target.style.borderBottomColor = G_MID)}
-          onBlur={(e) => (e.target.style.borderBottomColor = G_FAINT)}
+          onFocus={(e) => {
+            e.target.style.borderColor = GOLD;
+            e.target.style.boxShadow = `0 0 0 3px ${GOLD_FAINT}`;
+          }}
+          onBlur={(e) => {
+            e.target.style.borderColor = BORDER_CLR;
+            e.target.style.boxShadow = "none";
+          }}
         />
       </div>
 
@@ -435,7 +447,7 @@ function PersonFormPanel({ form, onChange }: {
           <WheelPicker label="分" options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
         </div>
         {isLunar && leapMonth > 0 && (
-          <p style={{ color: 'rgba(200,168,75,0.5)', fontSize: '0.68rem', marginTop: '0.375rem', letterSpacing: '0.1em' }}>
+          <p style={{ color: GOLD, fontFamily: SANS, fontSize: '0.75rem', marginTop: '0.375rem', letterSpacing: '0.05em' }}>
             {parseInt(form.year)}年闰{leapMonth}月
           </p>
         )}
@@ -619,17 +631,24 @@ export default function Home() {
   return (
     <div
       className="min-h-screen w-full"
-      style={{ background: INK_DEEP }}
+      style={{ background: BG_PAGE }}
     >
-      {/* ── 最大宽度容器：模拟手机 App 宽度 ── */}
+      {/* ── 最大宽度容器 ── */}
       <div
         className="w-full mx-auto min-h-screen flex flex-col"
-        style={{ maxWidth: "430px", background: INK_PANEL }}
+        style={{ maxWidth: "480px", background: BG_PAGE }}
       >
 
         {/* ══ 顶部导航栏 ══ */}
-        <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: `1px solid ${G_FAINT}` }}>
-          <span style={{ fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.2em", color: G_DIM }}>
+        <div
+          className="flex items-center justify-between px-5 py-3.5"
+          style={{
+            background: BG_CARD,
+            borderBottom: `1px solid ${BORDER_CLR}`,
+            boxShadow: "0 1px 8px rgba(46,41,91,0.06)",
+          }}
+        >
+          <span style={{ fontFamily: SERIF, fontSize: "0.875rem", fontWeight: 600, letterSpacing: "0.15em", color: HEADING }}>
             八字排盘
           </span>
           <div className="flex items-center gap-3">
@@ -638,15 +657,15 @@ export default function Home() {
                 <Link href="/history">
                   <span
                     className="cursor-pointer transition-colors duration-200"
-                    style={{ fontFamily: SERIF, fontSize: "0.7rem", letterSpacing: "0.1em", color: G_DIM }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = G_MID)}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = G_DIM)}
+                    style={{ fontFamily: SANS, fontSize: "0.8rem", color: BODY_CLR }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = GOLD)}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = BODY_CLR)}
                   >
                     历史记录
                   </span>
                 </Link>
-                <span style={{ color: G_FAINT, fontSize: "0.6rem" }}>|</span>
-                <span style={{ fontFamily: SERIF, fontSize: "0.7rem", letterSpacing: "0.05em", color: G_MID }}>
+                <span style={{ color: BORDER_CLR, fontSize: "0.75rem" }}>|</span>
+                <span style={{ fontFamily: SANS, fontSize: "0.8rem", color: GOLD, fontWeight: 500 }}>
                   {user?.name || "已登录"}
                 </span>
               </>
@@ -654,23 +673,22 @@ export default function Home() {
               <a
                 href={getLoginUrl()}
                 style={{
-                  fontFamily: SERIF,
-                  fontSize: "0.7rem",
-                  letterSpacing: "0.15em",
-                  color: G_MID,
+                  fontFamily: SANS,
+                  fontSize: "0.8rem",
+                  fontWeight: 500,
+                  color: "#FFFFFF",
                   textDecoration: "none",
-                  padding: "0.25rem 0.75rem",
-                  border: `1px solid ${G_FAINT}`,
-                  borderRadius: "2px",
-                  transition: "border-color 0.2s, color 0.2s",
+                  padding: "0.375rem 1rem",
+                  background: GOLD,
+                  borderRadius: "8px",
+                  transition: "background 0.2s, transform 0.15s",
+                  boxShadow: "0 2px 8px rgba(217,164,65,0.28)",
                 }}
                 onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = G_MID;
-                  (e.currentTarget as HTMLElement).style.color = G_BRIGHT;
+                  (e.currentTarget as HTMLElement).style.background = GOLD_LIGHT;
                 }}
                 onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLElement).style.borderColor = G_FAINT;
-                  (e.currentTarget as HTMLElement).style.color = G_MID;
+                  (e.currentTarget as HTMLElement).style.background = GOLD;
                 }}
               >
                 登录
@@ -721,7 +739,7 @@ export default function Home() {
         </div>
 
         {/* ══ 内容区 ══ */}
-        <div className="flex-1 px-6 pb-12">
+        <div className="flex-1 px-5 pb-12">
 
           {/* 加载中 */}
           {view === "loading" && <LoadingView />}
@@ -735,30 +753,46 @@ export default function Home() {
 
           {/* 表单 */}
           {view === "form" && (
-            <div className="animate-fade-in-up" style={{ display: "flex", flexDirection: "column", gap: "0" }}>
+            <div
+              className="animate-fade-in-up"
+              style={{
+                display: "flex", flexDirection: "column", gap: "0",
+                background: BG_CARD,
+                borderRadius: "20px",
+                border: `1px solid ${BORDER_CLR}`,
+                boxShadow: "0 4px 32px rgba(46,41,91,0.08)",
+                padding: "0 0 8px 0",
+                overflow: "hidden",
+              }}
+            >
 
               {/* 双人合盘 Tab */}
               {mode === "couple" && (
-                <div className="flex mb-6" style={{ borderBottom: `1px solid ${G_FAINT}` }}>
+                <div
+                  className="flex mx-5 mb-4"
+                  style={{
+                    background: "#F0EBF8",
+                    borderRadius: "12px",
+                    padding: "4px",
+                    gap: "4px",
+                  }}
+                >
                   {(["第一位（TA）", "第二位（TA）"] as const).map((label, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setActivePerson(idx as 0 | 1)}
-                      className="flex-1 py-3 transition-all duration-200"
+                      className="flex-1 transition-all duration-200"
                       style={{
-                        fontFamily: SERIF,
-                        fontSize: "0.75rem",
-                        letterSpacing: "0.1em",
-                        color: activePerson === idx ? G_BRIGHT : G_FAINT,
-                        marginBottom: "-1px",
-                        background: "transparent",
-                        borderTopWidth: "0",
-                        borderLeftWidth: "0",
-                        borderRightWidth: "0",
-                        borderBottomWidth: "2px",
-                        borderBottomStyle: "solid",
-                        borderBottomColor: activePerson === idx ? G_MID : "transparent",
+                        padding: "0.5rem 0",
+                        fontFamily: SANS,
+                        fontSize: "0.875rem",
+                        fontWeight: activePerson === idx ? 600 : 400,
+                        color: activePerson === idx ? GOLD : MUTED_CLR,
+                        background: activePerson === idx ? BG_CARD : "transparent",
+                        borderRadius: "9px",
+                        border: "none",
+                        boxShadow: activePerson === idx ? "0 1px 6px rgba(46,41,91,0.1)" : "none",
                       }}
                     >
                       {label}
@@ -792,86 +826,90 @@ export default function Home() {
               </div>
 
               {/* ── 模式切换 ── */}
-              <GoldRule my="1.75rem" />
-              <div className="flex gap-3">
-                {(["single", "couple"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => { setMode(m); setActivePerson(0); }}
-                    className="flex-1 py-2 flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.97]"
-                    style={{
-                      background: mode === m ? G_GHOST : "transparent",
-                      border: `1px solid ${mode === m ? G_MID : G_FAINT}`,
-                      color: mode === m ? G_BRIGHT : G_FAINT,
-                      fontFamily: SERIF,
-                      fontSize: "0.75rem",
-                      letterSpacing: "0.12em",
-                      borderRadius: "2px",
-                      boxShadow: mode === m ? `0 0 10px rgba(200,168,75,0.1)` : "none",
-                    }}
-                  >
-                    {m === "single" ? (
-                      <>
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                        </svg>
-                        单人排盘
-                      </>
-                    ) : (
-                      <>
-                        <svg width="13" height="11" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                          <path d="M27 21v-2a4 4 0 0 0-3-3.87"/><path d="M18 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                        双人合盘
-                      </>
-                    )}
-                  </button>
-                ))}
+              <div className="mx-5 mt-2 mb-1">
+                <div
+                  className="flex p-1 gap-1"
+                  style={{
+                    background: "#F0EBF8",
+                    borderRadius: "14px",
+                  }}
+                >
+                  {(["single", "couple"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => { setMode(m); setActivePerson(0); }}
+                      className="flex-1 flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.97]"
+                      style={{
+                        padding: "0.625rem 0",
+                        background: mode === m ? BG_CARD : "transparent",
+                        color: mode === m ? GOLD : MUTED_CLR,
+                        fontFamily: SANS,
+                        fontSize: "0.875rem",
+                        fontWeight: mode === m ? 600 : 400,
+                        borderRadius: "11px",
+                        boxShadow: mode === m ? "0 2px 8px rgba(46,41,91,0.1)" : "none",
+                        border: "none",
+                        transition: "all 0.2s",
+                      }}
+                    >
+                      {m === "single" ? (
+                        <>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                          </svg>
+                          单人排盘
+                        </>
+                      ) : (
+                        <>
+                          <svg width="15" height="13" viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            <path d="M27 21v-2a4 4 0 0 0-3-3.87"/><path d="M18 3.13a4 4 0 0 1 0 7.75"/>
+                          </svg>
+                          双人合盘
+                        </>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* ── 立即排盘 ── */}
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="mt-4 w-full flex items-center justify-center gap-3 transition-all duration-200 active:scale-[0.98]"
+                className="mx-5 mt-4 w-auto flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98]"
                 style={{
                   padding: "1rem 0",
-                  background: "linear-gradient(135deg, #5c4010 0%, #a8882a 25%, #f0d080 50%, #a8882a 75%, #5c4010 100%)",
-                  color: "#1a0e00",
-                  fontFamily: SERIF,
-                  fontSize: "1.25rem",
-                  fontWeight: 800,
-                  letterSpacing: "0.4em",
-                  border: `1px solid ${G_MID}`,
-                  borderRadius: "2px",
-                  boxShadow: `0 0 30px rgba(200,168,75,0.18), 0 4px 20px rgba(0,0,0,0.6)`,
+                  background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+                  color: "#FFFFFF",
+                  fontFamily: SANS,
+                  fontSize: "1.0625rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.25em",
+                  border: "none",
+                  borderRadius: "16px",
+                  boxShadow: `0 4px 20px rgba(217,164,65,0.4), 0 2px 8px rgba(217,164,65,0.2)`,
                 }}
               >
-                {/* 八卦图标 */}
-                <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
-                  <circle cx="50" cy="50" r="44" stroke="rgba(26,14,0,0.4)" strokeWidth="2"/>
-                  <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(26,14,0,0.25)"/>
-                  <circle cx="50" cy="28" r="11" fill="rgba(26,14,0,0.35)"/>
-                  <circle cx="50" cy="72" r="11" fill="rgba(26,14,0,0.12)"/>
-                  <circle cx="50" cy="28" r="4" fill="rgba(26,14,0,0.65)"/>
-                  <circle cx="50" cy="72" r="4" fill="rgba(26,14,0,0.25)"/>
-                  {[0,45,90,135,180,225,270,315].map((deg, i) => (
-                    <g key={i} transform={`rotate(${deg} 50 50)`}>
-                      <line x1="50" y1="2" x2="50" y2="10" stroke="rgba(26,14,0,0.45)" strokeWidth="2.5" strokeLinecap="round"/>
-                    </g>
-                  ))}
+                {/* 太极小图标 */}
+                <svg width="18" height="18" viewBox="0 0 100 100" fill="none">
+                  <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.4)" strokeWidth="2"/>
+                  <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(255,255,255,0.2)"/>
+                  <circle cx="50" cy="28" r="11" fill="rgba(255,255,255,0.25)"/>
+                  <circle cx="50" cy="72" r="11" fill="rgba(255,255,255,0.1)"/>
+                  <circle cx="50" cy="28" r="4" fill="rgba(255,255,255,0.7)"/>
+                  <circle cx="50" cy="72" r="4" fill="rgba(255,255,255,0.3)"/>
                 </svg>
                 立即排盘
               </button>
 
               {/* 隐私提示 */}
-              <div className="mt-5 flex items-start gap-2">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={G_FAINT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: "0.125rem", flexShrink: 0 }}>
+              <div className="mx-5 mt-4 mb-2 flex items-start gap-2">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={MUTED_CLR} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: "0.125rem", flexShrink: 0 }}>
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
-                <p style={{ fontSize: "0.6875rem", color: "rgba(200,168,75,0.28)", lineHeight: 1.6 }}>
+                <p style={{ fontFamily: SANS, fontSize: "0.6875rem", color: MUTED_CLR, lineHeight: 1.6 }}>
                   您的信息仅用于八字排盘分析，不会存储或泄露给任何第三方。
                 </p>
               </div>

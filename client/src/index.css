@@ -6,103 +6,101 @@
 /* ── Google Fonts 已在 index.html 中引入 ── */
 
 /* ══════════════════════════════════════════════════════════════
-   墨色禅意 · 金线勾勒
-   Design System Variables
+   OraSage Design System
+   清晨薄雾感 · 淡紫浅金 · 东方智慧 × 现代 AI
    ══════════════════════════════════════════════════════════════ */
 :root {
-  /* 墨色背景系 */
-  --ink-deep:    #0e0c09;   /* 最深底色 */
-  --ink-base:    #131008;   /* 主背景 */
-  --ink-mid:     #1c1810;   /* 次级面板 */
-  --ink-light:   #252018;   /* 悬浮/高亮区 */
-  --ink-border:  #2e2820;   /* 分隔线 */
+  /* ── OraSage 品牌色 ── */
+  --gold:          #D9A441;   /* Brand Gold：品牌金、按钮、链接 */
+  --gold-light:    #F0B354;   /* Light Gold：Hover、渐变 */
+  --gold-faint:    rgba(217, 164, 65, 0.18);
+  --gold-ghost:    rgba(217, 164, 65, 0.08);
+  --gold-glow:     rgba(217, 164, 65, 0.22);
 
-  /* 金色系 */
-  --gold-bright: #f0d080;   /* 主标题、强调 */
-  --gold-mid:    #c8a84b;   /* 标签、图标 */
-  --gold-dim:    #8a6f2e;   /* 次级文字 */
-  --gold-faint:  rgba(200,168,75,0.25);  /* 细线、边框 */
-  --gold-ghost:  rgba(200,168,75,0.10);  /* 悬浮背景 */
-  --gold-glow:   rgba(200,168,75,0.15);  /* 光晕 */
+  /* ── 文字色 ── */
+  --heading:       #2E295B;   /* Ink Purple：H1-H6、重要标题 */
+  --body:          #5D5973;   /* Body Purple Gray：正文、表单 */
+  --muted:         #7F778B;   /* 弱化文字、元信息 */
 
-  /* 文字系 */
-  --text-primary:   #e8dcc8;   /* 主文字 */
-  --text-secondary: #a89878;   /* 次级文字 */
-  --text-muted:     #6b5c42;   /* 弱化文字 */
+  /* ── 背景与边框 ── */
+  --bg-page:       #F7F4FA;   /* Lavender Mist：页面主背景 */
+  --bg-card:       #FBF9FD;   /* Rice White：卡片背景 */
+  --bg-white:      #FFFFFF;   /* Pure White：输入框、Header */
+  --border-color:  #E7E1EE;   /* Mist Border：边框、分割线 */
 
-  /* 字体 */
-  --font-serif: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Source Han Serif SC', serif;
+  /* ── 字体 ── */
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', serif;
   --font-sans:  'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  /* Tailwind 兼容变量 */
-  --radius: 0.25rem;
-  --background: var(--ink-base);
-  --foreground: var(--text-primary);
-  --card: var(--ink-mid);
-  --card-foreground: var(--text-primary);
-  --popover: var(--ink-mid);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--gold-mid);
-  --primary-foreground: var(--ink-deep);
-  --secondary: var(--ink-light);
-  --secondary-foreground: var(--text-secondary);
-  --muted: var(--ink-mid);
-  --muted-foreground: var(--text-muted);
-  --accent: var(--ink-light);
-  --accent-foreground: var(--gold-bright);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: var(--ink-border);
-  --input: var(--ink-mid);
-  --ring: var(--gold-dim);
-  --sidebar: var(--ink-mid);
-  --sidebar-foreground: var(--text-primary);
-  --sidebar-primary: var(--gold-mid);
-  --sidebar-primary-foreground: var(--ink-deep);
-  --sidebar-accent: var(--ink-light);
-  --sidebar-accent-foreground: var(--gold-bright);
-  --sidebar-border: var(--ink-border);
-  --sidebar-ring: var(--gold-dim);
-  --chart-1: #c8a84b;
-  --chart-2: #6b8c42;
-  --chart-3: #4b7a8c;
-  --chart-4: #8c4b6b;
-  --chart-5: #8c6b4b;
+  /* ── Tailwind / shadcn 兼容变量（亮色主题）── */
+  --radius: 0.75rem;
+  --background:              #F7F4FA;
+  --foreground:              #2E295B;
+  --card:                    #FFFFFF;
+  --card-foreground:         #2E295B;
+  --popover:                 #FFFFFF;
+  --popover-foreground:      #2E295B;
+  --primary:                 #D9A441;
+  --primary-foreground:      #FFFFFF;
+  --secondary:               #F0EBF8;
+  --secondary-foreground:    #5D5973;
+  --muted:                   #F0EBF8;
+  --muted-foreground:        #7F778B;
+  --accent:                  #F0EBF8;
+  --accent-foreground:       #2E295B;
+  --destructive:             oklch(0.577 0.245 27.325);
+  --destructive-foreground:  oklch(0.985 0 0);
+  --border:                  #E7E1EE;
+  --input:                   #FFFFFF;
+  --ring:                    #D9A441;
+  --sidebar:                 #FFFFFF;
+  --sidebar-foreground:      #2E295B;
+  --sidebar-primary:         #D9A441;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent:          #F0EBF8;
+  --sidebar-accent-foreground: #2E295B;
+  --sidebar-border:          #E7E1EE;
+  --sidebar-ring:            #D9A441;
+  --chart-1: #D9A441;
+  --chart-2: #7F6CB3;
+  --chart-3: #5D9B8C;
+  --chart-4: #C47A5A;
+  --chart-5: #5D7A9B;
 
-  /* Tailwind 颜色映射 */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
+  /* ── Tailwind 颜色映射 ── */
+  --color-background:                var(--background);
+  --color-foreground:                var(--foreground);
+  --color-card:                      var(--card);
+  --color-card-foreground:           var(--card-foreground);
+  --color-popover:                   var(--popover);
+  --color-popover-foreground:        var(--popover-foreground);
+  --color-primary:                   var(--primary);
+  --color-primary-foreground:        var(--primary-foreground);
+  --color-secondary:                 var(--secondary);
+  --color-secondary-foreground:      var(--secondary-foreground);
+  --color-muted:                     var(--muted);
+  --color-muted-foreground:          var(--muted-foreground);
+  --color-accent:                    var(--accent);
+  --color-accent-foreground:         var(--accent-foreground);
+  --color-destructive:               var(--destructive);
+  --color-destructive-foreground:    var(--destructive-foreground);
+  --color-border:                    var(--border);
+  --color-input:                     var(--input);
+  --color-ring:                      var(--ring);
+  --color-sidebar:                   var(--sidebar);
+  --color-sidebar-foreground:        var(--sidebar-foreground);
+  --color-sidebar-primary:           var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent:            var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border:            var(--sidebar-border);
+  --color-sidebar-ring:              var(--sidebar-ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
@@ -123,14 +121,33 @@
   }
 
   body {
-    background-color: var(--ink-base);
-    color: var(--text-primary);
+    background-color: var(--bg-page);
+    color: var(--body);
     font-family: var(--font-sans);
-    line-height: 1.6;
-    /* 极细微噪点纹理：用 SVG 生成，不依赖图片文件 */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    color: var(--heading);
+    line-height: 1.25;
+  }
+
+  h5, h6 {
+    font-family: var(--font-sans);
+    color: var(--heading);
+    font-weight: 500;
+  }
+
+  a {
+    color: var(--gold);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  a:hover {
+    color: var(--gold-light);
   }
 
   button:not(:disabled),
@@ -151,8 +168,9 @@
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: 5vw;
+    padding-right: 5vw;
+    max-width: 1290px;
   }
 
   .flex {
@@ -160,128 +178,156 @@
     min-width: 0;
   }
 
-  @media (min-width: 640px) {
-    .container {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
-    }
+  /* ── OraSage 卡片 ── */
+  .ora-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(46, 41, 91, 0.06);
   }
 
-  @media (min-width: 1024px) {
-    .container {
-      padding-left: 2rem;
-      padding-right: 2rem;
-      max-width: 1280px;
-    }
-  }
-
-  /* 金色细线分隔 */
+  /* ── 金色分隔线 ── */
   .gold-rule {
     height: 1px;
     background: linear-gradient(to right, transparent, var(--gold-faint), transparent);
     margin: 1.25rem 0;
   }
 
-  /* 古典区块标题 */
+  /* ── 区块标题 ── */
   .section-label {
     font-family: var(--font-serif);
     font-size: 0.7rem;
     letter-spacing: 0.25em;
-    color: var(--gold-dim);
+    color: var(--muted);
     display: flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
   }
 
-  /* 输入框：只有底部金线 */
+  /* ── 输入框：白色背景 + 淡紫描边 ── */
+  .ora-input {
+    width: 100%;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--heading);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    caret-color: var(--gold);
+    height: 52px;
+  }
+  .ora-input::placeholder {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .ora-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-ghost);
+  }
+
+  /* ── 旧版 ink-input 兼容 ── */
   .ink-input {
     width: 100%;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--gold-faint);
-    color: var(--text-primary);
-    font-family: var(--font-serif);
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--heading);
+    font-family: var(--font-sans);
     font-size: 1rem;
-    padding: 0.5rem 0;
+    padding: 0.75rem 1rem;
     outline: none;
-    transition: border-color 0.2s ease;
-    caret-color: var(--gold-mid);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    caret-color: var(--gold);
   }
   .ink-input::placeholder {
-    color: var(--text-muted);
+    color: var(--muted);
     font-size: 0.875rem;
   }
   .ink-input:focus {
-    border-bottom-color: var(--gold-mid);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-ghost);
   }
 
-  /* 选项按钮：细线边框 */
+  /* ── 选项按钮 ── */
   .option-btn {
     flex: 1;
-    padding: 0.5rem 0;
-    background: transparent;
-    border: 1px solid var(--gold-faint);
-    color: var(--text-muted);
-    font-family: var(--font-serif);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    border-radius: 2px;
+    padding: 0.625rem 0;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    color: var(--body);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 12px;
     transition: all 0.18s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
+    min-height: 44px;
   }
   .option-btn.active {
     background: var(--gold-ghost);
-    border-color: var(--gold-mid);
-    color: var(--gold-bright);
-    box-shadow: 0 0 12px var(--gold-glow);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-faint);
+  }
+  .option-btn:hover:not(.active) {
+    border-color: var(--gold-light);
+    color: var(--heading);
   }
   .option-btn:active {
     transform: scale(0.97);
   }
 
-  /* 主按钮：金色渐变 */
+  /* ── 主按钮：金色实心 ── */
   .btn-primary {
     width: 100%;
-    padding: 1rem 0;
-    background: linear-gradient(135deg, #5c4010 0%, #a8882a 30%, #f0d080 55%, #a8882a 80%, #5c4010 100%);
-    color: #1a0e00;
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: 0.4em;
-    border: 1px solid var(--gold-mid);
-    border-radius: 2px;
-    box-shadow: 0 4px 24px rgba(200,168,75,0.18), inset 0 1px 0 rgba(255,255,255,0.1);
-    transition: all 0.18s ease;
+    padding: 0.875rem 1.5rem;
+    background: var(--gold);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(217, 164, 65, 0.30);
+    transition: all 0.18s cubic-bezier(0.23, 1, 0.32, 1);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
+    min-height: 52px;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    box-shadow: 0 6px 20px rgba(217, 164, 65, 0.40);
+    transform: translateY(-1px);
   }
   .btn-primary:active {
-    transform: scale(0.98);
-    box-shadow: 0 2px 12px rgba(200,168,75,0.12);
+    transform: scale(0.98) translateY(0);
+    box-shadow: 0 2px 10px rgba(217, 164, 65, 0.25);
   }
 
-  /* 淡入上移动画 */
+  /* ── 动画 ── */
   @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
 
-@keyframes fade-in-up {
+  @keyframes fade-in-up {
     from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: translateY(0); }
   }
   .animate-fade-in-up {
-    animation: fadeInUp 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation: fade-in-up 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 
-  /* 旋转动画 */
   @keyframes spin-slow {
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
@@ -290,7 +336,197 @@
     animation: spin-slow 4s linear infinite;
   }
 
-  /* 滚轮选择器滚动条隐藏 */
+  /* ── 滚轮选择器 ── */
   .wheel-scroll::-webkit-scrollbar { display: none; }
   .wheel-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ── OraSage 页脚 ── */
+  .orasage-global-footer {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    color: var(--body);
+    border-top: 1px solid rgba(231, 225, 238, 0.85);
+    background: linear-gradient(
+      180deg,
+      rgba(252, 250, 255, 0.98) 0%,
+      rgba(247, 244, 250, 0.96) 100%
+    );
+  }
+
+  .orasage-footer-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 5vw 28px;
+  }
+
+  .orasage-footer-main {
+    display: grid;
+    grid-template-columns: 1.35fr 0.75fr 0.75fr 0.75fr 1.45fr;
+    gap: 48px;
+    align-items: flex-start;
+  }
+
+  .orasage-footer-logo {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .orasage-footer-logo img {
+    display: block;
+    width: auto;
+    max-width: 142px;
+    height: auto;
+  }
+
+  .orasage-footer-slogan {
+    max-width: 320px;
+    margin: 0 0 24px;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+  }
+
+  .orasage-footer-social {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .orasage-footer-social a {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--heading);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(217, 209, 228, 0.9);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .orasage-footer-social a:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(217, 164, 65, 0.14);
+  }
+
+  .orasage-footer-col h4,
+  .orasage-footer-support h4 {
+    margin: 0 0 18px;
+    color: var(--heading);
+    font-size: 15px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .orasage-footer-col a {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--body);
+    font-size: 14px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .orasage-footer-col a:hover {
+    color: var(--gold);
+  }
+
+  .orasage-payment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .orasage-payment-list span {
+    min-width: 58px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--heading);
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(217, 209, 228, 0.92);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(46, 41, 91, 0.04);
+  }
+
+  .orasage-footer-bottom {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(217, 209, 228, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .orasage-footer-bottom p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .orasage-footer-legal {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .orasage-footer-legal a {
+    color: var(--body);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .orasage-footer-legal a:hover {
+    color: var(--gold);
+  }
+
+  /* ── 响应式页脚 ── */
+  @media (max-width: 1024px) {
+    .orasage-footer-main {
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 36px 28px;
+    }
+    .orasage-footer-brand,
+    .orasage-footer-support {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .orasage-footer-inner {
+      padding: 38px 22px 24px;
+    }
+    .orasage-footer-main {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 18px;
+    }
+    .orasage-footer-brand,
+    .orasage-footer-support {
+      grid-column: 1 / -1;
+    }
+    .orasage-footer-col h4 {
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .orasage-footer-col a {
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .orasage-footer-bottom {
+      margin-top: 28px;
+      padding-top: 20px;
+    }
+    .orasage-footer-bottom p,
+    .orasage-footer-legal a {
+      font-size: clamp(10px, 2.7vw, 12px);
+    }
+  }
 }

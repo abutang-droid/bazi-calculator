@@ -1,6 +1,5 @@
-/**
- * 历史排盘记录页面
- * 墨金风格，与主页保持一致
+/*
+ * 历史排盘记录页面 - OraSage 设计规范
  */
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -8,36 +7,37 @@ import { getLoginUrl } from "@/const";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
-// ─── 设计常量 ─────────────────────────────────────────────────────────────────
-const G_BRIGHT  = "#f0d080";
-const G_MID     = "#c8a84b";
-const G_DIM     = "rgba(200,168,75,0.6)";
-const G_FAINT   = "rgba(200,168,75,0.22)";
-const G_GHOST   = "rgba(200,168,75,0.10)";
-const SERIF     = "'ZCOOL XiaoWei','Noto Serif SC',serif";
-const INK_DEEP  = "#0a0804";
-const INK_PANEL = "rgba(18,14,8,0.92)";
+// ─── OraSage 设计常量 ─────────────────────────────────────────────────────────
+const GOLD        = "#D9A441";
+const GOLD_DIM    = "rgba(217,164,65,0.75)";
+const GOLD_FAINT  = "rgba(217,164,65,0.2)";
+const SERIF       = "'Noto Serif SC', 'ZCOOL XiaoWei', serif";
+const HEADING_CLR = "#2E295B";
+const BODY_CLR    = "#3D3A5C";
+const MUTED_CLR   = "rgba(93,89,115,0.6)";
+const BG_PAGE     = "#F7F4FA";
+const CARD_BG     = "rgba(255,255,255,0.95)";
+const BORDER_CLR  = "rgba(217,164,65,0.18)";
 
 function WuXingBar({ wuXing }: { wuXing: Record<string, number> }) {
   const WX_COLOR: Record<string, string> = {
-    木: '#4ade80', 火: '#f87171', 土: '#fbbf24', 金: '#e2e8f0', 水: '#60a5fa',
+    木: '#22C55E', 火: '#EF4444', 土: '#F59E0B', 金: '#94A3B8', 水: '#3B82F6',
   };
   const total = Object.values(wuXing).reduce((a, b) => a + b, 0) || 1;
   return (
-    <div className="flex gap-1 mt-1">
+    <div className="flex gap-1 mt-1 items-end">
       {Object.entries(wuXing).map(([wx, val]) => (
         <div key={wx} className="flex flex-col items-center gap-0.5">
           <div
             style={{
-              width: "18px",
-              height: `${Math.round((val / total) * 32)}px`,
-              minHeight: "2px",
-              background: WX_COLOR[wx] || G_FAINT,
-              borderRadius: "1px",
-              opacity: 0.7,
+              width: "16px",
+              height: `${Math.max(2, Math.round((val / total) * 28))}px`,
+              background: WX_COLOR[wx] || GOLD_FAINT,
+              borderRadius: "2px",
+              opacity: 0.75,
             }}
           />
-          <span style={{ fontSize: "0.55rem", color: WX_COLOR[wx], fontFamily: SERIF }}>{wx}</span>
+          <span style={{ fontSize: "0.5rem", color: WX_COLOR[wx], fontFamily: SERIF }}>{wx}</span>
         </div>
       ))}
     </div>
@@ -62,29 +62,33 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center" style={{ background: INK_DEEP }}>
-        <div className="w-8 h-8 rounded-full border-2 animate-spin" style={{ borderColor: `${G_FAINT} ${G_MID} ${G_MID} ${G_MID}` }} />
+      <div className="min-h-screen w-full flex items-center justify-center" style={{ background: BG_PAGE }}>
+        <div className="w-8 h-8 rounded-full border-2 animate-spin" style={{ borderColor: `${GOLD_FAINT} ${GOLD} ${GOLD} ${GOLD}` }} />
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center gap-6" style={{ background: INK_DEEP }}>
-        <p style={{ fontFamily: SERIF, color: G_DIM, fontSize: "0.875rem", letterSpacing: "0.2em" }}>
-          请先登录以查看历史记录
-        </p>
+      <div className="min-h-screen w-full flex flex-col items-center justify-center gap-6" style={{ background: BG_PAGE }}>
+        <div className="text-center">
+          <p style={{ fontFamily: SERIF, color: HEADING_CLR, fontSize: "1.1rem", letterSpacing: "0.15em", marginBottom: "0.5rem" }}>
+            请先登录
+          </p>
+          <p style={{ color: MUTED_CLR, fontSize: "0.8rem" }}>登录后可查看历史排盘记录</p>
+        </div>
         <a
           href={getLoginUrl()}
           style={{
             fontFamily: SERIF,
-            fontSize: "0.8rem",
-            letterSpacing: "0.2em",
-            color: G_BRIGHT,
+            fontSize: "0.85rem",
+            letterSpacing: "0.15em",
+            color: "#FFFFFF",
             textDecoration: "none",
-            padding: "0.5rem 1.5rem",
-            border: `1px solid ${G_MID}`,
-            borderRadius: "2px",
+            padding: "0.6rem 2rem",
+            background: `linear-gradient(135deg, ${GOLD} 0%, #EFC97A 50%, ${GOLD} 100%)`,
+            borderRadius: "999px",
+            boxShadow: "0 4px 14px rgba(217,164,65,0.35)",
           }}
         >
           登录
@@ -94,58 +98,69 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen w-full" style={{ background: INK_DEEP }}>
-      <div className="w-full mx-auto min-h-screen flex flex-col" style={{ maxWidth: "430px", background: INK_PANEL }}>
+    <div className="min-h-screen w-full" style={{ background: BG_PAGE }}>
+      <div className="w-full mx-auto min-h-screen flex flex-col" style={{ maxWidth: "430px" }}>
         {/* 顶部导航 */}
-        <div className="flex items-center justify-between px-5 py-3" style={{ borderBottom: `1px solid ${G_FAINT}` }}>
+        <div
+          className="flex items-center justify-between px-5 py-3.5 sticky top-0 z-10"
+          style={{
+            background: "rgba(247,244,250,0.92)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            borderBottom: `1px solid ${BORDER_CLR}`,
+          }}
+        >
           <Link href="/">
             <span
-              className="flex items-center gap-2 cursor-pointer"
-              style={{ fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.1em", color: G_DIM }}
+              className="flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-70"
+              style={{ fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.08em", color: BODY_CLR }}
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6"/>
               </svg>
               返回
             </span>
           </Link>
-          <span style={{ fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.25em", color: G_MID }}>
+          <span style={{ fontFamily: SERIF, fontSize: "0.85rem", letterSpacing: "0.2em", color: HEADING_CLR, fontWeight: 600 }}>
             历史记录
           </span>
-          <span style={{ fontFamily: SERIF, fontSize: "0.7rem", color: G_DIM }}>
+          <span style={{ fontFamily: SERIF, fontSize: "0.7rem", color: MUTED_CLR }}>
             {user?.name || ""}
           </span>
         </div>
 
         {/* 内容区 */}
-        <div className="flex-1 px-5 py-6">
+        <div className="flex-1 px-4 py-5">
           {isLoading ? (
             <div className="flex justify-center py-16">
-              <div className="w-8 h-8 rounded-full border-2 animate-spin" style={{ borderColor: `${G_FAINT} ${G_MID} ${G_MID} ${G_MID}` }} />
+              <div className="w-8 h-8 rounded-full border-2 animate-spin" style={{ borderColor: `${GOLD_FAINT} ${GOLD} ${GOLD} ${GOLD}` }} />
             </div>
           ) : !records || records.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={G_FAINT} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-                <polyline points="10 9 9 9 8 9"/>
-              </svg>
-              <p style={{ fontFamily: SERIF, color: G_DIM, fontSize: "0.8rem", letterSpacing: "0.2em" }}>
+            <div className="flex flex-col items-center justify-center py-20 gap-5">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${BORDER_CLR}` }}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={GOLD_DIM} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <p style={{ fontFamily: SERIF, color: MUTED_CLR, fontSize: "0.85rem", letterSpacing: "0.15em" }}>
                 暂无排盘记录
               </p>
               <Link href="/">
                 <span
                   style={{
                     fontFamily: SERIF,
-                    fontSize: "0.75rem",
-                    letterSpacing: "0.15em",
-                    color: G_MID,
+                    fontSize: "0.8rem",
+                    letterSpacing: "0.12em",
+                    color: "#FFFFFF",
                     cursor: "pointer",
-                    padding: "0.375rem 1rem",
-                    border: `1px solid ${G_FAINT}`,
-                    borderRadius: "2px",
+                    padding: "0.5rem 1.5rem",
+                    background: `linear-gradient(135deg, ${GOLD} 0%, #EFC97A 50%, ${GOLD} 100%)`,
+                    borderRadius: "999px",
+                    boxShadow: "0 4px 12px rgba(217,164,65,0.3)",
+                    display: "inline-block",
                   }}
                 >
                   立即排盘
@@ -154,7 +169,7 @@ export default function HistoryPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <p style={{ fontFamily: SERIF, fontSize: "0.65rem", letterSpacing: "0.2em", color: G_DIM, marginBottom: "0.5rem" }}>
+              <p style={{ fontFamily: SERIF, fontSize: "0.65rem", letterSpacing: "0.15em", color: MUTED_CLR, marginBottom: "0.25rem" }}>
                 共 {records.length} 条记录
               </p>
               {records.map((record) => {
@@ -169,29 +184,31 @@ export default function HistoryPage() {
                     key={record.id}
                     className="relative"
                     style={{
-                      background: G_GHOST,
-                      border: `1px solid ${G_FAINT}`,
-                      borderRadius: "2px",
-                      padding: "0.875rem 1rem",
+                      background: CARD_BG,
+                      border: `1px solid ${BORDER_CLR}`,
+                      borderRadius: "16px",
+                      padding: "1rem 1.1rem",
+                      boxShadow: "0 2px 12px rgba(46,41,91,0.06)",
                     }}
                   >
-                    {/* 类型标签 */}
-                    <div className="flex items-center justify-between mb-2">
+                    {/* 类型标签 + 姓名 + 删除 */}
+                    <div className="flex items-center justify-between mb-2.5">
                       <div className="flex items-center gap-2">
                         <span
                           style={{
                             fontFamily: SERIF,
                             fontSize: "0.6rem",
-                            letterSpacing: "0.1em",
-                            color: isCouple ? "#a78bfa" : G_MID,
-                            border: `1px solid ${isCouple ? "rgba(167,139,250,0.4)" : G_FAINT}`,
-                            padding: "0.1rem 0.4rem",
-                            borderRadius: "1px",
+                            letterSpacing: "0.08em",
+                            color: isCouple ? "#7C3AED" : GOLD,
+                            background: isCouple ? "rgba(124,58,237,0.08)" : "rgba(217,164,65,0.1)",
+                            border: `1px solid ${isCouple ? "rgba(124,58,237,0.2)" : BORDER_CLR}`,
+                            padding: "0.15rem 0.5rem",
+                            borderRadius: "999px",
                           }}
                         >
                           {isCouple ? "合盘" : "单盘"}
                         </span>
-                        <span style={{ fontFamily: SERIF, fontSize: "0.8rem", color: G_BRIGHT, letterSpacing: "0.05em" }}>
+                        <span style={{ fontFamily: SERIF, fontSize: "0.9rem", color: HEADING_CLR, letterSpacing: "0.05em", fontWeight: 600 }}>
                           {record.name1}{isCouple && record.name2 ? ` × ${record.name2}` : ""}
                         </span>
                       </div>
@@ -202,9 +219,9 @@ export default function HistoryPage() {
                             deleteRecord.mutate({ id: record.id });
                           }
                         }}
-                        style={{ color: "rgba(200,168,75,0.3)", background: "transparent", border: "none", cursor: "pointer", padding: "0.25rem" }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(248,113,113,0.7)")}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(200,168,75,0.3)")}
+                        style={{ color: MUTED_CLR, background: "transparent", border: "none", cursor: "pointer", padding: "0.25rem", transition: "color 0.2s" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = "#EF4444")}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = MUTED_CLR)}
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                           <polyline points="3 6 5 6 21 6"/>
@@ -219,10 +236,11 @@ export default function HistoryPage() {
                     {summary && !isCouple && (
                       <div className="flex items-end gap-4">
                         <div>
-                          <span style={{ fontFamily: SERIF, fontSize: "0.65rem", color: G_DIM, letterSpacing: "0.1em" }}>
-                            日柱 <span style={{ color: G_BRIGHT, fontSize: "0.8rem" }}>{summary.riZhu as string || "—"}</span>
+                          <span style={{ fontFamily: SERIF, fontSize: "0.7rem", color: MUTED_CLR, letterSpacing: "0.08em" }}>
+                            日柱{" "}
+                            <span style={{ color: GOLD, fontSize: "0.9rem", fontWeight: 700 }}>{summary.riZhu as string || "—"}</span>
                           </span>
-                          <span style={{ fontFamily: SERIF, fontSize: "0.65rem", color: G_DIM, letterSpacing: "0.1em", marginLeft: "0.75rem" }}>
+                          <span style={{ fontFamily: SERIF, fontSize: "0.7rem", color: BODY_CLR, letterSpacing: "0.08em", marginLeft: "0.75rem" }}>
                             {String(summary.strength ?? "")}
                           </span>
                         </div>
@@ -233,15 +251,16 @@ export default function HistoryPage() {
                     )}
                     {summary && isCouple && (
                       <div>
-                        <span style={{ fontFamily: SERIF, fontSize: "0.65rem", color: G_DIM, letterSpacing: "0.1em" }}>
-                          合盘评分 <span style={{ color: G_BRIGHT, fontSize: "0.9rem" }}>{summary.score as number || "—"}</span>
-                          <span style={{ color: G_MID, marginLeft: "0.5rem" }}>{summary.rating as string || ""}</span>
+                        <span style={{ fontFamily: SERIF, fontSize: "0.7rem", color: MUTED_CLR, letterSpacing: "0.08em" }}>
+                          合盘评分{" "}
+                          <span style={{ color: GOLD, fontSize: "1rem", fontWeight: 700 }}>{summary.score as number || "—"}</span>
+                          <span style={{ color: BODY_CLR, marginLeft: "0.4rem", fontSize: "0.75rem" }}>{summary.rating as string || ""}</span>
                         </span>
                       </div>
                     )}
 
                     {/* 时间 */}
-                    <p style={{ fontFamily: SERIF, fontSize: "0.6rem", color: "rgba(200,168,75,0.3)", marginTop: "0.5rem", letterSpacing: "0.05em" }}>
+                    <p style={{ fontFamily: SERIF, fontSize: "0.6rem", color: MUTED_CLR, marginTop: "0.6rem", letterSpacing: "0.05em", opacity: 0.7 }}>
                       {createdAt}
                     </p>
                   </div>

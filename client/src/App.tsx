@@ -21,13 +21,13 @@ function Router() {
 }
 
 // NOTE: About Theme
-// - Using dark theme to match the ink-gold design style
-// - CSS variables in index.css are configured for dark theme
+// - Using light theme to match the OraSage lavender mist design style
+// - CSS variables in index.css are configured for light theme
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />

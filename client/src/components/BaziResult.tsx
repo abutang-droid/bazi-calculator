@@ -17,7 +17,7 @@ async function saveAsImage(el: HTMLElement, filename: string) {
   try {
     const html2canvas = (await import('html2canvas')).default;
     const contentCanvas = await html2canvas(el, {
-      backgroundColor: '#0e0c09',
+      backgroundColor: '#F7F4FA',
       scale: 2,
       useCORS: true,
       logging: false,
@@ -38,11 +38,11 @@ async function saveAsImage(el: HTMLElement, filename: string) {
 
     // 水印条背景
     const barY = contentCanvas.height;
-    ctx.fillStyle = '#0a0804';
+    ctx.fillStyle = '#F0EBF8';
     ctx.fillRect(0, barY, finalCanvas.width, wh);
 
     // 分隔线
-    ctx.strokeStyle = 'rgba(200,168,75,0.25)';
+    ctx.strokeStyle = 'rgba(93,89,115,0.45)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, barY);
@@ -54,12 +54,12 @@ async function saveAsImage(el: HTMLElement, filename: string) {
     const iconX = 28 * scale;
     const iconY = barY + (wh - svgSize) / 2;
     const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.4)" stroke-width="2"/>
-      <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(200,168,75,0.18)"/>
-      <circle cx="50" cy="27" r="11.5" fill="rgba(200,168,75,0.18)" stroke="rgba(200,168,75,0.35)" stroke-width="1.5"/>
-      <circle cx="50" cy="73" r="11.5" fill="rgba(200,168,75,0.04)" stroke="rgba(200,168,75,0.35)" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="46" stroke="rgba(217,164,65,0.35)" stroke-width="2"/>
+      <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(217,164,65,0.12)"/>
+      <circle cx="50" cy="27" r="11.5" fill="rgba(217,164,65,0.12)" stroke="rgba(93,89,115,0.6)" stroke-width="1.5"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.05)" stroke="rgba(93,89,115,0.6)" stroke-width="1.5"/>
       <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.85)"/>
-      <circle cx="50" cy="73" r="4" fill="rgba(200,168,75,0.3)"/>
+      <circle cx="50" cy="73" r="4" fill="rgba(93,89,115,0.5)"/>
     </svg>`;
     const svgBlob = new Blob([svgStr], { type: 'image/svg+xml' });
     const svgUrl = URL.createObjectURL(svgBlob);
@@ -84,7 +84,7 @@ async function saveAsImage(el: HTMLElement, filename: string) {
 
     // 副标题
     ctx.font = `400 ${10 * scale}px 'Arial', sans-serif`;
-    ctx.fillStyle = 'rgba(200,168,75,0.45)';
+    ctx.fillStyle = 'rgba(93,89,115,0.7)';
     ctx.fillText('orasage.com  ·  八字命盘 · 合盘分析', textX, centerY + 10 * scale);
 
     // 右侧真实二维码（qrcode 库生成）
@@ -99,14 +99,14 @@ async function saveAsImage(el: HTMLElement, filename: string) {
         width: qrSize,
         margin: 1,
         color: {
-          dark: '#c8a84b',   // 金色模块
-          light: '#0a0804',  // 深色背景，与水印条融合
+          dark: GOLD,   // 金色模块
+          light: '#F0EBF8',  // 深色背景，与水印条融合
         },
       });
       ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
     } catch {
       // 生成失败时降级为占位框
-      ctx.strokeStyle = 'rgba(200,168,75,0.3)';
+      ctx.strokeStyle = 'rgba(93,89,115,0.5)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(qrX, qrY, qrSize, qrSize);
     }
@@ -135,11 +135,23 @@ interface DoubleProps {
 // ── 常量 ──────────────────────────────────────────────────────────────────────
 const PILLAR_LABELS = ["年柱", "月柱", "日柱", "时柱"];
 
-const GOLD = "#f0d080";
-const GOLD_DIM = "rgba(200,168,75,0.6)";
-const GOLD_FAINT = "rgba(200,168,75,0.25)";
-const CARD_BG = "rgba(14,10,4,0.88)";
-const CARD_BORDER = "rgba(200,168,75,0.18)";
+// OraSage 设计系统
+const GOLD = "#D9A441";           // 浅金主色
+const GOLD_LIGHT = "#EFC97A";     // 浅金高亮
+const GOLD_DIM = "rgba(217,164,65,0.8)";
+const GOLD_FAINT = "rgba(217,164,65,0.25)";
+const CARD_BG = "rgba(255,255,255,0.95)";
+const CARD_BORDER = "rgba(217,164,65,0.15)";
+const SERIF_F = "'Noto Serif SC', 'ZCOOL XiaoWei', serif";
+const SANS_F = "'Noto Sans SC', sans-serif";
+const HEADING_CLR = "#2E295B";    // 深紫标题
+const BODY_CLR = "#3D3A5C";       // 正文深紫
+const MUTED_CLR = "rgba(93,89,115,0.65)"; // 辅助文字
+const BG_PAGE = "#F7F4FA";        // 淡紫薄雾背景
+const BORDER_CLR = "rgba(217,164,65,0.2)"; // 通用边框
+
+// 抑制未使用警告
+void SANS_F; void BG_PAGE;
 
 // ── 五行雷达图（SVG五边形） ──────────────────────────────────────────────────────
 function WuXingRadar({
@@ -188,7 +200,7 @@ function WuXingRadar({
             return `${x},${y}`;
           }).join(' ')}
           fill="none"
-          stroke="rgba(200,168,75,0.1)"
+          stroke="rgba(217,164,65,0.12)"
           strokeWidth="0.8"
         />
       ))}
@@ -198,7 +210,7 @@ function WuXingRadar({
           x1={CX} y1={CY}
           x2={CX + R * Math.cos(angles[i])}
           y2={CY + R * Math.sin(angles[i])}
-          stroke="rgba(200,168,75,0.12)" strokeWidth="0.8"
+          stroke="rgba(217,164,65,0.1)" strokeWidth="0.8"
         />
       ))}
       {/* 第二人数据（若有，先画底层） */}
@@ -214,7 +226,7 @@ function WuXingRadar({
       {/* 第一人数据 */}
       <polygon
         points={polyPoints(data1)}
-        fill="rgba(200,168,75,0.15)"
+        fill="rgba(217,164,65,0.2)"
         stroke="rgba(200,168,75,0.85)"
         strokeWidth="1.5"
         strokeLinejoin="round"
@@ -255,17 +267,17 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
           <div key={d.label}>
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold" style={{ color: GOLD_DIM }}>{d.label}</span>
-                <span className="text-[10px]" style={{ color: 'rgba(200,168,75,0.35)' }}>
+                <span className="text-xs font-bold" style={{ color: BODY_CLR }}>{d.label}</span>
+                <span className="text-[10px]" style={{ color: 'rgba(93,89,115,0.6)' }}>
                   ×{(d.weight * 100).toFixed(0)}%
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px]" style={{ color: 'rgba(200,168,75,0.45)' }}>{d.detail}</span>
+                <span className="text-[10px]" style={{ color: 'rgba(93,89,115,0.7)' }}>{d.detail}</span>
                 <span className="text-xs font-bold tabular-nums" style={{ color, minWidth: 28, textAlign: 'right' }}>{pct}</span>
               </div>
             </div>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(46,41,91,0.06)' }}>
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}80, ${color})` }}
@@ -283,8 +295,8 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
 /** 通用信息卡片（用于命盘各区块展示） */
 function InfoCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-      <h3 className="text-sm mb-3 flex items-center gap-2" style={{ color: GOLD_DIM }}>
+    <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+      <h3 className="text-sm mb-3 flex items-center gap-2" style={{ color: BODY_CLR }}>
         {icon}
         {title}
       </h3>
@@ -302,30 +314,30 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
     <div className={`flex flex-col items-center gap-1 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] px-1.5 py-0.5 rounded-full whitespace-nowrap"
-          style={{ background: "rgba(200,168,75,0.2)", color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
+          style={{ background: "rgba(217,164,65,0.22)", color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
           日主
         </span>
       )}
-      <span className="text-[10px] h-4" style={{ color: "rgba(200,168,75,0.45)" }}>
+      <span className="text-[10px] h-4" style={{ color: "rgba(93,89,115,0.7)" }}>
         {isDay ? "—" : (shiShen[gan] ?? "")}
       </span>
       <div className={`w-10 h-10 rounded flex items-center justify-center text-lg font-bold ${isDay ? "ring-1 ring-yellow-400/50" : ""}`}
-        style={{ background: isDay ? "rgba(200,168,75,0.18)" : "rgba(255,255,255,0.05)", color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+        style={{ background: isDay ? "rgba(217,164,65,0.12)" : "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {gan}
       </div>
       <div className="w-10 h-10 rounded flex items-center justify-center text-lg font-bold"
-        style={{ background: "rgba(255,255,255,0.04)", color: "#c8a84b", fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+        style={{ background: "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
       <div className="flex gap-0.5 flex-wrap justify-center">
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[9px] px-1 py-0.5 rounded"
-            style={{ background: "rgba(200,168,75,0.08)", color: "rgba(200,168,75,0.55)" }}>
+            style={{ background: "rgba(217,164,65,0.08)", color: "rgba(93,89,115,0.8)" }}>
             {cg}
           </span>
         ))}
       </div>
-      <span className="text-[10px] mt-0.5" style={{ color: "rgba(200,168,75,0.35)" }}>{label}</span>
+      <span className="text-[10px] mt-0.5" style={{ color: "rgba(93,89,115,0.6)" }}>{label}</span>
     </div>
   );
 }
@@ -337,11 +349,11 @@ function WuXingBar({ label, value, max }: { label: string; value: number; max: n
   return (
     <div className="flex items-center gap-2">
       <span className="w-4 text-xs font-bold shrink-0" style={{ color }}>{label}</span>
-      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
+      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(46,41,91,0.07)" }}>
         <div className="h-full rounded-full transition-all duration-700"
           style={{ width: `${pct}%`, background: color, boxShadow: `0 0 5px ${color}40` }} />
       </div>
-      <span className="w-8 text-xs text-right shrink-0" style={{ color: GOLD_DIM }}>
+      <span className="w-8 text-xs text-right shrink-0" style={{ color: BODY_CLR }}>
         {value % 1 === 0 ? value : value.toFixed(1)}
       </span>
     </div>
@@ -357,17 +369,17 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
   return (
     <div className="flex flex-col gap-4">
       {/* 命盘头部 */}
-      <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+      <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+            <p className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>
               {result.name}
             </p>
-            <p className="text-xs mt-0.5" style={{ color: GOLD_DIM }}>
+            <p className="text-xs mt-0.5" style={{ color: BODY_CLR }}>
               {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
             </p>
             {result.birthCity && result.birthLng !== undefined && (
-              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(200,168,75,0.45)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(93,89,115,0.7)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                 </svg>
@@ -378,14 +390,14 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
                   </span>
                 )}
                 {result.trueSolarOffset === 0 && (
-                  <span style={{ color: "rgba(200,168,75,0.35)" }}>· 无需修正</span>
+                  <span style={{ color: "rgba(93,89,115,0.6)" }}>· 无需修正</span>
                 )}
               </p>
             )}
           </div>
           <div className="text-right">
-            <p className="text-xs" style={{ color: "rgba(200,168,75,0.4)" }}>日主</p>
-            <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>日主</p>
+            <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>
               {result.riZhu}
             </p>
           </div>
@@ -411,20 +423,20 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
       }>
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>日主</span>
-            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{result.riZhu}</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>日主</span>
+            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>强弱</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>强弱</span>
             <span className="text-base font-bold" style={{ color: result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD }}>
               {result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>神煞</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>神煞</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : "无"}</span>
           </div>
         </div>
@@ -459,7 +471,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(200,168,75,0.1)" }}>
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(217,164,65,0.12)" }}>
           {wxEntries.sort((a, b) => b[1] - a[1]).map(([label, value]) => (
             <span key={label} className="text-xs px-2 py-1 rounded-full"
               style={{ background: WU_XING_BG[label], color: WU_XING_COLOR[label], border: `1px solid ${WU_XING_COLOR[label]}30` }}>
@@ -481,7 +493,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
           position: "absolute",
           inset: 0,
           zIndex: 10,
-          background: "linear-gradient(to bottom, transparent 0%, rgba(14,12,9,0.72) 22%, rgba(14,12,9,0.97) 52%, #0e0c09 100%)",
+          background: "linear-gradient(to bottom, transparent 0%, rgba(247,244,250,0.75) 22%, rgba(247,244,250,0.98) 52%, #0e0c09 100%)",
           backdropFilter: "blur(2px)",
           WebkitBackdropFilter: "blur(2px)",
           display: "flex",
@@ -495,16 +507,16 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
       >
         {/* 锁图标 */}
         <div className="mb-3" style={{ opacity: 0.9 }}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c8a84b" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
         </div>
         {/* 标题 */}
-        <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: "0.12em" }}>
+        <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
           完整命盘待解锁
         </p>
-        <p className="text-xs text-center mb-5" style={{ color: "rgba(200,168,75,0.5)", lineHeight: 1.7 }}>
+        <p className="text-xs text-center mb-5" style={{ color: "rgba(93,89,115,0.75)", lineHeight: 1.7 }}>
           大运排列、神煞分析、命理小结属于深度解读内容
           <br />解锁后可查看完整命盘分析
         </p>
@@ -514,11 +526,11 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
           onClick={onUnlock}
           className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
           style={{
-            background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
-            color: "#0e0c09",
-            fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+            background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
+            color: "#FFFFFF",
+            fontFamily: SERIF_F,
             letterSpacing: "0.18em",
-            boxShadow: "0 0 18px rgba(200,168,75,0.35)",
+            boxShadow: "0 0 18px rgba(93,89,115,0.6)",
           }}
         >
           解锁完整命盘 · 免费体验
@@ -532,8 +544,8 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
             style={{
               background: "transparent",
               color: GOLD,
-              border: `1px solid rgba(200,168,75,0.4)`,
-              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              border: `1px solid rgba(217,164,65,0.35)`,
+              fontFamily: SERIF_F,
               letterSpacing: "0.12em",
             }}
           >
@@ -551,25 +563,25 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
       <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
         <div className="flex flex-col gap-4">
           {/* 大运预览 */}
-          <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: GOLD_DIM }}>大运排列</h3>
+          <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>大运排列</h3>
             <div className="grid grid-cols-4 gap-2">
               {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
                 <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-                  style={{ background: "rgba(200,168,75,0.08)", border: `1px solid rgba(200,168,75,0.15)` }}>
-                  <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.5)" }}>{i+1}运</span>
+                  style={{ background: "rgba(217,164,65,0.08)", border: `1px solid rgba(217,164,65,0.2)` }}>
+                  <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.75)" }}>{i+1}运</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
-                  <span className="text-base font-bold" style={{ color: "#c8a84b" }}>{s[1]}</span>
+                  <span className="text-base font-bold" style={{ color: GOLD }}>{s[1]}</span>
                 </div>
               ))}
             </div>
           </div>
           {/* 命理小结预览 */}
-          <div className="rounded-sm px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: GOLD_DIM }}>命理小结</h3>
+          <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>命理小结</h3>
             <div className="space-y-2">
-              <p className="text-xs" style={{ color: "rgba(200,168,75,0.45)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
-              <p className="text-xs" style={{ color: "rgba(200,168,75,0.35)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
+              <p className="text-xs" style={{ color: "rgba(93,89,115,0.7)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
+              <p className="text-xs" style={{ color: "rgba(93,89,115,0.6)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
             </div>
           </div>
         </div>
@@ -592,14 +604,14 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         <div className="rounded-xl px-5 py-3.5" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}`, backdropFilter: "blur(4px)" }}>
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+              <h2 className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>
                 {result.name}
               </h2>
-              <p className="text-xs mt-0.5" style={{ color: "rgba(200,168,75,0.5)" }}>
+              <p className="text-xs mt-0.5" style={{ color: "rgba(93,89,115,0.75)" }}>
                 {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
               </p>
               {result.birthCity && result.birthLng !== undefined && (
-                <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(200,168,75,0.4)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+                <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: MUTED_CLR, fontSize: "0.67rem", letterSpacing: "0.05em" }}>
                   <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                   </svg>
@@ -610,14 +622,14 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
                     </span>
                   )}
                   {result.trueSolarOffset === 0 && (
-                    <span style={{ color: "rgba(200,168,75,0.3)" }}>· 无需修正</span>
+                    <span style={{ color: "rgba(93,89,115,0.5)" }}>· 无需修正</span>
                   )}
                 </p>
               )}
             </div>
             <div className="text-right">
-              <p className="text-xs" style={{ color: "rgba(200,168,75,0.4)" }}>日主</p>
-              <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+              <p className="text-xs" style={{ color: MUTED_CLR }}>日主</p>
+              <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>
                 {result.riZhu}
               </p>
             </div>
@@ -646,20 +658,20 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       }>
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>日主</span>
-            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{result.riZhu}</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>日主</span>
+            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>强弱</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>强弱</span>
             <span className="text-base font-bold" style={{ color: result.strength === '身强' ? '#4ade80' : result.strength === '身弱' ? '#f87171' : GOLD }}>
               {result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-            style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.45)" }}>神煞</span>
+            style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>神煞</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : '无'}</span>
           </div>
         </div>
@@ -695,7 +707,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(200,168,75,0.1)" }}>
+        <div className="flex flex-wrap gap-1.5 mt-3 pt-3" style={{ borderTop: "1px solid rgba(217,164,65,0.12)" }}>
           {wxEntries.sort((a, b) => b[1] - a[1]).map(([label, value]) => (
             <span key={label} className="text-xs px-2 py-1 rounded-full"
               style={{ background: WU_XING_BG[label], color: WU_XING_COLOR[label], border: `1px solid ${WU_XING_COLOR[label]}30` }}>
@@ -714,9 +726,9 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         }>
           <div className="flex flex-wrap gap-2">
             {Object.entries(result.shensha).map(([name, vals]) => (
-              <div key={name} className="rounded-lg px-3 py-2" style={{ background: "rgba(200,168,75,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-                <p className="text-[10px]" style={{ color: GOLD_DIM }}>{name}</p>
-                <p className="text-sm font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+              <div key={name} className="rounded-lg px-3 py-2" style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
+                <p className="text-[10px]" style={{ color: BODY_CLR }}>{name}</p>
+                <p className="text-sm font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>
                   {vals.join(' ')}
                 </p>
               </div>
@@ -734,10 +746,10 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         <div className="grid grid-cols-4 gap-2">
           {result.daYun.map((dy, i) => (
             <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-              style={{ background: i === 0 ? "rgba(200,168,75,0.12)" : "rgba(255,255,255,0.03)", border: `1px solid ${i === 0 ? "rgba(200,168,75,0.4)" : "rgba(200,168,75,0.12)"}` }}>
-              <span className="text-[10px]" style={{ color: "rgba(200,168,75,0.5)" }}>{dy.label}</span>
-              <span className="text-base font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{dy.gan}</span>
-              <span className="text-base font-bold" style={{ color: "#c8a84b", fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{dy.zhi}</span>
+              style={{ background: i === 0 ? "rgba(217,164,65,0.1)" : "rgba(46,41,91,0.03)", border: `1px solid ${i === 0 ? "rgba(217,164,65,0.35)" : "rgba(217,164,65,0.1)"}` }}>
+              <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.75)" }}>{dy.label}</span>
+              <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.gan}</span>
+              <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.zhi}</span>
             </div>
           ))}
         </div>
@@ -751,8 +763,8 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       }>
         <div className="space-y-4">
           {/* 命局概述 */}
-          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(200,168,75,0.06)', border: '1px solid rgba(200,168,75,0.15)' }}>
-            <p className="text-xs leading-relaxed" style={{ color: GOLD_DIM }}>{result.mingLiSummary.overview}</p>
+          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(217,164,65,0.07)', border: '1px solid rgba(217,164,65,0.2)' }}>
+            <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{result.mingLiSummary.overview}</p>
           </div>
           {/* 三维解读 */}
           {([
@@ -765,18 +777,18 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
                 <span className="text-[10px]">{icon}</span>
                 <span className="text-[11px] font-semibold tracking-widest" style={{ color: GOLD }}>{label}</span>
               </div>
-              <p className="text-xs leading-relaxed pl-4" style={{ color: GOLD_DIM, borderLeft: '2px solid rgba(200,168,75,0.2)' }}>{text}</p>
+              <p className="text-xs leading-relaxed pl-4" style={{ color: GOLD_DIM, borderLeft: '2px solid rgba(217,164,65,0.22)' }}>{text}</p>
             </div>
           ))}
           {/* 运势提示 */}
-          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(200,168,75,0.04)', border: '1px solid rgba(200,168,75,0.1)' }}>
+          <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(217,164,65,0.05)', border: '1px solid rgba(217,164,65,0.12)' }}>
             <div className="flex items-center gap-1.5 mb-1.5">
               <span className="text-[10px]">★</span>
-              <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(200,168,75,0.6)' }}>运势提示</span>
+              <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(217,164,65,0.8)' }}>运势提示</span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'rgba(200,168,75,0.45)' }}>{result.mingLiSummary.fortune}</p>
+            <p className="text-xs leading-relaxed" style={{ color: 'rgba(93,89,115,0.7)' }}>{result.mingLiSummary.fortune}</p>
           </div>
-          <p className="text-[10px] pt-0.5" style={{ color: 'rgba(200,168,75,0.25)' }}>
+          <p className="text-[10px] pt-0.5" style={{ color: 'rgba(93,89,115,0.45)' }}>
             ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请和询专业命理师。
           </p>
         </div>
@@ -792,8 +804,8 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
     : fortune.overallScore >= 50 ? GOLD_DIM
     : '#f87171';
   const labelBg: Record<string, string> = {
-    '大吉': 'rgba(74,222,128,0.12)', '吉': 'rgba(200,168,75,0.12)',
-    '平': 'rgba(200,168,75,0.07)', '小凶': 'rgba(248,113,113,0.08)', '凶': 'rgba(248,113,113,0.14)',
+    '大吉': 'rgba(74,222,128,0.12)', '吉': 'rgba(217,164,65,0.1)',
+    '平': 'rgba(217,164,65,0.08)', '小凶': 'rgba(248,113,113,0.08)', '凶': 'rgba(248,113,113,0.14)',
   };
   return (
     <InfoCard title="今日运势" icon={
@@ -808,48 +820,48 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
       <div className="space-y-4">
         {/* 日期和日柱 */}
         <div className="flex items-center justify-between">
-          <span className="text-xs" style={{ color: GOLD_DIM }}>{fortune.date}</span>
+          <span className="text-xs" style={{ color: BODY_CLR }}>{fortune.date}</span>
           <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: 'rgba(200,168,75,0.5)' }}>今日日柱</span>
-            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: '0.1em' }}>
+            <span className="text-xs" style={{ color: 'rgba(93,89,115,0.75)' }}>今日日柱</span>
+            <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: '0.1em' }}>
               {fortune.todayGan}{fortune.todayZhi}
             </span>
-            <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(200,168,75,0.1)', color: GOLD_DIM }}>{fortune.todayWx}行</span>
+            <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(217,164,65,0.12)', color: GOLD_DIM }}>{fortune.todayWx}行</span>
           </div>
         </div>
         {/* 综合得分 */}
-        <div className="flex items-center gap-4 rounded-lg px-4 py-3" style={{ background: labelBg[fortune.overallLabel] ?? 'rgba(200,168,75,0.07)', border: '1px solid rgba(200,168,75,0.15)' }}>
+        <div className="flex items-center gap-4 rounded-lg px-4 py-3" style={{ background: labelBg[fortune.overallLabel] ?? 'rgba(217,164,65,0.08)', border: '1px solid rgba(217,164,65,0.2)' }}>
           <div className="text-center" style={{ minWidth: 56 }}>
-            <div className="text-3xl font-bold" style={{ color: scoreColor, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>{fortune.overallScore}</div>
+            <div className="text-3xl font-bold" style={{ color: scoreColor, fontFamily: SERIF_F }}>{fortune.overallScore}</div>
             <div className="text-xs mt-0.5 font-semibold tracking-widest" style={{ color: scoreColor }}>{fortune.overallLabel}</div>
           </div>
-          <p className="text-xs leading-relaxed flex-1" style={{ color: GOLD_DIM }}>{fortune.overallTip}</p>
+          <p className="text-xs leading-relaxed flex-1" style={{ color: BODY_CLR }}>{fortune.overallTip}</p>
         </div>
         {/* 四维度 */}
         <div className="grid grid-cols-2 gap-2">
           {fortune.dimensions.map(dim => {
             const dc = dim.score >= 70 ? '#4ade80' : dim.score >= 50 ? GOLD : '#f87171';
             return (
-              <div key={dim.label} className="rounded-lg px-3 py-2.5" style={{ background: 'rgba(200,168,75,0.05)', border: '1px solid rgba(200,168,75,0.1)' }}>
+              <div key={dim.label} className="rounded-lg px-3 py-2.5" style={{ background: 'rgba(200,168,75,0.05)', border: '1px solid rgba(217,164,65,0.12)' }}>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[11px] font-semibold" style={{ color: GOLD }}>{dim.label}</span>
                   <span className="text-[11px] font-bold" style={{ color: dc }}>{dim.score}</span>
                 </div>
-                <div className="rounded-full overflow-hidden" style={{ height: 3, background: 'rgba(200,168,75,0.12)' }}>
+                <div className="rounded-full overflow-hidden" style={{ height: 3, background: 'rgba(217,164,65,0.1)' }}>
                   <div className="h-full rounded-full transition-all" style={{ width: `${dim.score}%`, background: dc }} />
                 </div>
-                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'rgba(200,168,75,0.45)' }}>{dim.tip}</p>
+                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'rgba(93,89,115,0.7)' }}>{dim.tip}</p>
               </div>
             );
           })}
         </div>
         {/* 幸运提示 */}
-        <div className="flex items-center gap-4 text-xs" style={{ color: GOLD_DIM }}>
+        <div className="flex items-center gap-4 text-xs" style={{ color: BODY_CLR }}>
           <span>✨ 幸运颜色：<span style={{ color: GOLD }}>{fortune.luckyColor}</span></span>
           <span>★ 幸运方位：<span style={{ color: GOLD }}>{fortune.luckyDirection}</span></span>
         </div>
         {/* 宜忌 */}
-        <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(200,168,75,0.4)', borderTop: '1px solid rgba(200,168,75,0.1)', paddingTop: 10 }}>{fortune.avoidTip}</p>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(217,164,65,0.35)', borderTop: '1px solid rgba(217,164,65,0.12)', paddingTop: 10 }}>{fortune.avoidTip}</p>
       </div>
     </InfoCard>
   );
@@ -886,11 +898,11 @@ function BaguaDecor({ size = 20, opacity = 0.35 }: { size?: number; opacity?: nu
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none" style={{ opacity }}>
       <circle cx="50" cy="50" r="44" stroke="rgba(200,168,75,1)" strokeWidth="2"/>
-      <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(200,168,75,0.25)"/>
-      <circle cx="50" cy="28" r="11" fill="rgba(200,168,75,0.2)" />
-      <circle cx="50" cy="72" r="11" fill="rgba(200,168,75,0.08)" />
+      <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(93,89,115,0.45)"/>
+      <circle cx="50" cy="28" r="11" fill="rgba(217,164,65,0.22)" />
+      <circle cx="50" cy="72" r="11" fill="rgba(217,164,65,0.08)" />
       <circle cx="50" cy="28" r="4" fill="rgba(200,168,75,0.9)" />
-      <circle cx="50" cy="72" r="4" fill="rgba(200,168,75,0.3)" />
+      <circle cx="50" cy="72" r="4" fill="rgba(93,89,115,0.5)" />
       {degs.map((deg, i) => (
         <g key={i} transform={`rotate(${deg} 50 50)`}>
           <line x1="50" y1="2" x2="50" y2="10" stroke="rgba(200,168,75,1)" strokeWidth="2.5" strokeLinecap="round"/>
@@ -1030,13 +1042,13 @@ function SectionCard({
   const quote = extractQuote(content);
 
   const sectionAccents = [
-    "rgba(200,168,75,0.12)",
+    "rgba(217,164,65,0.1)",
     "rgba(100,160,200,0.08)",
     "rgba(180,140,60,0.10)",
     "rgba(200,80,100,0.07)",
     "rgba(80,180,120,0.07)",
     "rgba(160,100,200,0.07)",
-    "rgba(200,168,75,0.08)",
+    "rgba(217,164,65,0.08)",
   ];
   const accentBg = sectionAccents[index % sectionAccents.length];
 
@@ -1066,17 +1078,17 @@ function SectionCard({
             alignItems: "center",
             justifyContent: "center",
             fontSize: "0.6rem",
-            color: isOpen ? G_MID : "rgba(200,168,75,0.4)",
+            color: isOpen ? G_MID : "rgba(217,164,65,0.35)",
             fontFamily: SERIF,
-            background: isOpen ? "rgba(200,168,75,0.08)" : "transparent",
+            background: isOpen ? "rgba(217,164,65,0.08)" : "transparent",
             transition: "all 0.25s",
-            boxShadow: isOpen ? `0 0 8px rgba(200,168,75,0.15)` : "none",
+            boxShadow: isOpen ? `0 0 8px rgba(217,164,65,0.2)` : "none",
           }}
         >
           {index + 1}
         </span>
         {/* 图标 */}
-        <span style={{ color: isOpen ? G_MID : "rgba(200,168,75,0.45)", flexShrink: 0, transition: "color 0.2s" }}>
+        <span style={{ color: isOpen ? G_MID : "rgba(93,89,115,0.7)", flexShrink: 0, transition: "color 0.2s" }}>
           {getSectionIcon(title)}
         </span>
         {/* 标题 + 关键词标签 */}
@@ -1101,11 +1113,11 @@ function SectionCard({
                   style={{
                     fontSize: "0.58rem",
                     padding: "1px 6px",
-                    border: `1px solid rgba(200,168,75,0.2)`,
-                    color: "rgba(200,168,75,0.45)",
+                    border: `1px solid rgba(217,164,65,0.25)`,
+                    color: "rgba(93,89,115,0.7)",
                     fontFamily: SERIF,
                     letterSpacing: "0.08em",
-                    background: "rgba(200,168,75,0.04)",
+                    background: "rgba(217,164,65,0.05)",
                   }}
                 >
                   {kw}
@@ -1117,7 +1129,7 @@ function SectionCard({
         {/* 展开/收起箭头 */}
         <svg
           width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke={isOpen ? G_MID : "rgba(200,168,75,0.35)"}
+          stroke={isOpen ? G_MID : "rgba(93,89,115,0.6)"}
           strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
           style={{
             flexShrink: 0,
@@ -1142,7 +1154,7 @@ function SectionCard({
               style={{
                 padding: "0.625rem 0.875rem",
                 borderLeft: `2px solid ${G_MID}`,
-                background: "rgba(200,168,75,0.06)",
+                background: "rgba(217,164,65,0.07)",
                 position: "relative",
               }}
             >
@@ -1152,7 +1164,7 @@ function SectionCard({
                   top: -6,
                   left: 8,
                   fontSize: "1.5rem",
-                  color: "rgba(200,168,75,0.25)",
+                  color: "rgba(93,89,115,0.45)",
                   fontFamily: "Georgia, serif",
                   lineHeight: 1,
                 }}
@@ -1184,7 +1196,7 @@ function SectionCard({
                 top: 4,
                 bottom: 4,
                 width: 1,
-                background: `linear-gradient(to bottom, transparent, rgba(200,168,75,0.3) 20%, rgba(200,168,75,0.3) 80%, transparent)`,
+                background: `linear-gradient(to bottom, transparent, rgba(93,89,115,0.5) 20%, rgba(93,89,115,0.5) 80%, transparent)`,
               }}
             />
             <div
@@ -1202,8 +1214,8 @@ function SectionCard({
 
           {/* 底部关键词标签 */}
           {keywords.length > 0 && (
-            <div className="flex gap-1.5 flex-wrap mt-3 pt-3" style={{ borderTop: `1px solid rgba(200,168,75,0.1)` }}>
-              <span style={{ fontSize: "0.58rem", color: "rgba(200,168,75,0.35)", fontFamily: SERIF, letterSpacing: "0.1em", alignSelf: "center" }}>
+            <div className="flex gap-1.5 flex-wrap mt-3 pt-3" style={{ borderTop: `1px solid rgba(217,164,65,0.12)` }}>
+              <span style={{ fontSize: "0.58rem", color: "rgba(93,89,115,0.6)", fontFamily: SERIF, letterSpacing: "0.1em", alignSelf: "center" }}>
                 关键词
               </span>
               {keywords.map((kw, i) => (
@@ -1212,11 +1224,11 @@ function SectionCard({
                   style={{
                     fontSize: "0.6rem",
                     padding: "2px 8px",
-                    border: `1px solid rgba(200,168,75,0.3)`,
+                    border: `1px solid rgba(93,89,115,0.5)`,
                     color: "rgba(200,168,75,0.65)",
                     fontFamily: SERIF,
                     letterSpacing: "0.1em",
-                    background: "rgba(200,168,75,0.06)",
+                    background: "rgba(217,164,65,0.07)",
                   }}
                 >
                   {kw}
@@ -1266,20 +1278,20 @@ function AIAnalysisPanel({
     }
   };
 
-  const G_MID = "#c8a84b";
-  const G_DIM = "rgba(200,168,75,0.6)";
-  const G_FAINT = "rgba(200,168,75,0.22)";
-  const G_GHOST = "rgba(200,168,75,0.10)";
-  const SERIF = "'ZCOOL XiaoWei','Noto Serif SC',serif";
+  const G_MID = GOLD;
+  const G_DIM = GOLD_DIM;
+  const G_FAINT = GOLD_FAINT;
+  const G_GHOST = "rgba(217,164,65,0.08)";
+  const SERIF = SERIF_F;
 
   return (
     <div
       className="overflow-hidden"
       style={{
         border: `1px solid ${G_FAINT}`,
-        background: "rgba(10,8,4,0.95)",
+        background: "#FFFFFF",
         boxShadow: open
-          ? "0 0 40px rgba(200,168,75,0.06), inset 0 0 60px rgba(200,168,75,0.02)"
+          ? "0 0 40px rgba(217,164,65,0.07), inset 0 0 60px rgba(200,168,75,0.02)"
           : "none",
         transition: "box-shadow 0.4s ease",
       }}
@@ -1292,9 +1304,9 @@ function AIAnalysisPanel({
         style={{
           padding: "0.875rem 1rem",
           background: open
-            ? "linear-gradient(180deg, rgba(200,168,75,0.06) 0%, transparent 100%)"
+            ? "linear-gradient(180deg, rgba(217,164,65,0.07) 0%, transparent 100%)"
             : "linear-gradient(135deg, #3d2a08 0%, #7a5c1e 30%, #c8a84b 50%, #7a5c1e 70%, #3d2a08 100%)",
-          color: open ? G_DIM : "#0e0c09",
+          color: open ? G_DIM : "#FFFFFF",
           fontFamily: SERIF,
           fontSize: "0.875rem",
           fontWeight: 800,
@@ -1321,7 +1333,7 @@ function AIAnalysisPanel({
             <path d="M12 8v4l3 3"/>
           </svg>
         ) : (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0e0c09" strokeWidth="1.8">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
         )}
@@ -1358,11 +1370,11 @@ function AIAnalysisPanel({
                   className="absolute inset-0 animate-spin"
                   style={{ animationDuration: "3s", animationTimingFunction: "linear" }}
                 >
-                  <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="rgba(200,168,75,0.15)"/>
-                  <circle cx="50" cy="31" r="9.5" fill="rgba(200,168,75,0.12)"/>
-                  <circle cx="50" cy="69" r="9.5" fill="rgba(200,168,75,0.04)"/>
+                  <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="rgba(217,164,65,0.2)"/>
+                  <circle cx="50" cy="31" r="9.5" fill="rgba(217,164,65,0.1)"/>
+                  <circle cx="50" cy="69" r="9.5" fill="rgba(217,164,65,0.05)"/>
                   <circle cx="50" cy="31" r="3.5" fill="rgba(200,168,75,0.85)"/>
-                  <circle cx="50" cy="69" r="3.5" fill="rgba(200,168,75,0.25)"/>
+                  <circle cx="50" cy="69" r="3.5" fill="rgba(93,89,115,0.45)"/>
                 </svg>
                 {/* 中心光点 */}
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -1373,7 +1385,7 @@ function AIAnalysisPanel({
                 <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.8rem", letterSpacing: "0.4em" }}>
                   天机推演中
                 </p>
-                <p style={{ color: "rgba(200,168,75,0.3)", fontSize: "0.68rem", marginTop: "0.25rem", letterSpacing: "0.2em" }}>
+                <p style={{ color: "rgba(93,89,115,0.5)", fontSize: "0.68rem", marginTop: "0.25rem", letterSpacing: "0.2em" }}>
                   天干地支 · 五行流转
                 </p>
               </div>
@@ -1388,7 +1400,7 @@ function AIAnalysisPanel({
                 className="flex flex-col items-center gap-3 py-6"
                 style={{
                   borderBottom: `1px solid ${G_FAINT}`,
-                  background: "linear-gradient(180deg, rgba(200,168,75,0.06) 0%, rgba(200,168,75,0.01) 100%)",
+                  background: "linear-gradient(180deg, rgba(217,164,65,0.07) 0%, rgba(200,168,75,0.01) 100%)",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -1402,7 +1414,7 @@ function AIAnalysisPanel({
                   width: 120,
                   height: 120,
                   borderRadius: "50%",
-                  background: "radial-gradient(circle, rgba(200,168,75,0.06) 0%, transparent 70%)",
+                  background: "radial-gradient(circle, rgba(217,164,65,0.07) 0%, transparent 70%)",
                   pointerEvents: "none",
                 }} />
                 <BaguaDecor size={40} opacity={0.6} />
@@ -1410,7 +1422,7 @@ function AIAnalysisPanel({
                   <p style={{ color: "rgba(240,208,128,0.85)", fontFamily: SERIF, fontSize: "0.68rem", letterSpacing: "0.6em", fontWeight: 600 }}>
                     命 理 解 读 报 告
                   </p>
-                  <p style={{ color: "rgba(200,168,75,0.35)", fontFamily: SERIF, fontSize: "0.55rem", letterSpacing: "0.3em" }}>
+                  <p style={{ color: "rgba(93,89,115,0.6)", fontFamily: SERIF, fontSize: "0.55rem", letterSpacing: "0.3em" }}>
                     AI · 天干地支 · 五行八卦
                   </p>
                 </div>
@@ -1424,10 +1436,10 @@ function AIAnalysisPanel({
                       style={{ opacity: openSections.has(i) ? 1 : 0.4 }}
                       onClick={() => toggleSection(i)}
                     >
-                      <span style={{ color: openSections.has(i) ? G_MID : "rgba(200,168,75,0.4)", transition: "color 0.2s" }}>
+                      <span style={{ color: openSections.has(i) ? G_MID : "rgba(217,164,65,0.35)", transition: "color 0.2s" }}>
                         {getSectionIcon(sec.title)}
                       </span>
-                      <span style={{ fontSize: "0.5rem", color: "rgba(200,168,75,0.4)", fontFamily: SERIF, letterSpacing: "0.05em" }}>
+                      <span style={{ fontSize: "0.5rem", color: MUTED_CLR, fontFamily: SERIF, letterSpacing: "0.05em" }}>
                         {sec.title.slice(0, 2)}
                       </span>
                     </div>
@@ -1484,7 +1496,7 @@ function AIAnalysisPanel({
                 onClick={() => analyzeMutation.mutate({ type, resultData })}
                 className="px-5 py-1.5 text-xs transition-all active:scale-95"
                 style={{
-                  border: `1px solid rgba(200,168,75,0.25)`,
+                  border: `1px solid ${BORDER_CLR}`,
                   color: G_DIM,
                   fontFamily: SERIF,
                   letterSpacing: "0.15em",
@@ -1511,7 +1523,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       <div className="flex items-center justify-between">
         <button type="button" onClick={onBack}
           className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"
-          style={{ color: GOLD_DIM }}>
+          style={{ color: BODY_CLR }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
@@ -1520,7 +1532,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         {onStartDouble && (
           <button type="button" onClick={onStartDouble}
             className="flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80 active:scale-95 px-3 py-1.5 rounded-full"
-            style={{ color: GOLD, border: "1px solid rgba(200,168,75,0.35)", background: "rgba(200,168,75,0.06)" }}>
+            style={{ color: GOLD, border: `1px solid ${BORDER_CLR}`, background: "rgba(217,164,65,0.07)" }}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
               <circle cx="9" cy="7" r="4"/>
@@ -1562,13 +1574,13 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             <button
               type="button"
               onClick={onStartDouble}
-              className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-2xl text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
               style={{
-                background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
-                color: "#0e0c09",
-                fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+                background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
+                color: "#FFFFFF",
+                fontFamily: SERIF_F,
                 letterSpacing: "0.18em",
-                boxShadow: "0 0 18px rgba(200,168,75,0.25)",
+                boxShadow: `0 4px 16px rgba(217,164,65,0.35)`,
               }}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1583,12 +1595,12 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           <button
             type="button"
             onClick={onBack}
-            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95"
+            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
             style={{
               background: "transparent",
               color: GOLD_DIM,
-              border: `1px solid rgba(200,168,75,0.25)`,
-              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              border: `1px solid ${BORDER_CLR}`,
+              fontFamily: SERIF_F,
               letterSpacing: "0.12em",
             }}
           >
@@ -1597,12 +1609,12 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           <button
             type="button"
             onClick={() => captureRef.current && saveAsImage(captureRef.current, `命盘_${result.name}.png`)}
-            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
             style={{
               background: "transparent",
-              color: "rgba(200,168,75,0.4)",
-              border: `1px solid rgba(200,168,75,0.12)`,
-              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              color: MUTED_CLR,
+              border: `1px solid ${BORDER_CLR}`,
+              fontFamily: SERIF_F,
               letterSpacing: "0.12em",
             }}
           >
@@ -1629,20 +1641,20 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       {/* 顶部重新排盘 */}
       <button type="button" onClick={onBack}
         className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"
-        style={{ color: GOLD_DIM }}>
+        style={{ color: BODY_CLR }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="15 18 9 12 15 6"/>
         </svg>
         重新排盘
       </button>
       {/* 合盘综合评分 — 始终展示 */}
-      <div className="rounded-sm px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-xs mb-2" style={{ color: GOLD_DIM }}>双人合盘综合评分</p>
-        <div className="text-5xl font-black mb-1" style={{ color: scoreColor, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif" }}>
+      <div className="rounded-xl px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+        <p className="text-xs mb-2" style={{ color: BODY_CLR }}>双人合盘综合评分</p>
+        <div className="text-5xl font-black mb-1" style={{ color: scoreColor, fontFamily: SERIF_F }}>
           {result.score}
         </div>
         <div className="text-lg font-bold" style={{ color: GOLD }}>{result.rating}</div>
-        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "rgba(200,168,75,0.5)" }}>
+        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "rgba(93,89,115,0.75)" }}>
           <span>{result.person1.name} · {result.person1.riZhu}</span>
           <span>×</span>
           <span>{result.person2.name} · {result.person2.riZhu}</span>
@@ -1673,7 +1685,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <div className="flex gap-4 text-[10px]">
             <div className="flex items-center gap-1">
               <div className="w-3 h-0.5 rounded" style={{ background: 'rgba(200,168,75,0.85)' }} />
-              <span style={{ color: GOLD_DIM }}>{result.person1.name}</span>
+              <span style={{ color: BODY_CLR }}>{result.person1.name}</span>
             </div>
             <div className="flex items-center gap-1">
               <div className="w-3 h-0.5 rounded" style={{ background: 'rgba(96,165,250,0.7)' }} />
@@ -1689,15 +1701,15 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             <div key={wx} className="flex items-center gap-2 mb-2">
               <span className="w-4 text-xs font-bold shrink-0" style={{ color }}>{wx}</span>
               <div className="flex-1 flex gap-1 items-center">
-                <div className="flex-1 h-2 rounded-full overflow-hidden flex justify-end" style={{ background: "rgba(255,255,255,0.04)" }}>
+                <div className="flex-1 h-2 rounded-full overflow-hidden flex justify-end" style={{ background: "rgba(46,41,91,0.06)" }}>
                   <div className="h-full rounded-full" style={{ width: `${Math.min(100, v1 * 20)}%`, background: color, opacity: 0.8 }} />
                 </div>
-                <span className="text-[10px] w-5 text-center shrink-0" style={{ color: GOLD_DIM }}>{wx}</span>
-                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
+                <span className="text-[10px] w-5 text-center shrink-0" style={{ color: BODY_CLR }}>{wx}</span>
+                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(46,41,91,0.06)" }}>
                   <div className="h-full rounded-full" style={{ width: `${Math.min(100, v2 * 20)}%`, background: color, opacity: 0.6 }} />
                 </div>
               </div>
-              <div className="flex gap-1 text-[10px] shrink-0" style={{ color: GOLD_DIM }}>
+              <div className="flex gap-1 text-[10px] shrink-0" style={{ color: BODY_CLR }}>
                 <span>{v1.toFixed(1)}</span>
                 <span>/</span>
                 <span>{v2.toFixed(1)}</span>
@@ -1705,7 +1717,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             </div>
           );
         })}
-        <div className="mt-2 flex justify-between text-[10px]" style={{ color: "rgba(200,168,75,0.4)" }}>
+        <div className="mt-2 flex justify-between text-[10px]" style={{ color: MUTED_CLR }}>
           <span>{result.person1.name}</span>
           <span>{result.person2.name}</span>
         </div>
@@ -1719,14 +1731,14 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       {unlocked ? (
         <>
           <div ref={captureRef}>
-            <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-              <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+            <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+              <p className="text-sm mb-3" style={{ color: BODY_CLR }}>
                 {result.person1.name} 的命盘
               </p>
               <SingleResultBody result={result.person1} compact />
             </div>
-            <div className="rounded-sm px-4 py-3 mt-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-              <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>
+            <div className="rounded-xl px-4 py-3 mt-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+              <p className="text-sm mb-3" style={{ color: BODY_CLR }}>
                 {result.person2.name} 的命盘
               </p>
               <SingleResultBody result={result.person2} compact />
@@ -1735,12 +1747,12 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <button
             type="button"
             onClick={onBack}
-            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95"
+            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
             style={{
               background: "transparent",
               color: GOLD_DIM,
-              border: `1px solid rgba(200,168,75,0.25)`,
-              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              border: `1px solid ${BORDER_CLR}`,
+              fontFamily: SERIF_F,
               letterSpacing: "0.12em",
             }}
           >
@@ -1749,12 +1761,12 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <button
             type="button"
             onClick={() => captureRef.current && saveAsImage(captureRef.current, `合盘_${result.person1.name}×${result.person2.name}.png`)}
-            className="w-full py-2.5 rounded-sm text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
             style={{
               background: "transparent",
-              color: "rgba(200,168,75,0.4)",
-              border: `1px solid rgba(200,168,75,0.12)`,
-              fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+              color: MUTED_CLR,
+              border: `1px solid ${BORDER_CLR}`,
+              fontFamily: SERIF_F,
               letterSpacing: "0.12em",
             }}
           >
@@ -1773,7 +1785,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
               position: "absolute",
               inset: 0,
               zIndex: 10,
-              background: "linear-gradient(to bottom, transparent 0%, rgba(14,12,9,0.75) 20%, rgba(14,12,9,0.97) 50%, #0e0c09 100%)",
+              background: "linear-gradient(to bottom, transparent 0%, rgba(247,244,250,0.8) 20%, rgba(247,244,250,0.98) 50%, #0e0c09 100%)",
               backdropFilter: "blur(2px)",
               WebkitBackdropFilter: "blur(2px)",
               display: "flex",
@@ -1786,14 +1798,14 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             }}
           >
             <div className="mb-3" style={{ opacity: 0.9 }}>
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#c8a84b" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
               </svg>
             </div>
-            <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif", letterSpacing: "0.12em" }}>
+            <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
               深度合盘待解锁
             </p>
-            <p className="text-xs text-center mb-5" style={{ color: "rgba(200,168,75,0.5)", lineHeight: 1.7 }}>
+            <p className="text-xs text-center mb-5" style={{ color: "rgba(93,89,115,0.75)", lineHeight: 1.7 }}>
               两人完整命盘对照、大运交叉分析<br />属于深度合盘内容，解锁后可查看
             </p>
             <button
@@ -1801,11 +1813,11 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
               onClick={() => setUnlocked(true)}
               className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
               style={{
-                background: "linear-gradient(135deg, #c8a84b 0%, #f0d080 50%, #c8a84b 100%)",
-                color: "#0e0c09",
-                fontFamily: "'ZCOOL XiaoWei','Noto Serif SC',serif",
+                background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
+                color: "#FFFFFF",
+                fontFamily: SERIF_F,
                 letterSpacing: "0.18em",
-                boxShadow: "0 0 18px rgba(200,168,75,0.35)",
+                boxShadow: "0 0 18px rgba(93,89,115,0.6)",
               }}
             >
               解锁完整合盘 · 免费体验
@@ -1814,34 +1826,34 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           {/* 被遮挡的预览内容（模糊） */}
           <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
             <div className="flex flex-col gap-4">
-              <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-                <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>{result.person1.name} 的命盘</p>
+              <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+                <p className="text-sm mb-3" style={{ color: BODY_CLR }}>{result.person1.name} 的命盘</p>
                 <div className="flex gap-2 justify-around pt-2">
                   {[result.person1.year, result.person1.month, result.person1.day, result.person1.hour].map((p, i) => (
                     <div key={i} className="flex flex-col items-center gap-1 flex-1">
                       <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(200,168,75,0.1)", color: GOLD }}>
+                        style={{ background: "rgba(217,164,65,0.12)", color: GOLD }}>
                         {p.gan}
                       </div>
                       <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(255,255,255,0.04)", color: "#c8a84b" }}>
+                        style={{ background: "rgba(46,41,91,0.06)", color: GOLD }}>
                         {p.zhi}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="rounded-sm px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-                <p className="text-sm mb-3" style={{ color: GOLD_DIM }}>{result.person2.name} 的命盘</p>
+              <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+                <p className="text-sm mb-3" style={{ color: BODY_CLR }}>{result.person2.name} 的命盘</p>
                 <div className="flex gap-2 justify-around pt-2">
                   {[result.person2.year, result.person2.month, result.person2.day, result.person2.hour].map((p, i) => (
                     <div key={i} className="flex flex-col items-center gap-1 flex-1">
                       <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(200,168,75,0.1)", color: GOLD }}>
+                        style={{ background: "rgba(217,164,65,0.12)", color: GOLD }}>
                         {p.gan}
                       </div>
                       <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(255,255,255,0.04)", color: "#c8a84b" }}>
+                        style={{ background: "rgba(46,41,91,0.06)", color: GOLD }}>
                         {p.zhi}
                       </div>
                     </div>
