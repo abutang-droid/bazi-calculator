@@ -11,8 +11,8 @@
  * - 主按钮：金色渐变填充
  */
 
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { getCityCoords, preloadCityData } from "@/lib/cityData";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { getCityCoords, preloadCityData, searchCities, type CityRecord } from "@/lib/cityData";
 import { getLeapMonthOfYear, preloadDecade } from "@/lib/lunarData";
 import { toast } from "sonner";
 import {
@@ -21,7 +21,7 @@ import {
   type SingleBaziResult, type DoubleBaziResult,
 } from "@/lib/bazi";
 import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziResult";
-import { WheelPicker, RegionPicker } from "@/components/WheelPicker";
+import { WheelPicker } from "@/components/WheelPicker";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { getLoginUrl } from "@/const";
@@ -45,13 +45,13 @@ interface PersonForm {
   minute: string;
   gender: "male" | "female" | "";
   calendar: "solar" | "lunar";
-  birthplace: { province: string; city: string; district: string };
+  birthplace: { city: string; country: string; lng?: number; timezone?: string };
 }
 
 const emptyForm = (): PersonForm => ({
   name: "", year: "1990", month: "01", day: "01", hour: "08", minute: "00",
   gender: "", calendar: "solar",
-  birthplace: { province: "", city: "", district: "" },
+  birthplace: { city: "", country: "" },
 });
 
 type ViewState = "form" | "loading" | "result";
@@ -175,6 +175,159 @@ function LoadingView() {
           天干地支 · 五行流转
         </p>
       </div>
+    </div>
+  );
+}
+
+// ─── 全局城市搜索输入 ────────────────────────────────────────────────────────────
+interface CitySearchValue {
+  city: string;
+  country: string;
+  lng?: number;
+  timezone?: string;
+}
+
+function CitySearchInput({
+  value,
+  onChange,
+}: {
+  value: CitySearchValue;
+  onChange: (v: CitySearchValue) => void;
+}) {
+  const [query, setQuery] = useState(value.city ? `${value.city}${value.country ? ` · ${value.country}` : ''}` : "");
+  const [suggestions, setSuggestions] = useState<CityRecord[]>([]);
+  const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // 点击外部关闭
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const q = e.target.value;
+    setQuery(q);
+    if (q.length >= 1) {
+      const results = searchCities(q, 8);
+      setSuggestions(results);
+      setOpen(results.length > 0);
+    } else {
+      setSuggestions([]);
+      setOpen(false);
+      onChange({ city: '', country: '' });
+    }
+  };
+
+  const handleSelect = (city: CityRecord) => {
+    const label = city.country && city.country !== '中国'
+      ? `${city.city} · ${city.country}`
+      : city.city;
+    setQuery(label);
+    setOpen(false);
+    onChange({
+      city: city.city,
+      country: city.country || '',
+      lng: city.lng,
+      timezone: city.timezone,
+    });
+  };
+
+  const handleClear = () => {
+    setQuery('');
+    setSuggestions([]);
+    setOpen(false);
+    onChange({ city: '', country: '' });
+  };
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <div
+        className="flex items-center"
+        style={{
+          borderBottom: `1px solid ${focused ? 'rgba(200,168,75,0.6)' : 'rgba(200,168,75,0.22)'}`,
+          transition: 'border-color 0.2s',
+        }}
+      >
+        <input
+          type="text"
+          value={query}
+          onChange={handleInput}
+          onFocus={() => { setFocused(true); if (query.length >= 1) setOpen(suggestions.length > 0); }}
+          onBlur={() => setFocused(false)}
+          placeholder="搜索城市（中文或英文）"
+          style={{
+            flex: 1,
+            background: 'transparent',
+            border: 'none',
+            color: 'rgba(240,208,128,0.9)',
+            fontFamily: "'Noto Serif SC',serif",
+            fontSize: '0.9rem',
+            padding: '0.5rem 0',
+            outline: 'none',
+            caretColor: '#c8a84b',
+          }}
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={handleClear}
+            style={{ color: 'rgba(200,168,75,0.4)', padding: '0 4px', lineHeight: 1, fontSize: '1rem' }}
+          >
+            ×
+          </button>
+        )}
+      </div>
+      {value.lng !== undefined && (
+        <div style={{ fontSize: '0.65rem', color: 'rgba(200,168,75,0.45)', marginTop: '0.25rem', letterSpacing: '0.08em' }}>
+          经度 {value.lng > 0 ? `东经${value.lng.toFixed(1)}°` : `西经${Math.abs(value.lng).toFixed(1)}°`}
+          {' · '}时区 UTC{value.timezone || '+8'}
+        </div>
+      )}
+      {open && suggestions.length > 0 && (
+        <div
+          className="absolute left-0 right-0 z-50 rounded-lg overflow-hidden"
+          style={{
+            top: 'calc(100% + 4px)',
+            background: 'rgba(14,12,8,0.97)',
+            border: '1px solid rgba(200,168,75,0.35)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+          }}
+        >
+          {suggestions.map((city, i) => (
+            <button
+              key={i}
+              type="button"
+              onMouseDown={(e) => { e.preventDefault(); handleSelect(city); }}
+              className="w-full text-left flex items-center justify-between px-3 py-2 transition-colors"
+              style={{
+                background: 'transparent',
+                borderBottom: i < suggestions.length - 1 ? '1px solid rgba(200,168,75,0.08)' : 'none',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(200,168,75,0.08)')}
+              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+            >
+              <span style={{ color: 'rgba(240,208,128,0.9)', fontFamily: "'Noto Serif SC',serif", fontSize: '0.875rem' }}>
+                {city.city}
+              </span>
+              <span style={{ color: 'rgba(200,168,75,0.45)', fontSize: '0.7rem', letterSpacing: '0.05em' }}>
+                {city.country && city.country !== '中国' ? city.country : city.province || ''}
+                {city.lng !== undefined && (
+                  <span style={{ marginLeft: '0.5rem', color: 'rgba(200,168,75,0.3)' }}>
+                    {city.lng > 0 ? `E${city.lng.toFixed(0)}°` : `W${Math.abs(city.lng).toFixed(0)}°`}
+                  </span>
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -317,7 +470,7 @@ function PersonFormPanel({ form, onChange }: {
       {/* 出生地 */}
       <div>
         <FieldLabel icon={<IPin />}>出生地</FieldLabel>
-        <RegionPicker
+        <CitySearchInput
           value={form.birthplace}
           onChange={(v) => onChange({ birthplace: v })}
         />
@@ -377,8 +530,10 @@ export default function Home() {
       try {
         // 异步查询城市经纬度（用于真太阳时修正）
         const toInput = async (f: PersonForm) => {
-          const cityName = f.birthplace.city || f.birthplace.province;
-          const coords = cityName ? await getCityCoords(cityName) : null;
+          const cityName = f.birthplace.city;
+          const coords = f.birthplace.lng !== undefined
+            ? { lng: f.birthplace.lng, lat: 0, timezone: f.birthplace.timezone || '+8' }
+            : (cityName ? await getCityCoords(cityName) : null);
           // 解析闰月标志：如果月份以 'L' 开头（如 'L02'），则为闰月
           const rawMonth = f.month;
           const isLeapMonth = rawMonth.startsWith('L');
@@ -393,7 +548,7 @@ export default function Home() {
             minute: parseInt(f.minute),
             calendar: f.calendar === "solar" ? ("gregorian" as const) : ("lunar" as const),
             ...(isLeapMonth ? { isLeapMonth: true } : {}),
-            birthplace: [f.birthplace.province, f.birthplace.city, f.birthplace.district].filter(Boolean).join(' '),
+            birthplace: [f.birthplace.country, f.birthplace.city].filter(Boolean).join(' '),
             cityName: cityName || undefined,
             ...(coords ? { lng: coords.lng, lat: coords.lat, timezone: coords.timezone } : {}),
           };

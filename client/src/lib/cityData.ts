@@ -23,7 +23,7 @@ export interface CityCoords {
   timezone: string;
 }
 
-const CITY_DATA_URL = '/manus-storage/city-data_346ab48d.json';
+const CITY_DATA_URL = '/manus-storage/city-data-global_4ed7ccd3.json'; // v2: 添加全球主要城市（旧金山、纳约、温哥华等）
 
 // 内存缓存
 let _cityData: CityRecord[] | null = null;
