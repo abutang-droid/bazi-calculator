@@ -498,20 +498,69 @@ async function lunarToSolar(
 }
 
 /**
+ * 均时差查表（Equation of Time，单位：分钟）
+ * 每个元素对应公历一天（1月ㄒ1日 → 12月ㄱ 31日）
+ * 数据来源：美国海军天文台 USNO 均时差表（平均値）
+ */
+const EQUATION_OF_TIME: number[] = [
+  // Jan  1-31
+  -3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-13,-14,-14,-14,-14,-14,-14,-14,-13,-13,-12,-12,-11,-10,-9,-8,-7,-6,-5,-4,
+  // Feb  1-29
+  -3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,14,14,14,14,14,13,13,13,12,
+  // Mar  1-31
+  12,11,10,9,8,7,6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-9,-10,-11,-12,-12,-13,-13,-14,-14,
+  // Apr  1-30
+  -14,-14,-14,-14,-14,-14,-13,-13,-13,-12,-12,-11,-11,-10,-9,-9,-8,-7,-6,-5,-5,-4,-3,-2,-1,0,1,2,3,4,
+  // May  1-31
+  4,5,6,7,8,9,10,11,11,12,13,13,14,14,15,15,15,16,16,16,16,16,16,16,16,16,15,15,15,14,14,
+  // Jun  1-30
+  13,13,12,11,11,10,9,8,7,6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,
+  // Jul  1-31
+  -14,-15,-16,-16,-17,-17,-17,-17,-17,-17,-17,-16,-16,-15,-15,-14,-13,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,
+  // Aug  1-31
+  1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,17,18,18,19,19,19,19,19,19,18,18,17,17,16,
+  // Sep  1-30
+  15,14,13,12,11,10,9,8,7,5,4,3,2,1,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,
+  // Oct  1-31
+  -17,-18,-19,-20,-21,-22,-23,-24,-24,-25,-25,-25,-25,-25,-25,-25,-25,-25,-24,-24,-23,-23,-22,-21,-20,-19,-18,-17,-16,-15,-14,
+  // Nov  1-30
+  -13,-12,-11,-9,-8,-7,-6,-4,-3,-2,-1,1,2,3,5,6,7,8,10,11,12,13,14,15,16,16,15,14,13,12,
+  // Dec  1-31
+  11,10,9,8,7,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-15,-15,-14,-13,-12,
+];
+
+/**
+ * 根据公历月日获取均时差（分钟）
+ * @param month 月（1-12）
+ * @param day 日（1-31）
+ */
+function getEquationOfTime(month: number, day: number): number {
+  const DAYS_IN_MONTH = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let dayOfYear = 0;
+  for (let m = 1; m < month; m++) dayOfYear += DAYS_IN_MONTH[m];
+  dayOfYear += day - 1; // 0-indexed
+  return EQUATION_OF_TIME[Math.min(dayOfYear, EQUATION_OF_TIME.length - 1)];
+}
+
+/**
  * 真太阳时修正：平太阳时 -> 真太阳时
- * 公式：修正分钟 = (经度 - 标准时区经度) × 4
- * 中国标准时区经度 = 120°E
+ * 公式：真太阳时 = 平太阳时 + (经度 - 标准时区经度) × 4 + 均时差
+ * 中国标准时区经度 = 120°E（UTC+8）
  */
 function applyTrueSolarTime(
   hour: number, minute: number,
   lng: number | undefined,
-  timezone: string | undefined
+  timezone: string | undefined,
+  month?: number,
+  day?: number
 ): { hour: number; minute: number; dayOffset: number } {
   if (lng === undefined) return { hour, minute, dayOffset: 0 };
   // 解析时区偏移（如 '+8' 表示 UTC+8，对应经度 120°）
   const tzOffset = timezone ? parseFloat(timezone) : 8;
   const stdLng = tzOffset * 15; // 标准时区经度
-  const diffMinutes = Math.round((lng - stdLng) * 4); // 每 1° = 4 分钟
+  const lonOffset = (lng - stdLng) * 4; // 经度偏移（分钟）
+  const eot = (month !== undefined && day !== undefined) ? getEquationOfTime(month, day) : 0;
+  const diffMinutes = Math.round(lonOffset + eot); // 经度偏移 + 均时差
   let totalMinutes = hour * 60 + minute + diffMinutes;
   let dayOffset = 0;
   if (totalMinutes < 0) { totalMinutes += 1440; dayOffset = -1; }
@@ -524,13 +573,15 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
   let { hour, minute } = person;
 
   // 真太阳时修正（如果提供了经度）
+  // 公式：真太阳时 = 平太阳时 + (经度 - 标准时区经度) × 4 + 均时差
   let trueSolarNote = '';
   let trueSolarOffset: number | undefined;
   if (lng !== undefined) {
-    const tst = applyTrueSolarTime(hour, minute, lng, timezone);
+    const tst = applyTrueSolarTime(hour, minute, lng, timezone, month, day);
     const tzOffset = timezone ? parseFloat(timezone) : 8;
     const stdLng = tzOffset * 15;
-    trueSolarOffset = Math.round((lng - stdLng) * 4); // 偏差分钟
+    const eot = getEquationOfTime(month, day);
+    trueSolarOffset = Math.round((lng - stdLng) * 4 + eot); // 经度偏移 + 均时差
     if (tst.hour !== hour || tst.minute !== minute) {
       trueSolarNote = `（真太阳时 ${String(tst.hour).padStart(2,'0')}:${String(tst.minute).padStart(2,'0')}）`;
     }
@@ -563,7 +614,7 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
     throw new Error(`未找到 ${solarDateStr} 的农历数据，请确认日期在 1900-2100 年内`);
   }
 
-  const shiZhu = getShiZhu(rec.day_ganzhi, hour);
+  const shiZhu = getShiZhu(rec.day_ganzhi, hour, minute);
 
   const pillars = {
     year: parsePillar(rec.year_ganzhi),

@@ -119,9 +119,26 @@ export function preloadCommonDecades(): void {
 }
 
 /**
- * 计算时柱（根据日柱天干和出生小时）
+ * 计算时柱（根据日柱天干、出生小时和分钟）
+ * @param dayGanzhi 日柱干支（如 "丁巳"）
+ * @param hour 出生小时（真太阳时，0-23）
+ * @param minute 出生分钟（真太阳时，0-59），默认 0
+ *
+ * 传统命理时辰划分（以总分钟数精确判断）：
+ *   子时：23:01–01:00（跨午夜，23:00 整点归亥时）
+ *   丑时：01:01–03:00
+ *   寅时：03:01–05:00
+ *   卯时：05:01–07:00
+ *   辰时：07:01–09:00
+ *   巳时：09:01–11:00
+ *   午时：11:01–13:00
+ *   未时：13:01–15:00
+ *   申时：15:01–17:00
+ *   酉时：17:01–19:00
+ *   戌时：19:01–21:00
+ *   亥时：21:01–23:00（含 23:00 整点）
  */
-export function getShiZhu(dayGanzhi: string, hour: number): string {
+export function getShiZhu(dayGanzhi: string, hour: number, minute: number = 0): string {
   const TIAN_GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
   const DI_ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 
@@ -129,18 +146,46 @@ export function getShiZhu(dayGanzhi: string, hour: number): string {
   const ganIdx = TIAN_GAN.indexOf(gan);
   if (ganIdx === -1) return '';
 
-  // 时辰地支索引（子时=0，跨午夜）
-  // 传统命理时辰划分：
-  //   子时 00:00-01:00（早子）及 23:00 后属次日子时（晚子，仍用当日日柱）
-  //   亥时 21:00-23:00（不含 23:00）
-  // 因此 hour=23 时属亥时（zhiIdx=11），hour=0 时属子时（zhiIdx=0）
+  // 以总分钟数精确判断时辰
+  const totalMins = hour * 60 + minute;
   let zhiIdx: number;
-  if (hour === 0) {
-    zhiIdx = 0; // 子时（早子，00:00-01:00）
-  } else if (hour === 23) {
-    zhiIdx = 11; // 亥时（21:00-23:00，23:00 整点仍归亥时）
+  if (totalMins <= 60) {
+    // 00:00–01:00 → 子时
+    zhiIdx = 0;
+  } else if (totalMins <= 180) {
+    // 01:01–03:00 → 丑时
+    zhiIdx = 1;
+  } else if (totalMins <= 300) {
+    // 03:01–05:00 → 寅时
+    zhiIdx = 2;
+  } else if (totalMins <= 420) {
+    // 05:01–07:00 → 卯时
+    zhiIdx = 3;
+  } else if (totalMins <= 540) {
+    // 07:01–09:00 → 辰时
+    zhiIdx = 4;
+  } else if (totalMins <= 660) {
+    // 09:01–11:00 → 巳时
+    zhiIdx = 5;
+  } else if (totalMins <= 780) {
+    // 11:01–13:00 → 午时
+    zhiIdx = 6;
+  } else if (totalMins <= 900) {
+    // 13:01–15:00 → 未时
+    zhiIdx = 7;
+  } else if (totalMins <= 1020) {
+    // 15:01–17:00 → 申时
+    zhiIdx = 8;
+  } else if (totalMins <= 1140) {
+    // 17:01–19:00 → 酉时
+    zhiIdx = 9;
+  } else if (totalMins <= 1260) {
+    // 19:01–21:00 → 戌时
+    zhiIdx = 10;
   } else {
-    zhiIdx = Math.floor((hour + 1) / 2);
+    // 21:01–23:00（含 23:00 整点）及 23:01–23:59 → 亥时/子时
+    // 23:01 及之后为子时（晚子时），但日柱仍用当日
+    zhiIdx = totalMins <= 1380 ? 11 : 0; // ≤23:00 亥时，>23:00 子时
   }
 
   // 甲己日起甲子，乙庚日起丙子，丙辛日起戊子，丁壬日起庚子，戊癸日起壬子
