@@ -130,9 +130,15 @@ export function getShiZhu(dayGanzhi: string, hour: number): string {
   if (ganIdx === -1) return '';
 
   // 时辰地支索引（子时=0，跨午夜）
+  // 传统命理时辰划分：
+  //   子时 00:00-01:00（早子）及 23:00 后属次日子时（晚子，仍用当日日柱）
+  //   亥时 21:00-23:00（不含 23:00）
+  // 因此 hour=23 时属亥时（zhiIdx=11），hour=0 时属子时（zhiIdx=0）
   let zhiIdx: number;
-  if (hour === 23 || hour === 0) {
-    zhiIdx = 0; // 子时
+  if (hour === 0) {
+    zhiIdx = 0; // 子时（早子，00:00-01:00）
+  } else if (hour === 23) {
+    zhiIdx = 11; // 亥时（21:00-23:00，23:00 整点仍归亥时）
   } else {
     zhiIdx = Math.floor((hour + 1) / 2);
   }
