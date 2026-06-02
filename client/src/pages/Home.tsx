@@ -271,7 +271,7 @@ function CitySearchInput({
           onChange={handleInput}
           onFocus={() => { setFocused(true); if (query.length >= 1) setOpen(suggestions.length > 0); }}
           onBlur={() => setFocused(false)}
-          placeholder="搜索城市（中文或英文）"
+          placeholder="搜索城市（中文 / 拼音首字母，如 BJ）"
           style={{
             flex: 1,
             background: 'transparent',
@@ -315,7 +315,7 @@ function CitySearchInput({
               key={i}
               type="button"
               onMouseDown={(e) => { e.preventDefault(); handleSelect(city); }}
-              className="w-full text-left flex items-center justify-between px-3 py-2 transition-colors"
+              className="w-full text-left px-3 py-2 transition-colors"
               style={{
                 background: 'transparent',
                 borderBottom: i < suggestions.length - 1 ? '1px solid rgba(200,168,75,0.08)' : 'none',
@@ -323,17 +323,42 @@ function CitySearchInput({
               onMouseEnter={e => (e.currentTarget.style.background = 'rgba(200,168,75,0.08)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
-              <span style={{ color: 'rgba(240,208,128,0.9)', fontFamily: "'Noto Serif SC',serif", fontSize: '0.875rem' }}>
-                {city.city}
-              </span>
-              <span style={{ color: 'rgba(200,168,75,0.45)', fontSize: '0.7rem', letterSpacing: '0.05em' }}>
-                {city.country && city.country !== '中国' ? city.country : city.province || ''}
-                {city.lng !== undefined && (
-                  <span style={{ marginLeft: '0.5rem', color: 'rgba(200,168,75,0.3)' }}>
-                    {city.lng > 0 ? `E${city.lng.toFixed(0)}°` : `W${Math.abs(city.lng).toFixed(0)}°`}
+              <div className="flex items-center justify-between">
+                <span style={{ color: 'rgba(240,208,128,0.9)', fontFamily: "'Noto Serif SC',serif", fontSize: '0.875rem', fontWeight: 500 }}>
+                  {city.city}
+                </span>
+                <div className="flex items-center gap-2">
+                  {/* 拼音首字母标记 */}
+                  {(city as import('@/lib/cityData').CityRecord).pinyin && (
+                    <span style={{
+                      fontSize: '0.6rem',
+                      color: 'rgba(200,168,75,0.35)',
+                      fontFamily: 'monospace',
+                      letterSpacing: '0.05em',
+                    }}>
+                      {(city as import('@/lib/cityData').CityRecord).pinyin}
+                    </span>
+                  )}
+                  {/* 省份 / 国家 */}
+                  <span style={{
+                    fontSize: '0.7rem',
+                    color: 'rgba(200,168,75,0.5)',
+                    letterSpacing: '0.03em',
+                    background: 'rgba(200,168,75,0.08)',
+                    padding: '1px 6px',
+                    borderRadius: '3px',
+                  }}>
+                    {city.country && city.country !== '中国' ? city.country : city.province || ''}
                   </span>
-                )}
-              </span>
+                </div>
+              </div>
+              {/* 第二行：经度信息 */}
+              {city.lng !== undefined && (
+                <div style={{ fontSize: '0.6rem', color: 'rgba(200,168,75,0.28)', marginTop: '1px' }}>
+                  {city.lng > 0 ? `东经 ${city.lng.toFixed(2)}°` : `西经 ${Math.abs(city.lng).toFixed(2)}°`}
+                  {city.timezone && <span style={{ marginLeft: '0.4rem' }}>· UTC{city.timezone}</span>}
+                </div>
+              )}
             </button>
           ))}
         </div>
