@@ -298,16 +298,49 @@ function calcShiShen(pillars: { year: Pillar; month: Pillar; day: Pillar; hour: 
 }
 
 // ==================== 大运计算 ====================
+
+/**
+ * 计算精确起运年龄
+ * 传统命理：以出生日到最近节气的天数 ÷ 3 = 起运岁数
+ * 顺行（阳男/阴女）：找下一个节气；逆行（阴男/阳女）：找上一个节气
+ * @param birthDateStr 出生公历日期 "YYYY-MM-DD"
+ * @param isForward 是否顺行
+ * @returns 起运年龄（保留一位小数）
+ */
+async function calcQiYunAge(
+  birthDateStr: string,
+  isForward: boolean
+): Promise<number> {
+  const MAX_SCAN = 120; // 最多扫描120天
+  const [by, bm, bd] = birthDateStr.split('-').map(Number);
+
+  let days = 0;
+  for (let offset = 1; offset <= MAX_SCAN; offset++) {
+    const d = new Date(by, bm - 1, bd + (isForward ? offset : -offset));
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const rec = await getLunarData(ds);
+    if (rec && rec.solar_term) {
+      days = offset;
+      break;
+    }
+  }
+
+  if (days === 0) return 5; // 未找到节气时降级为5岁
+  // 每3天对应1岁，精确到0.1岁
+  const age = Math.round((days / 3) * 10) / 10;
+  return Math.max(0.1, age); // 最小0.1岁
+}
+
 function calcDaYunNew(
   gender: 'male' | 'female',
   yearGan: string,
   monthPillar: Pillar,
-  birthYear: number
+  birthYear: number,
+  startAge = 5
 ): DaYun[] {
   const isYangYear = TIAN_GAN.indexOf(yearGan) % 2 === 0;
   const isForward = (gender === 'male' && isYangYear) || (gender === 'female' && !isYangYear);
 
-  const startAge = 5;
   const monthGanIdx = TIAN_GAN.indexOf(monthPillar.gan);
   const monthZhiIdx = DI_ZHI.indexOf(monthPillar.zhi);
 
@@ -316,7 +349,7 @@ function calcDaYunNew(
     const step = isForward ? i + 1 : -(i + 1);
     const ganIdx = ((monthGanIdx + step) % 10 + 10) % 10;
     const zhiIdx = ((monthZhiIdx + step) % 12 + 12) % 12;
-    const age = startAge + i * 10;
+    const age = Math.round((startAge + i * 10) * 10) / 10;
     result.push({
       startAge: age,
       gan: TIAN_GAN[ganIdx],
@@ -626,7 +659,13 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
   const wuXing = calcWuXingWeighted(pillars);
   const strength = analyzeStrength(pillars, wuXing);
   const { favorable, unfavorable } = determineFavorable(pillars.day.gan, strength);
-  const daYun = calcDaYunNew(gender, pillars.year.gan, pillars.month, year);
+
+  // 计算精确起运年龄（基于出生日到最近节气的天数）
+  const isYangYear = TIAN_GAN.indexOf(pillars.year.gan) % 2 === 0;
+  const isForward = (gender === 'male' && isYangYear) || (gender === 'female' && !isYangYear);
+  const qiYunAge = await calcQiYunAge(solarDateStr, isForward);
+
+  const daYun = calcDaYunNew(gender, pillars.year.gan, pillars.month, year, qiYunAge);
   const shensha = calcShensha(pillars);
   const shiShen = calcShiShen(pillars);
 
