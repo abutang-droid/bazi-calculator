@@ -1034,3 +1034,124 @@ export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date
     avoidTip: yiJi,
   };
 }
+// ==================== 五行手串数据 ====================
+
+export interface BraceletData {
+  wuXing: string;
+  elementEn: string;
+  material: string;
+  spec: string;
+  effect: string;
+  description: string;
+  scene: string;
+  energyGuide: string;
+}
+
+export const BRACELET_DB: BraceletData[] = [
+  {
+    wuXing: "木", elementEn: "Wood",
+    material: "绿幽灵",
+    spec: "8mm×22颗",
+    effect: "生机与突破",
+    description: "打破事业瓶颈，带来持续向上的成长能量。适合事业停滞、需要突破的人群。",
+    scene: "事业停滞、需要突破",
+    energyGuide: [
+      "佩戴位置：建议佩戴在左手，有助于吸收正能量",
+      "佩戴时间：全天佩戴效果最佳，重要会议或谈判时尤为推荐",
+      "清洁保养：每月用清水浸泡3小时后阴干，避免暴晒",
+      "能量同步：清晨面向东方，闭目持珠冥想3分钟，默念目标",
+    ].join("\n"),
+  },
+  {
+    wuXing: "火", elementEn: "Fire",
+    material: "红玛瑙",
+    spec: "8mm×22颗",
+    effect: "激情与行动",
+    description: "拒绝内耗，点燃生活热情，增强个人魅力与桃花。适合感情冷淡、缺乏热情的人群。",
+    scene: "感情冷淡、缺乏热情",
+    energyGuide: [
+      "佩戴位置：建议佩戴在右手，有助于散发自身魅力",
+      "佩戴时间：社交场合、约会时佩戴效果更佳",
+      "清洁保养：用软布轻轻擦拭，避免接触化学品",
+      "能量同步：睡前手持红玛瑙，闭目想象红色暖流充满全身",
+    ].join("\n"),
+  },
+  {
+    wuXing: "土", elementEn: "Earth",
+    material: "黄水晶",
+    spec: "8mm×22颗",
+    effect: "财富与稳定",
+    description: "聚拢正偏财，提供踏实落地的安全感。适合财运不稳、需要落地的人群。",
+    scene: "财运不稳、需要落地",
+    energyGuide: [
+      "佩戴位置：建议佩戴在左手，招财纳福",
+      "佩戴时间：工作日全天佩戴，尤其适合商务洽谈",
+      "清洁保养：每月月光下静置一晚，可恢复能量",
+      "能量同步：每月初一，手持黄水晶向月亮许愿，默念财富愿景",
+    ].join("\n"),
+  },
+  {
+    wuXing: "金", elementEn: "Metal",
+    material: "白水晶",
+    spec: "8mm×22颗",
+    effect: "净化与决断",
+    description: "斩断烂桃花与负能量，提升直觉与决策力。适合决策困难、烂桃花困扰的人群。",
+    scene: "决策困难、烂桃花困扰",
+    energyGuide: [
+      "佩戴位置：建议佩戴在右手，净化能量场",
+      "佩戴时间：冥想或重要决策时佩戴效果最佳",
+      "清洁保养：每周用盐水浸泡一晚后用清水冲洗",
+      "能量同步：面对白色光源，闭目手持白水晶，深呼吸7次净化思绪",
+    ].join("\n"),
+  },
+  {
+    wuXing: "水", elementEn: "Water",
+    material: "黑曜石",
+    spec: "8mm×22颗",
+    effect: "守护与平静",
+    description: "吸收负面情绪，防小人，带来深海般的宁静。适合人际困扰、需要保护的人群。",
+    scene: "人际困扰、需要保护",
+    energyGuide: [
+      "佩戴位置：建议佩戴在右手，作为守护石",
+      "佩戴时间：外出、社交场合或感觉能量低落时佩戴",
+      "清洁保养：每月用流水冲洗10分钟，自然阴干",
+      "能量同步：面对北方，双手握黑曜石于胸口，想象蓝色光罩保护全身",
+    ].join("\n"),
+  },
+];
+
+export interface BraceletRecommendation {
+  bracelet: BraceletData;
+  reason: string;
+  deficiencyWx: string;
+  deficiencyCount: number;
+}
+
+/**
+ * 根据五行分布推荐最合适的手串
+ */
+export function recommendBracelet(wuXing: Record<string, number>): BraceletRecommendation | null {
+  const entries = Object.entries(wuXing) as [string, number][];
+  if (entries.length === 0) return null;
+  
+  // 找出数量最少的五行
+  let minWx = entries[0][0];
+  let minCount = entries[0][1];
+  for (const [wx, count] of entries) {
+    if (count < minCount) {
+      minWx = wx;
+      minCount = count;
+    }
+  }
+
+  // 找出手串匹配
+  const bracelet = BRACELET_DB.find(b => b.wuXing === minWx);
+  if (!bracelet) return null;
+
+  return {
+    bracelet,
+    reason: `命盘中「${minWx}」较弱（${minCount}分），建议佩戴${bracelet.material}手串来增强${bracelet.effect}的能量。`,
+    deficiencyWx: minWx,
+    deficiencyCount: minCount,
+  };
+}

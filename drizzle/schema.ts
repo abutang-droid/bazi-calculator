@@ -42,3 +42,56 @@ export const baziRecords = mysqlTable("bazi_records", {
 
 export type BaziRecord = typeof baziRecords.$inferSelect;
 export type InsertBaziRecord = typeof baziRecords.$inferInsert;
+
+/**
+ * 用户购买记录表
+ * 记录用户购买的方案和支付状态
+ */
+export const purchases = mysqlTable("purchases", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  /** 排盘结果ID（可选，关联 bazi_records） */
+  baziRecordId: int("baziRecordId"),
+  /** 方案类型 */
+  planType: mysqlEnum("planType", ["report", "standard", "premium"]).notNull(),
+  /** 支付金额（美元） */
+  price: varchar("price", { length: 32 }).notNull(),
+  /** Stripe PaymentIntent ID（待支付对接后使用） */
+  stripePaymentId: varchar("stripePaymentId", { length: 255 }),
+  /** 支付状态 */
+  status: mysqlEnum("status", ["pending", "completed", "failed"]).default("pending").notNull(),
+  /** 购买时命主姓名（方便展示） */
+  name: varchar("name", { length: 64 }),
+  /** 排盘输入的 JSON 摘要 */
+  inputSummary: json("inputSummary"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type InsertPurchase = typeof purchases.$inferInsert;
+
+/**
+ * 用户报告表
+ * 存储已购买的 AI 解读报告内容
+ */
+export const baziReports = mysqlTable("bazi_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  purchaseId: int("purchaseId"),
+  /** 排盘类型 */
+  type: mysqlEnum("type", ["single", "couple"]).notNull(),
+  /** 排盘数据摘要（JSON，包含命主信息、四柱等） */
+  baziData: json("baziData").notNull(),
+  /** AI 解读报告内容（Markdown） */
+  reportContent: text("reportContent"),
+  /** 报告的 section 数组（JSON） */
+  sections: json("sections"),
+  /** PDF 下载链接 */
+  pdfUrl: varchar("pdfUrl", { length: 512 }),
+  /** 推荐手串五行 */
+  recommendedBracelet: varchar("recommendedBracelet", { length: 10 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BaziReport = typeof baziReports.$inferSelect;
+export type InsertBaziReport = typeof baziReports.$inferInsert;
+

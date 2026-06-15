@@ -5,6 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord } from "./db";
 import { invokeLLM } from "./_core/llm";
+import { PLAN_OPTIONS } from "@shared/types";
 
 // ─── 工具函数 ──────────────────────────────────────────────────────────────
 
@@ -205,6 +206,11 @@ export const appRouter = router({
   }),
 
   bazi: router({
+    /** 获取付费方案列表（公开接口） */
+    getPlans: publicProcedure.query(() => {
+      return PLAN_OPTIONS;
+    }),
+
     /** AI 解读（公开接口，无需登录） */
     analyze: publicProcedure
       .input(z.object({
@@ -272,6 +278,37 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         await deleteBaziRecord(input.id, ctx.user.id);
         return { success: true };
+      }),
+
+    /** 购买方案（支付待对接，先预留接口） */
+    buyPlan: protectedProcedure
+      .input(z.object({
+        planType: z.enum(["report", "standard", "premium"]),
+        baziRecordId: z.number().optional(),
+        name: z.string().max(64).optional(),
+        inputSummary: z.any().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        // TODO: 对接 Stripe 支付后改为创建 PaymentIntent
+        // 当前为占位实现：直接标记为 completed
+        console.log(`[BuyPlan] User ${ctx.user.id} purchased plan ${input.planType}`);
+        return { success: true, planType: input.planType };
+      }),
+
+    /** 获取用户已购报告列表（需登录） */
+    getMyReports: protectedProcedure
+      .input(z.object({ limit: z.number().min(1).max(50).default(20) }).optional())
+      .query(async ({ ctx, input }) => {
+        // TODO: 对接 Stripe 支付后改为从 baziReports 表查询
+        return [];
+      }),
+
+    /** 生成 PDF 报告（需登录，且已完成购买） */
+    generatePDF: protectedProcedure
+      .input(z.object({ reportId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        // TODO: 实现 PDF 生成
+        throw new Error("PDF generation not yet implemented");
       }),
   }),
 });

@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, baziRecords, InsertBaziRecord } from "../drizzle/schema";
+import { InsertUser, users, baziRecords, InsertBaziRecord, purchases, baziReports, InsertPurchase, InsertBaziReport } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -110,4 +110,49 @@ export async function deleteBaziRecord(recordId: number, userId: number) {
   await db
     .delete(baziRecords)
     .where(eq(baziRecords.id, recordId));
+}
+
+
+// ─── 购买记录 ─────────────────────────────────────────────────────────────────
+
+export async function createPurchase(record: InsertPurchase) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create purchase: database not available");
+    return null;
+  }
+  const result = await db.insert(purchases).values(record);
+  return result;
+}
+
+export async function getUserPurchases(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(purchases)
+    .where(eq(purchases.userId, userId))
+    .orderBy(desc(purchases.createdAt));
+}
+
+// ─── 用户报告 ─────────────────────────────────────────────────────────────────
+
+export async function createBaziReport(record: InsertBaziReport) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create report: database not available");
+    return null;
+  }
+  const result = await db.insert(baziReports).values(record);
+  return result;
+}
+
+export async function getUserBaziReports(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(baziReports)
+    .where(eq(baziReports.userId, userId))
+    .orderBy(desc(baziReports.createdAt));
 }

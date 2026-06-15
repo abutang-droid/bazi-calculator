@@ -10,8 +10,10 @@ import {
   SingleBaziResult, DoubleBaziResult, ScoreDimension,
   DailyFortune,
   WU_XING_COLOR, WU_XING_BG, DI_ZHI_CANG_GAN,
-  calcDailyFortune,
+  calcDailyFortune, recommendBracelet,
 } from "@/lib/bazi";
+import { PlanSelectionModal } from "@/components/PlanSelectionModal";
+import type { PlanType } from "@shared/types";
 
 async function saveAsImage(el: HTMLElement, filename: string) {
   try {
@@ -1243,6 +1245,110 @@ function SectionCard({
 }
 
 
+
+// ── 手串推荐卡片（付费内容） ────────────────────────────────────────────────
+function BraceletRecommendCard({ recommendation, planType }: {
+  recommendation: import("@/lib/bazi").BraceletRecommendation;
+  planType: PlanType;
+}) {
+  const b = recommendation.bracelet;
+  const isPremium = planType === "premium";
+  return (
+    <div className="rounded-xl overflow-hidden" style={{
+      border: `1px solid rgba(217,164,65,0.2)`,
+      background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, #FFFFFF 100%)",
+    }}>
+      {/* 头部 */}
+      <div className="px-4 py-3 flex items-center justify-between"
+        style={{ borderBottom: "1px solid rgba(217,164,65,0.1)" }}>
+        <div className="flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span className="text-sm font-bold" style={{ color: HEADING, fontFamily: SERIF_F }}>
+            五行手串推荐
+          </span>
+        </div>
+        <span className="text-[10px] px-2 py-0.5 rounded-full" style={{
+          background: "rgba(217,164,65,0.1)",
+          color: GOLD,
+          border: `1px solid rgba(217,164,65,0.2)`,
+        }}>
+          {isPremium ? "礼盒版" : "标准版"}
+        </span>
+      </div>
+
+      {/* 手串信息 */}
+      <div className="px-4 py-3">
+        <div className="flex items-start gap-4 mb-3">
+          {/* 手串图标（五行颜色圆点） */}
+          <div className="shrink-0 w-16 h-16 rounded-full flex items-center justify-center"
+            style={{
+              background: `radial-gradient(circle, ${GOLD_FAINT} 0%, rgba(217,164,65,0.04) 100%)`,
+              border: `1px solid ${GOLD_FAINT}`,
+            }}>
+            <div className="flex flex-col items-center">
+              <span className="text-lg">{b.wuXing}</span>
+              <span className="text-[8px]" style={{ color: MUTED_CLR }}>{b.material}</span>
+            </div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>
+              {b.material}
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: BODY_CLR }}>{b.effect} · {b.spec}</p>
+            <p className="text-[11px] mt-1 leading-relaxed" style={{ color: MUTED_CLR }}>
+              {b.description}
+            </p>
+          </div>
+        </div>
+
+        {/* 推荐理由 */}
+        <div className="rounded-lg px-3 py-2.5 mb-3"
+          style={{ background: GOLD_GHOST, border: `1px solid rgba(217,164,65,0.1)` }}>
+          <p className="text-[11px] leading-relaxed" style={{ color: BODY_CLR }}>
+            {recommendation.reason}
+          </p>
+        </div>
+
+        {/* 能量激活指南 */}
+        <details className="group">
+          <summary className="flex items-center gap-1.5 text-xs font-bold cursor-pointer list-none"
+            style={{ color: GOLD_DIM }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              className="transition-transform group-open:rotate-90">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            能量激活指南
+          </summary>
+          <div className="mt-2 flex flex-col gap-1.5">
+            {b.energyGuide.split("\n").map((line, i) => (
+              <div key={i} className="flex items-start gap-1.5">
+                <span className="text-[10px] shrink-0 mt-px" style={{ color: GOLD }}>·</span>
+                <span className="text-[10px] leading-relaxed" style={{ color: BODY_CLR }}>{line}</span>
+              </div>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      {/* 底部 - 礼盒版额外信息 */}
+      {isPremium && (
+        <div className="px-4 py-2.5 flex items-center gap-2"
+          style={{ borderTop: "1px solid rgba(217,164,65,0.08)", background: "rgba(217,164,65,0.02)" }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={GOLD_DIM} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span className="text-[10px]" style={{ color: MUTED_CLR }}>
+            礼盒套装包含：手串 {b.spec} · 石印章 · 檀香 · 红木礼盒
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
 function AIAnalysisPanel({
   resultData,
   type,
@@ -1515,8 +1621,11 @@ function AIAnalysisPanel({
 // ── 单人结果页 ────────────────────────────────────────────────────────────────
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const [unlocked, setUnlocked] = useState(false);
+  const [showPlans, setShowPlans] = useState(false);
+  const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
+  const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部操作栏 */}
@@ -1543,32 +1652,65 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           </button>
         )}
       </div>
-      {/* 已解锁：展示完整命盘 */}
-      {unlocked ? (
-        <div ref={captureRef}>
-          <SingleResultBody result={result} />
-        </div>
-      ) : (
-        <>
-          {/* 免费展示前三项：命盘表格 + 命局分析 + 五行分析 */}
-          <SingleResultBodyPreview result={result} />
-          {/* 计费墙 */}
-          <PaywallOverlay
-            onUnlock={() => setUnlocked(true)}
-            onStartDouble={onStartDouble}
-            result={result}
-          />
-        </>
-      )}
+      {/* ── 免费展示：命盘表格 + 命局分析 + 五行分析 ── */}
+      <SingleResultBodyPreview result={result} />
+
+      {/* ── 解锁完整解读 ── */}
+      <div className="flex flex-col items-center py-6 px-4"
+        style={{
+          background: "linear-gradient(0deg, rgba(217,164,65,0.03) 0%, rgba(247,244,250,0.5) 100%)",
+          borderTop: `1px solid rgba(217,164,65,0.12)`,
+          borderBottom: `1px solid rgba(217,164,65,0.12)`,
+        }}
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: "0.5rem" }}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <p className="text-sm font-bold mb-1 text-center" style={{ color: HEADING, fontFamily: SERIF_F }}>
+          解锁完整解读
+        </p>
+        <p className="text-xs text-center mb-4" style={{ color: MUTED_CLR, lineHeight: 1.6 }}>
+          AI 深度解读报告、五行手串推荐、PDF 下载<br />
+          选择一个方案，解锁完整命盘分析
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowPlans(true)}
+          className="w-full py-3 rounded-lg text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
+          style={{
+            background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 80%, ${GOLD} 100%)`,
+            color: "#FFFFFF",
+            fontFamily: SERIF_F,
+            letterSpacing: "0.18em",
+            boxShadow: `0 4px 16px rgba(217,164,65,0.35)`,
+          }}
+        >
+          解锁完整解读
+        </button>
+      </div>
+
       {/* 今日运势——免费展示，无需解锁 */}
       <DailyFortuneCard fortune={dailyFortune} />
-      {/* AI 深度解读——免费展示，无需解锁 */}
-      <AIAnalysisPanel
-        resultData={result as unknown as Record<string, unknown>}
-        type="single"
-      />
-      {/* 已解锁后底部按钮区 */}
+
+      {/* 已解锁内容 */}
       {unlocked && (
+        <>
+          <div ref={captureRef}>
+            <SingleResultBody result={result} />
+            {/* AI 深度解读——付费内容 */}
+            <AIAnalysisPanel
+              resultData={result as unknown as Record<string, unknown>}
+              type="single"
+            />
+            {/* 手串推荐——付费内容 */}
+            {purchasedPlan && purchasedPlan !== "report" && braceletRec && (
+              <BraceletRecommendCard recommendation={braceletRec} planType={purchasedPlan} />
+            )}
+          </div>
+
+          {/* 已解锁后底部按钮区 */}
+          <div className="flex flex-col gap-3 pt-2">
         <div className="flex flex-col gap-3 pt-2">
           {onStartDouble && (
             <button
@@ -1633,6 +1775,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const [unlocked, setUnlocked] = useState(false);
+  const [showPlans, setShowPlans] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
@@ -1722,11 +1865,14 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </InfoCard>
-      {/* AI 深度解读——免费展示 */}
-      <AIAnalysisPanel
-        resultData={result as unknown as Record<string, unknown>}
-        type="couple"
-      />
+      {/* AI 深度解读——需解锁后查看 */}
+      {unlocked && (
+        <AIAnalysisPanel
+          resultData={result as unknown as Record<string, unknown>}
+          type="couple"
+        />
+      )}
+
       {/* 两人命盘 — 计费墙控制 */}
       {unlocked ? (
         <>
@@ -1778,92 +1924,48 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </>
       ) : (
         /* 合盘计费墙 */
-        <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
-          {/* 遮挡层 */}
-          <div
+        <div className="flex flex-col items-center py-6 px-4"
+          style={{
+            background: "linear-gradient(0deg, rgba(217,164,65,0.03) 0%, rgba(247,244,250,0.5) 100%)",
+            borderTop: `1px solid rgba(217,164,65,0.12)`,
+            borderBottom: `1px solid rgba(217,164,65,0.12)`,
+          }}
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: "0.5rem" }}>
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <p className="text-sm font-bold mb-1 text-center" style={{ color: HEADING, fontFamily: SERIF_F }}>
+            解锁完整合盘
+          </p>
+          <p className="text-xs text-center mb-4" style={{ color: MUTED_CLR, lineHeight: 1.6 }}>
+            两人完整命盘对照、大运交叉分析<br />
+            选择一个方案，解锁完整合盘分析
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowPlans(true)}
+            className="w-full py-3 rounded-lg text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
             style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 10,
-              background: "linear-gradient(to bottom, transparent 0%, rgba(247,244,250,0.8) 20%, rgba(247,244,250,0.98) 50%, #0e0c09 100%)",
-              backdropFilter: "blur(2px)",
-              WebkitBackdropFilter: "blur(2px)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "flex-end",
-              paddingBottom: 28,
-              paddingLeft: 20,
-              paddingRight: 20,
+              background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 80%, ${GOLD} 100%)`,
+              color: "#FFFFFF",
+              fontFamily: SERIF_F,
+              letterSpacing: "0.18em",
+              boxShadow: `0 4px 16px rgba(217,164,65,0.35)`,
             }}
           >
-            <div className="mb-3" style={{ opacity: 0.9 }}>
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-              </svg>
-            </div>
-            <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-              深度合盘待解锁
-            </p>
-            <p className="text-xs text-center mb-5" style={{ color: "rgba(93,89,115,0.75)", lineHeight: 1.7 }}>
-              两人完整命盘对照、大运交叉分析<br />属于深度合盘内容，解锁后可查看
-            </p>
-            <button
-              type="button"
-              onClick={() => setUnlocked(true)}
-              className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
-              style={{
-                background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
-                color: "#FFFFFF",
-                fontFamily: SERIF_F,
-                letterSpacing: "0.18em",
-                boxShadow: "0 0 18px rgba(93,89,115,0.6)",
-              }}
-            >
-              解锁完整合盘 · 免费体验
-            </button>
-          </div>
-          {/* 被遮挡的预览内容（模糊） */}
-          <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
-            <div className="flex flex-col gap-4">
-              <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-                <p className="text-sm mb-3" style={{ color: BODY_CLR }}>{result.person1.name} 的命盘</p>
-                <div className="flex gap-2 justify-around pt-2">
-                  {[result.person1.year, result.person1.month, result.person1.day, result.person1.hour].map((p, i) => (
-                    <div key={i} className="flex flex-col items-center gap-1 flex-1">
-                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(217,164,65,0.12)", color: GOLD }}>
-                        {p.gan}
-                      </div>
-                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(46,41,91,0.06)", color: GOLD }}>
-                        {p.zhi}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-                <p className="text-sm mb-3" style={{ color: BODY_CLR }}>{result.person2.name} 的命盘</p>
-                <div className="flex gap-2 justify-around pt-2">
-                  {[result.person2.year, result.person2.month, result.person2.day, result.person2.hour].map((p, i) => (
-                    <div key={i} className="flex flex-col items-center gap-1 flex-1">
-                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(217,164,65,0.12)", color: GOLD }}>
-                        {p.gan}
-                      </div>
-                      <div className="w-9 h-9 rounded flex items-center justify-center text-base font-bold"
-                        style={{ background: "rgba(46,41,91,0.06)", color: GOLD }}>
-                        {p.zhi}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+            解锁完整合盘
+          </button>
         </div>
       )}
+      {/* 付费方案选择弹窗 */}
+      <PlanSelectionModal
+        open={showPlans}
+        onClose={() => setShowPlans(false)}
+        onSelectPlan={(plan) => {
+          setUnlocked(true);
+        }}
+      />
       <div className="h-4" />
     </div>
   );

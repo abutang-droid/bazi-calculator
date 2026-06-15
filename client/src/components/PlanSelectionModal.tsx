@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import type { PlanType } from "@shared/types";
+import { PLAN_OPTIONS } from "@shared/types";
+
+// ─── OraSage 设计常量 ─────────────────────────────────────────────────────────
+const GOLD       = "#D9A441";
+const GOLD_LIGHT = "#F0B354";
+const GOLD_DIM   = "rgba(217,164,65,0.85)";
+const GOLD_FAINT = "rgba(217,164,65,0.22)";
+const GOLD_GHOST = "rgba(217,164,65,0.07)";
+const HEADING    = "#2E295B";
+const BODY_CLR   = "#5D5973";
+const MUTED_CLR  = "#7F778B";
+const BG_PAGE    = "#F7F4FA";
+const BG_CARD    = "#FFFFFF";
+const BORDER_CLR = "#E7E1EE";
+const SERIF      = "'Noto Serif SC','Source Han Serif SC',serif";
+const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
+
+interface PlanSelectionModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSelectPlan: (planType: PlanType) => void;
+}
+
+export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectionModalProps) {
+  const [selectedPlan, setSelectedPlan] = useState<PlanType | null>(null);
+  const [purchasing, setPurchasing] = useState(false);
+
+  if (!open) return null;
+
+  const handlePurchase = (planType: PlanType) => {
+    setSelectedPlan(planType);
+    setPurchasing(true);
+    // 模拟支付流程（待对接 Stripe 后替换为真实支付）
+    setTimeout(() => {
+      setPurchasing(false);
+      toast.success("购买成功！已解锁完整内容", {
+        duration: 3000,
+        position: "top-center",
+      });
+      onSelectPlan(planType);
+      onClose();
+    }, 1200);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      onClick={onClose}
+      style={{
+        background: "rgba(14,12,9,0.65)",
+        backdropFilter: "blur(4px)",
+        WebkitBackdropFilter: "blur(4px)",
+      }}
+    >
+      {/* ── Modal 主体 ── */}
+      <div
+        className="flex flex-col w-full mx-auto"
+        style={{
+          maxWidth: "440px",
+          maxHeight: "90vh",
+          overflowY: "auto",
+          background: BG_CARD,
+          borderRadius: "20px",
+          border: `1px solid ${BORDER_CLR}`,
+          boxShadow: "0 8px 48px rgba(46,41,91,0.15)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* 头部 */}
+        <div className="flex items-center justify-between px-6 pt-6 pb-2">
+          <h2
+            className="text-base font-bold tracking-widest"
+            style={{ color: HEADING, fontFamily: SERIF, letterSpacing: "0.15em" }}
+          >
+            解锁完整解读
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex items-center justify-center w-8 h-8 rounded-full transition-colors"
+            style={{ color: MUTED_CLR, background: "transparent" }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = GOLD_GHOST; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* 副标题 */}
+        <p className="px-6 pb-4 text-xs" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>
+          选择一个方案，获取完整的 AI 命理解读
+        </p>
+
+        {/* 分隔线 */}
+        <div style={{ height: "1px", background: `linear-gradient(to right, transparent, ${GOLD_FAINT} 30%, ${GOLD_FAINT} 70%, transparent)` }} />
+
+        {/* 方案列表 */}
+        <div className="flex flex-col px-5 py-4" style={{ gap: "0.75rem" }}>
+          {PLAN_OPTIONS.map((plan) => (
+            <div
+              key={plan.type}
+              className="relative flex flex-col rounded-xl overflow-hidden transition-all duration-200"
+              style={{
+                border: `1px solid ${selectedPlan === plan.type ? GOLD : GOLD_FAINT}`,
+                background: selectedPlan === plan.type ? "rgba(217,164,65,0.04)" : BG_CARD,
+                boxShadow: selectedPlan === plan.type
+                  ? `0 0 0 1px ${GOLD}, 0 4px 16px rgba(217,164,65,0.12)`
+                  : "0 1px 4px rgba(46,41,91,0.04)",
+              }}
+            >
+              {/* Popular 标签 */}
+              {plan.popular && (
+                <div
+                  className="absolute top-0 right-0 px-3 py-1 text-[10px] font-bold tracking-wider"
+                  style={{
+                    background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+                    color: "#FFFFFF",
+                    borderRadius: "0 0 0 10px",
+                    fontFamily: SANS,
+                    letterSpacing: "0.12em",
+                  }}
+                >
+                  推荐
+                </div>
+              )}
+
+              {/* 卡片内容 */}
+              <div className="px-4 py-4">
+                {/* 方案名称 + 价格 */}
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <h3 className="text-sm font-bold" style={{ color: HEADING, fontFamily: SERIF }}>
+                      {plan.name}
+                    </h3>
+                    <p className="text-[10px] mt-px" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>
+                      {plan.description}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xl font-black" style={{ color: GOLD }}>{plan.priceLabel}</span>
+                  </div>
+                </div>
+
+                {/* 特性列表 */}
+                <div className="flex flex-col gap-1">
+                  {plan.features.map((feat, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      <span className="text-xs" style={{ color: BODY_CLR }}>{feat}</span>
+                    </div>
+                  ))}
+                  {plan.disableFeatures?.map((feat, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(93,89,115,0.35)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                      </svg>
+                      <span className="text-xs" style={{ color: MUTED_CLR, textDecoration: "line-through" }}>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* 购买按钮 */}
+                <button
+                  type="button"
+                  disabled={purchasing}
+                  onClick={() => handlePurchase(plan.type)}
+                  className="w-full mt-3 py-2.5 rounded-lg text-sm font-bold tracking-widest transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
+                  style={{
+                    background: selectedPlan === plan.type
+                      ? `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`
+                      : GOLD_GHOST,
+                    color: selectedPlan === plan.type ? "#FFFFFF" : GOLD_DIM,
+                    border: selectedPlan === plan.type ? "none" : `1px solid ${GOLD_FAINT}`,
+                    fontFamily: SERIF,
+                    letterSpacing: "0.18em",
+                    boxShadow: selectedPlan === plan.type
+                      ? `0 4px 16px rgba(217,164,65,0.35)`
+                      : "none",
+                  }}
+                >
+                  {purchasing && selectedPlan === plan.type ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                      </svg>
+                      处理中...
+                    </span>
+                  ) : (
+                    plan.buttonLabel
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 底部提示 */}
+        <div className="px-6 pb-5 flex items-start gap-2">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={MUTED_CLR} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: "0.125rem", flexShrink: 0 }}>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <p className="text-[10px] leading-relaxed" style={{ color: MUTED_CLR }}>
+            购买后即可永久查看完整报告。支付通过安全通道处理，支持 Visa、Mastercard、Apple Pay、Google Pay。
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
