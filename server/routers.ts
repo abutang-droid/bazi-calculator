@@ -289,9 +289,19 @@ export const appRouter = router({
         inputSummary: z.any().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
-        // TODO: 对接 Stripe 支付后改为创建 PaymentIntent
-        // 当前为占位实现：直接标记为 completed
-        console.log(`[BuyPlan] User ${ctx.user.id} purchased plan ${input.planType}`);
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        const priceMap = { report: "9.9", standard: "99", premium: "299" };
+        await db.insert(purchases).values({
+          userId: ctx.user.id,
+          baziRecordId: input.baziRecordId ?? null,
+          planType: input.planType,
+          price: priceMap[input.planType],
+          stripePaymentId: null,
+          status: "completed",
+          name: input.name ?? null,
+          inputSummary: input.inputSummary ?? null,
+        });
         return { success: true, planType: input.planType };
       }),
 
@@ -299,16 +309,33 @@ export const appRouter = router({
     getMyReports: protectedProcedure
       .input(z.object({ limit: z.number().min(1).max(50).default(20) }).optional())
       .query(async ({ ctx, input }) => {
-        // TODO: 对接 Stripe 支付后改为从 baziReports 表查询
-        return [];
+        const db = await getDb();
+        if (!db) return [];
+        return db
+          .select()
+          .from(baziReports)
+          .where(eq(baziReports.userId, ctx.user.id))
+          .orderBy(desc(baziReports.createdAt))
+          .limit(input.limit ?? 20);
       }),
 
     /** 生成 PDF 报告（需登录，且已完成购买） */
     generatePDF: protectedProcedure
       .input(z.object({ reportId: z.number() }))
       .mutation(async ({ ctx, input }) => {
-        // TODO: 实现 PDF 生成
-        throw new Error("PDF generation not yet implemented");
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        const report = await db.select().from(baziReports)
+          .where(eq(baziReports.id, input.reportId))
+          .limit(1);
+        if (!report.length || report[0].userId !== ctx.user.id) {
+          throw new Error("Report not found");
+        }
+        if (!report[0].pdfUrl) {
+          // TODO: 实现 PDF 生成逻辑
+          throw new Error("PDF not yet generated");
+        }
+        return { pdfUrl: report[0].pdfUrl };
       }),
   }),
 });
