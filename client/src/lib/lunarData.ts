@@ -17,29 +17,31 @@ export interface LunarRecord {
   weekday: number;
 }
 
-// ── CDN 路径映射（manus-storage 永久 URL）──────────────────────────────────
-// v2: 使用 lunar-javascript 重新生成，修复月柱/日柱错误
+// ── 数据路径 ──────────────────────────────────
+// 本地开发时可通过 VITE_LUNAR_DATA_DIR 环境变量指定本地 JSON 目录
+const LUNAR_DATA_DIR = import.meta.env.VITE_LUNAR_DATA_DIR ?? '/manus-storage';
+
 const DECADE_URLS: Record<string, string> = {
-  '1900s': '/manus-storage/data_1900s_8987235d.json',
-  '1910s': '/manus-storage/data_1910s_6279925c.json',
-  '1920s': '/manus-storage/data_1920s_3275a4d2.json',
-  '1930s': '/manus-storage/data_1930s_edbde05f.json',
-  '1940s': '/manus-storage/data_1940s_0db1a3c7.json',
-  '1950s': '/manus-storage/data_1950s_c2caf578.json',
-  '1960s': '/manus-storage/data_1960s_7b72e69a.json',
-  '1970s': '/manus-storage/data_1970s_2b210969.json',
-  '1980s': '/manus-storage/data_1980s_ef4d1b0c.json',
-  '1990s': '/manus-storage/data_1990s_2fe25b6b.json',
-  '2000s': '/manus-storage/data_2000s_2a388234.json',
-  '2010s': '/manus-storage/data_2010s_212b42b9.json',
-  '2020s': '/manus-storage/data_2020s_cf1b0d05.json',
-  '2030s': '/manus-storage/data_2030s_d61c1c16.json',
-  '2040s': '/manus-storage/data_2040s_d1ee3c91.json',
-  '2050s': '/manus-storage/data_2050s_a279288d.json',
-  '2060s': '/manus-storage/data_2060s_ce9ef85b.json',
-  '2070s': '/manus-storage/data_2070s_0940ce79.json',
-  '2080s': '/manus-storage/data_2080s_6fdb1fa1.json',
-  '2090s': '/manus-storage/data_2090s_922406fa.json',
+  '1900s': `${LUNAR_DATA_DIR}/data_1900s_8987235d.json`,
+  '1910s': `${LUNAR_DATA_DIR}/data_1910s_6279925c.json`,
+  '1920s': `${LUNAR_DATA_DIR}/data_1920s_3275a4d2.json`,
+  '1930s': `${LUNAR_DATA_DIR}/data_1930s_edbde05f.json`,
+  '1940s': `${LUNAR_DATA_DIR}/data_1940s_0db1a3c7.json`,
+  '1950s': `${LUNAR_DATA_DIR}/data_1950s_c2caf578.json`,
+  '1960s': `${LUNAR_DATA_DIR}/data_1960s_7b72e69a.json`,
+  '1970s': `${LUNAR_DATA_DIR}/data_1970s_2b210969.json`,
+  '1980s': `${LUNAR_DATA_DIR}/data_1980s_ef4d1b0c.json`,
+  '1990s': `${LUNAR_DATA_DIR}/data_1990s_2fe25b6b.json`,
+  '2000s': `${LUNAR_DATA_DIR}/data_2000s_2a388234.json`,
+  '2010s': `${LUNAR_DATA_DIR}/data_2010s_212b42b9.json`,
+  '2020s': `${LUNAR_DATA_DIR}/data_2020s_cf1b0d05.json`,
+  '2030s': `${LUNAR_DATA_DIR}/data_2030s_d61c1c16.json`,
+  '2040s': `${LUNAR_DATA_DIR}/data_2040s_d1ee3c91.json`,
+  '2050s': `${LUNAR_DATA_DIR}/data_2050s_a279288d.json`,
+  '2060s': `${LUNAR_DATA_DIR}/data_2060s_ce9ef85b.json`,
+  '2070s': `${LUNAR_DATA_DIR}/data_2070s_0940ce79.json`,
+  '2080s': `${LUNAR_DATA_DIR}/data_2080s_6fdb1fa1.json`,
+  '2090s': `${LUNAR_DATA_DIR}/data_2090s_922406fa.json`,
 };
 
 const START_YEAR = 1900;

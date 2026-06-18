@@ -1,195 +1,211 @@
-/*
- * WheelPicker — 自定义页内滚轮选择器
- * 墨金风格，支持触摸/鼠标拖拽，完全在页面内完成选择，无系统弹窗
+/**
+ * DatePicker / RegionPicker — 日期 & 出生地选择器
  */
 
-import { useRef, useEffect, useCallback, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { provinces, getCities, getDistricts } from "@/lib/regionData";
-
-const ITEM_HEIGHT = 32; // px
-const VISIBLE_COUNT = 3; // 可见行数（奇数，中间为选中项）
 
 interface WheelPickerProps {
   options: string[];
   value: string;
   onChange: (val: string) => void;
   label?: string;
-  unit?: string;
-  /** 自定义显示文本（默认直接显示 value） */
   formatLabel?: (val: string) => string;
 }
 
-export function WheelPicker({ options, value, onChange, label, unit, formatLabel }: WheelPickerProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const isDragging = useRef(false);
-  const startY = useRef(0);
-  const startScrollTop = useRef(0);
-  const animFrame = useRef<number>(0);
-  const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isActive, setIsActive] = useState(false);
+// ── 设计常量 ────────
+const GOLD       = "#D9A441";
+const GOLD_GHOST = "rgba(217,164,65,0.08)";
+const HEADING    = "#2E295B";
+const BODY_CLR   = "#5D5973";
+const MUTED_CLR  = "#7F778B";
+const ERR_CLR    = "#f87171";
+const BG_PAGE    = "#F7F4FA";
+const BG_CARD    = "#FFFFFF";
+const BORDER_CLR = "#E7E1EE";
+const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
 
-  const selectedIdx = options.indexOf(value);
-  const currentIdx = selectedIdx >= 0 ? selectedIdx : 0;
+// ── 各字段的验证规则 ────────
+type FieldKind = "year" | "month" | "day" | "hour" | "minute";
 
-  // 滚动到指定索引（平滑）
-  const scrollToIdx = useCallback((idx: number, smooth = true) => {
-    const el = listRef.current;
-    if (!el) return;
-    const target = idx * ITEM_HEIGHT;
-    if (smooth) {
-      el.scrollTo({ top: target, behavior: "smooth" });
-    } else {
-      el.scrollTop = target;
-    }
-  }, []);
+function validateField(kind: FieldKind, raw: string): string | null {
+  const v = raw.trim();
+  if (!v) return null; // 空值不报错，失焦恢复原值
+  if (!/^\d+$/.test(v)) return "请输入数字";
 
-  // 初始化滚动位置
+  const n = parseInt(v, 10);
+  switch (kind) {
+    case "year":
+      if (n < 1900 || n > 2100) return "年份需在 1900-2100 之间";
+      break;
+    case "month":
+      if (n < 1 || n > 12) return "月份需在 01-12 之间";
+      break;
+    case "day":
+      if (n < 1 || n > 31) return "日期需在 01-31 之间";
+      break;
+    case "hour":
+      if (n < 0 || n > 23) return "小时需在 00-23 之间";
+      break;
+    case "minute":
+      if (n < 0 || n > 59) return "分钟需在 00-59 之间";
+      break;
+  }
+  return null;
+}
+
+// ── 格式化为两位数 ────────
+function formatValue(kind: FieldKind, raw: string): string {
+  const n = parseInt(raw, 10);
+  if (isNaN(n)) return raw;
+  if (kind === "year") return String(n);
+  return String(n).padStart(2, "0");
+}
+
+// ── 从 options 中找最接近的值（输入不在列表中时回退） ──
+function closestOption(options: string[], raw: string): string {
+  const formatted = raw.padStart(2, "0");
+  if (options.includes(formatted)) return formatted;
+  if (options.includes(raw)) return raw;
+  return options[0]; // 回退到第一个选项
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// DatePicker — 可点击下拉 + 可双击手动输入 + 即时校验
+// ════════════════════════════════════════════════════════════════════════
+export function DatePicker({
+  options, value, onChange, label, formatLabel,
+}: WheelPickerProps & { kind?: FieldKind }) {
+  const [open, setOpen] = useState(false);
+  const [editValue, setEditValue] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const display = formatLabel ? formatLabel(value) : value;
+
+  // 从 label 推断字段类型
+  const kind: FieldKind = (label === "年" ? "year" :
+    label === "月" ? "month" :
+    label === "日" ? "day" :
+    label === "时" ? "hour" :
+    label === "分" ? "minute" : "year");
+
   useEffect(() => {
-    scrollToIdx(currentIdx, false);
-  }, [currentIdx, scrollToIdx]);
+    if (!open && !isEditing) return;
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        if (isEditing) commitEdit();
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open, isEditing]);
 
-  // 滚动结束后对齐到最近的选项
-  const snapToNearest = useCallback(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const rawIdx = el.scrollTop / ITEM_HEIGHT;
-    const snappedIdx = Math.round(rawIdx);
-    const clampedIdx = Math.max(0, Math.min(options.length - 1, snappedIdx));
-    scrollToIdx(clampedIdx);
-    onChange(options[clampedIdx]);
-  }, [options, onChange, scrollToIdx]);
+  // 默认占位文本
+  const placeholders: Record<FieldKind, string> = {
+    year: "1900", month: "12", day: "31", hour: "23", minute: "59",
+  };
+  const placeholder = placeholders[kind] || "";
 
-  // 原生滚动事件
-  const handleScroll = useCallback(() => {
-    if (isDragging.current) return;
-    if (snapTimer.current) clearTimeout(snapTimer.current);
-    snapTimer.current = setTimeout(snapToNearest, 150);
-  }, [snapToNearest]);
+  const handleClick = () => {
+    if (isEditing) return;
+    setIsEditing(true);
+    setEditValue("");
+    setError(null);
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
+  };
 
-  // 鼠标/触摸拖拽
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    isDragging.current = true;
-    setIsActive(true);
-    startY.current = e.clientY;
-    startScrollTop.current = listRef.current?.scrollTop ?? 0;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
-  }, []);
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setEditValue(raw);
+    const err = validateField(kind, raw);
+    setError(err);
+    // 输入有效时立即生效
+    if (!err && raw.trim()) {
+      const formatted = formatValue(kind, raw.trim());
+      onChange(formatted);
+    }
+  };
 
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDragging.current) return;
-    const el = listRef.current;
-    if (!el) return;
-    const dy = startY.current - e.clientY;
-    el.scrollTop = startScrollTop.current + dy;
-  }, []);
+  const commitEdit = () => {
+    const raw = editValue.trim();
+    if (!raw) {
+      setIsEditing(false);
+      setEditValue("");
+      setError(null);
+      return;
+    }
+    const err = validateField(kind, raw);
+    if (err) {
+      setError(err);
+      return;
+    }
+    const formatted = formatValue(kind, raw);
+    onChange(formatted);
+    setIsEditing(false);
+    setEditValue("");
+    setError(null);
+  };
 
-  const handlePointerUp = useCallback(() => {
-    if (!isDragging.current) return;
-    isDragging.current = false;
-    setIsActive(false);
-    snapToNearest();
-  }, [snapToNearest]);
-
-  // 点击某项直接选中
-  const handleItemClick = useCallback((idx: number) => {
-    scrollToIdx(idx);
-    onChange(options[idx]);
-  }, [options, onChange, scrollToIdx]);
-
-  const containerHeight = ITEM_HEIGHT * VISIBLE_COUNT;
-  const paddingItems = Math.floor(VISIBLE_COUNT / 2);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") commitEdit();
+    if (e.key === "Escape") {
+      setIsEditing(false);
+      setEditValue("");
+      setError(null);
+    }
+  };
 
   return (
-    <div className="flex flex-col items-center gap-1 flex-1 select-none">
+    <div className="flex flex-col items-center gap-1 flex-1 select-none" ref={containerRef}>
       {label && (
-        <span className="text-xs label-gold mb-0.5">{label}</span>
+        <span className="text-xs" style={{ color: error ? ERR_CLR : MUTED_CLR, fontFamily: SANS, fontSize: "0.6875rem" }}>
+          {error ? error : label}
+        </span>
       )}
-      <div
-        className="relative overflow-hidden rounded-lg"
-        style={{
-          height: containerHeight,
-          width: "100%",
-          background: isActive ? "rgba(200,168,75,0.06)" : "rgba(255,255,255,0.03)",
-          border: `1px solid ${isActive ? "rgba(200,168,75,0.5)" : "rgba(200,168,75,0.2)"}`,
-          transition: "border-color 0.2s, background 0.2s",
-        }}
-      >
-        {/* 上下渐变遮罩 */}
-        <div
-          className="absolute inset-x-0 top-0 z-10 pointer-events-none"
-          style={{
-            height: ITEM_HEIGHT * paddingItems,
-            background: "linear-gradient(to bottom, rgba(5,5,8,0.88) 0%, rgba(5,5,8,0.2) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 z-10 pointer-events-none"
-          style={{
-            height: ITEM_HEIGHT * paddingItems,
-            background: "linear-gradient(to top, rgba(5,5,8,0.88) 0%, rgba(5,5,8,0.2) 100%)",
-          }}
-        />
-
-        {/* 选中高亮条 */}
-        <div
-          className="absolute inset-x-0 z-10 pointer-events-none"
-          style={{
-            top: ITEM_HEIGHT * paddingItems,
-            height: ITEM_HEIGHT,
-            background: "rgba(200,168,75,0.1)",
-            borderTop: "1px solid rgba(200,168,75,0.35)",
-            borderBottom: "1px solid rgba(200,168,75,0.35)",
-          }}
-        />
-
-        {/* 滚动列表 */}
-        <div
-          ref={listRef}
-          className="absolute inset-0 overflow-y-scroll"
-          style={{
-            scrollbarWidth: "none" as const,
-            msOverflowStyle: "none" as const,
-            WebkitOverflowScrolling: "touch",
-          } as React.CSSProperties}
-          onScroll={handleScroll}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        >
-          {/* 顶部填充 */}
-          {Array.from({ length: paddingItems }).map((_, i) => (
-            <div key={`top-${i}`} style={{ height: ITEM_HEIGHT }} />
-          ))}
-
-          {/* 选项列表 */}
-          {options.map((opt, idx) => {
-            const distance = Math.abs(idx - currentIdx);
-            const isSelected = idx === currentIdx;
-            return (
-              <div
-                key={opt}
-                onClick={() => handleItemClick(idx)}
-                className="flex items-center justify-center cursor-pointer transition-all duration-150"
-                style={{
-                  height: ITEM_HEIGHT,
-                  color: isSelected ? "#f0d080" : distance === 1 ? "rgba(200,168,75,0.55)" : "rgba(200,168,75,0.25)",
-                  fontSize: isSelected ? "15px" : distance === 1 ? "13px" : "12px",
-                  fontWeight: isSelected ? 600 : 400,
-                  fontFamily: "'Noto Serif SC', serif",
-                  transform: `scale(${isSelected ? 1 : distance === 1 ? 0.92 : 0.85})`,
-                }}
-              >
-                {formatLabel ? formatLabel(opt) : opt}{unit && isSelected ? unit : ""}
-              </div>
-            );
-          })}
-
-          {/* 底部填充 */}
-          {Array.from({ length: paddingItems }).map((_, i) => (
-            <div key={`bot-${i}`} style={{ height: ITEM_HEIGHT }} />
-          ))}
-        </div>
+      <div className="relative w-full">
+        {isEditing ? (
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="numeric"
+            value={editValue}
+            placeholder={placeholder}
+            onChange={handleInputChange}
+            onBlur={commitEdit}
+            onKeyDown={handleKeyDown}
+            className="w-full py-2.5 rounded-xl text-sm text-center"
+            style={{
+              background: error ? "rgba(248,113,113,0.06)" : BG_PAGE,
+              border: `1px solid ${error ? ERR_CLR : GOLD}`,
+              color: error ? ERR_CLR : HEADING,
+              fontFamily: SANS,
+              fontSize: "0.875rem",
+              fontWeight: 500,
+              outline: "none",
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={handleClick}
+            className="w-full py-2.5 rounded-xl text-sm transition-all duration-200 flex items-center justify-center"
+            style={{
+              background: BG_PAGE,
+              border: `1px solid ${BORDER_CLR}`,
+              color: HEADING,
+              fontFamily: SANS,
+              fontSize: "0.875rem",
+              fontWeight: 500,
+            }}
+          >
+            {display}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -210,7 +226,6 @@ export function RegionPicker({ value, onChange }: RegionPickerProps) {
   const cities = value.province ? getCities(value.province) : [];
   const districts = value.province && value.city ? getDistricts(value.province, value.city) : [];
 
-  // 点击外部关闭
   useEffect(() => {
     if (!step) return;
     const handler = (e: MouseEvent) => {
@@ -294,7 +309,6 @@ export function RegionPicker({ value, onChange }: RegionPickerProps) {
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* 三个按钮并排 */}
       <div className="flex gap-1.5">
         {(['province', 'city', 'district'] as const).map((s) => {
           const labels = { province: '省份', city: '城市', district: '区县' };
@@ -317,7 +331,6 @@ export function RegionPicker({ value, onChange }: RegionPickerProps) {
         })}
       </div>
 
-      {/* 下拉列表 */}
       {step && (
         <div
           className="absolute left-0 right-0 z-50 rounded-lg overflow-hidden"
@@ -371,7 +384,7 @@ export function RegionPicker({ value, onChange }: RegionPickerProps) {
   );
 }
 
-// ─── 组合选择器：出生地（可搜索列表，保留向后兼容） ─────────────────────────────
+// ─── 组合选择器：出生地（保留向后兼容） ─────────────────────────────
 
 interface ListPickerProps {
   options: string[];
@@ -381,13 +394,11 @@ interface ListPickerProps {
 }
 
 export function ListPicker({ options, value, onChange, placeholder }: ListPickerProps) {
-  // (kept for backward compat)
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const filtered = options.filter((o) => o.includes(search));
 
-  // 点击外部关闭
   useEffect(() => {
     if (!open) return;
     const handler = (e: MouseEvent) => {
@@ -402,7 +413,6 @@ export function ListPicker({ options, value, onChange, placeholder }: ListPicker
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* 触发按钮 */}
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -423,18 +433,16 @@ export function ListPicker({ options, value, onChange, placeholder }: ListPicker
         </svg>
       </button>
 
-        {/* 下拉列表（页内展开，不弹窗，向上展开） */}
-        {open && (
-          <div
-            className="absolute left-0 right-0 z-50 rounded-lg overflow-hidden animate-fade-in"
-            style={{
-              bottom: "calc(100% + 4px)",
-              background: "rgba(14,12,8,0.97)",
-              border: "1px solid rgba(200,168,75,0.35)",
-              boxShadow: "0 -8px 32px rgba(0,0,0,0.6)",
-            }}
+      {open && (
+        <div
+          className="absolute left-0 right-0 z-50 rounded-lg overflow-hidden animate-fade-in"
+          style={{
+            bottom: "calc(100% + 4px)",
+            background: "rgba(14,12,8,0.97)",
+            border: "1px solid rgba(200,168,75,0.35)",
+            boxShadow: "0 -8px 32px rgba(0,0,0,0.6)",
+          }}
         >
-          {/* 搜索框 */}
           <div className="px-3 py-2" style={{ borderBottom: "1px solid rgba(200,168,75,0.15)" }}>
             <input
               type="text"
@@ -446,7 +454,6 @@ export function ListPicker({ options, value, onChange, placeholder }: ListPicker
               autoFocus
             />
           </div>
-          {/* 列表 */}
           <div className="overflow-y-auto" style={{ maxHeight: "200px" }}>
             {filtered.length === 0 ? (
               <div className="px-3 py-3 text-xs text-center" style={{ color: "rgba(200,168,75,0.4)" }}>无匹配结果</div>

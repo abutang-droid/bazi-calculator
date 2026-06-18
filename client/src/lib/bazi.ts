@@ -379,11 +379,11 @@ function generateMingLiSummary(
 
   // 日主五行性格库
   const personalityBase: Record<string, string> = {
-    '木': '木日主天生仁善，具有强烈的展开欲与上进心，内心充满创造力与弹性。为人正直、重义气，对事业有执着与将心比心的赤诚感。然而木性有时易子定主观，遇到逃退时内心容易较为屈调。',
-    '火': '火日主热情活泼，思维敏锐且具有感染力，容易吸引他人目光。表达欲强，善于社交，对美好事物充满激情。但火性易山峰迅速降落，如不加以沉淀，小心过于冲动行事。',
-    '土': '土日主安静实干，为人忠厚、包容力强，具有天生的信任感与责任心。做事踏实、不急不躁，善于统笹全局。不足之处在于有时过于守成，面对变化时决断力稍弱。',
+    '木': '木日主天生仁善，具有强烈的开拓欲与上进心，内心充满创造力与弹性。为人正直、重义气，对事业有执着与将心比心的赤诚感。然而木性有时易固守主观，遇到退让时内心容易较为曲折。',
+    '火': '火日主热情活泼，思维敏锐且具有感染力，容易吸引他人目光。表达欲强，善于社交，对美好事物充满激情。但火性易情绪迅速降落，如不加以沉淀，小心过于冲动行事。',
+    '土': '土日主安静实干，为人忠厚、包容力强，具有天生的信任感与责任心。做事踏实、不急不躁，善于统筹全局。不足之处在于有时过于守成，面对变化时决断力稍弱。',
     '金': '金日主意志坚定，执行力强，做事雷厉风行、求精求全。为人直接、重竞争，具有强烈的自尊心与原则性。需要注意的是，金性过刚则易折，学会柔中带刚方能走得更远。',
-    '水': '水日主聪慧机智，适应力极强，善于审时度势。内心丰富、想象力层次丰富，具有天生的直觉与感知力。不足之处在于有时过于多虑，小心优柔寺机而失去主动性。',
+    '水': '水日主聪慧机智，适应力极强，善于审时度势。内心丰富、想象力层次丰富，具有天生的直觉与感知力。不足之处在于有时过于多虑，小心优犹豫豫而失去主动性。',
   };
 
   // 身强弱修正语
@@ -397,13 +397,13 @@ function generateMingLiSummary(
   const careerMap: Record<string, Record<string, string>> = {
     '木': {
       '身强': '木日身强者适合独立创业或主导管理，教育、法律、文化创意类行业尤为适合。喜用神得力之年事业发展迅速，建议投资自身技能提升。',
-      '身中': '木日身中者小心平衡发展，教育、媒体、公益、设计类行业均可考虑。建议建立稳定的人脉资源，合作共赢效果佳。',
-      '身弱': '木日身弱者适合在有组织支撑的环境中发展，建议从事小教育、辅助类工作。少独个创业，多借力平台和团队。',
+      '身中': '木日身中者注重平衡发展，教育、媒体、公益、设计类行业均可考虑。建议建立稳定的人脉资源，合作共赢效果佳。',
+      '身弱': '木日身弱者适合在有组织支撑的环境中发展，建议从事小范围教育、辅助类工作。少独个创业，多借力平台和团队。',
     },
     '火': {
-      '身强': '火日身强者适合于演艺、传媒、市场营销、公共关系等展现型行业。领导力强，适合担任高曝光度职位，事业高峰期将带来就业局面大幅扩展。',
+      '身强': '火日身强者适合于演艺、传媒、市场营销、公共关系等展现型行业。领导力强，适合担任高曝光度职位，事业高峰期将带来事业局面大幅扩展。',
       '身中': '火日身中者在娱乐、媒体、餐饮、旅游等行业均可发展。建议建立个人品牌，利用社交影响力拓展事业版图。',
-      '身弱': '火日身弱者建议选择较为稳定的服务行业，避免过度曝光带来的压力。内容创作、广告设计等幼儿岗位小而精的方向可考虑。',
+      '身弱': '火日身弱者建议选择较为稳定的服务行业，避免过度曝光带来的压力。内容创作、广告设计等适合岗位小而精的方向可考虑。',
     },
     '土': {
       '身强': '土日身强者适合房地产、金融、建筑、农业等与土地相关的行业。管理能力出众，适合担任中高层管理职位，事业发展将带来可观的物质回报。',
@@ -411,7 +411,7 @@ function generateMingLiSummary(
       '身弱': '土日身弱者适合在大机构内从事行政或后勤工作，避免过度负责带来的压力。建议将精力集中在少数几个小目标上逐步稳定。',
     },
     '金': {
-      '身强': '金日身强者适合金融投资、法律、军事、工程技术等需要決断力的行业。具有天生的领导气质，建议尽早建立自己的专业小圆地。',
+      '身强': '金日身强者适合金融投资、法律、军事、工程技术等需要决断力的行业。具有天生的领导气质，建议尽早建立自己的专业地盘。',
       '身中': '金日身中者在机械制造、工程、会计、媒体等行业均可发展。建议利用执行力强的优势，将想法切实落地。',
       '身弱': '金日身弱者适合在有规则、有保障的环境中工作，如公务员、会计、质检等。避免过度冒险，稳健第一。',
     },
@@ -425,7 +425,7 @@ function generateMingLiSummary(
   // 感情倾向库
   const relationshipMap: Record<string, Record<string, string>> = {
     '木': {
-      '身强': '感情上主动且直接，对伴侣充满保护欲与责任心。身强木日有时过于强势，建议学会尊重伴侣的意愿与边界。喜用神${favStr}得力时，感情运将有较大突破。',
+      '身强': '感情上主动且直接，对伴侣充满保护欲与责任心。身强木日有时过于强势，建议学会尊重伴侣的意愿与边界。喜用神为${favStr}得力时，感情运将有较大突破。',
       '身中': '感情温和而稳定，对伴侣忠诚且具包容心。建议多与伴侣分享内心感受，避免将工作压力带入感情。',
       '身弱': '感情上需要对方的理解与支持，建议选择能够给予安全感的伴侣。小心过度依赖或过度付出而忘记自我。',
     },
@@ -440,7 +440,7 @@ function generateMingLiSummary(
       '身弱': '感情上希望得到对方的安慰与支持，建议选择强大、包容的伴侣。小心在感情中过于负面思考。',
     },
     '金': {
-      '身强': '感情上直接且具原则性，不岑就不起。身强金日在感情中容易过于强势，建议学会表达柔性的一面。喜用神得力时感情运将得到改善。',
+      '身强': '感情上直接且具原则性，认就不认。身强金日在感情中容易过于强势，建议学会表达柔性的一面。喜用神得力时感情运将得到改善。',
       '身中': '感情中充满责任心与保护欲，对伴侣忠诚且可靠。建议在感情中多一些贴心与温柔，避免过于理性化。',
       '身弱': '感情上需要对方的包容与理解，建议选择成熟稳定的伴侣。小心因完美主义而对感情要求过高。',
     },
@@ -462,7 +462,7 @@ function generateMingLiSummary(
   return {
     overview: `命主${gender === 'male' ? '为男' : '为女'}，日主天干为${riZhu}（${wx}行），${strengthMod[strengthKey] ?? ''}喜用神为${favStr}，忌神为${unfavStr}。`,
     personality: personalityBase[wx] ?? `${wx}日主天干，性格内外兼备，具有天生的平衡感。`,
-    career: careerMap[wx]?.[strengthKey] ?? `${wx}日主小心平衡发展，建议建立稳定的事业基础。`,
+    career: careerMap[wx]?.[strengthKey] ?? `${wx}日主注重平衡发展，建议建立稳定的事业基础。`,
     relationship: relationshipMap[wx]?.[strengthKey] ?? `${wx}日主感情中充满责任心，对伴侣忠诚且包容。`,
     fortune,
   };
@@ -567,8 +567,10 @@ const EQUATION_OF_TIME: number[] = [
  * @param month 月（1-12）
  * @param day 日（1-31）
  */
-function getEquationOfTime(month: number, day: number): number {
-  const DAYS_IN_MONTH = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function getEquationOfTime(month: number, day: number, year?: number): number {
+  // 判断闰年：能被4整除但不能被100整除，或能被400整除
+  const isLeap = year !== undefined && (year % 4 === 0 && year % 100 !== 0 || year % 400 === 0);
+  const DAYS_IN_MONTH = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   let dayOfYear = 0;
   for (let m = 1; m < month; m++) dayOfYear += DAYS_IN_MONTH[m];
   dayOfYear += day - 1; // 0-indexed
@@ -585,14 +587,15 @@ function applyTrueSolarTime(
   lng: number | undefined,
   timezone: string | undefined,
   month?: number,
-  day?: number
+  day?: number,
+  year?: number
 ): { hour: number; minute: number; dayOffset: number } {
   if (lng === undefined) return { hour, minute, dayOffset: 0 };
   // 解析时区偏移（如 '+8' 表示 UTC+8，对应经度 120°）
   const tzOffset = timezone ? parseFloat(timezone) : 8;
   const stdLng = tzOffset * 15; // 标准时区经度
   const lonOffset = (lng - stdLng) * 4; // 经度偏移（分钟）
-  const eot = (month !== undefined && day !== undefined) ? getEquationOfTime(month, day) : 0;
+  const eot = (month !== undefined && day !== undefined) ? getEquationOfTime(month, day, year) : 0;
   const diffMinutes = Math.round(lonOffset + eot); // 经度偏移 + 均时差
   let totalMinutes = hour * 60 + minute + diffMinutes;
   let dayOffset = 0;
@@ -610,10 +613,10 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
   let trueSolarNote = '';
   let trueSolarOffset: number | undefined;
   if (lng !== undefined) {
-    const tst = applyTrueSolarTime(hour, minute, lng, timezone, month, day);
+    const tst = applyTrueSolarTime(hour, minute, lng, timezone, month, day, year);
     const tzOffset = timezone ? parseFloat(timezone) : 8;
     const stdLng = tzOffset * 15;
-    const eot = getEquationOfTime(month, day);
+    const eot = getEquationOfTime(month, day, year);
     trueSolarOffset = Math.round((lng - stdLng) * 4 + eot); // 经度偏移 + 均时差
     if (tst.hour !== hour || tst.minute !== minute) {
       trueSolarNote = `（真太阳时 ${String(tst.hour).padStart(2,'0')}:${String(tst.minute).padStart(2,'0')}）`;
@@ -893,8 +896,23 @@ export function getTodayPillar(date: Date = new Date()): { gan: string; zhi: str
   return { gan: TIAN_GAN[ganIdx], zhi: DI_ZHI[zhiIdx] };
 }
 
+/** 简易 hash：将任意字符串映射为 [0, 1) 的伪随机数 */
+function seededRandom(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h) / 0x80000000;
+}
+
+/** 根据日期生成固定种子字符串 */
+function dateSeed(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
 /** 计算今日运势 */
 export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date()): DailyFortune {
+  const seed = dateSeed(date);
   const { gan: todayGan, zhi: todayZhi } = getTodayPillar(date);
   const todayWx = WU_XING_MAP[todayGan] ?? '土';
   const todayZhiWx = BRANCH_WU_XING[todayZhi] ?? '土';
@@ -906,20 +924,21 @@ export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date
   const favSet = new Set(result.favorable);
   const unfavSet = new Set(result.unfavorable);
 
-  /** 单个五行对命主的影响分（0-100） */
-  function wxScore(wx: string): number {
-    if (favSet.has(wx)) return 85 + Math.random() * 10;   // 喜用神
-    if (unfavSet.has(wx)) return 20 + Math.random() * 15; // 忌神
-    if (SHENG[wx] === riZhuWx) return 75 + Math.random() * 10; // 生日主
-    if (SHENG[riZhuWx] === wx) return 70 + Math.random() * 10; // 日主生之（泄气）
-    if (KE[wx] === riZhuWx) return 25 + Math.random() * 15;    // 克日主
-    if (KE[riZhuWx] === wx) return 60 + Math.random() * 10;    // 日主克之
-    return 55 + Math.random() * 15; // 比和
+  /** 单个五行对命主的影响分（0-100）— 基于日期 hash 确定性计算 */
+  function wxScore(wx: string, salt: number): number {
+    const s = `${seed}-${wx}-${salt}`;
+    if (favSet.has(wx)) return 85 + seededRandom(s) * 10;
+    if (unfavSet.has(wx)) return 20 + seededRandom(s) * 15;
+    if (SHENG[wx] === riZhuWx) return 75 + seededRandom(s) * 10;
+    if (SHENG[riZhuWx] === wx) return 70 + seededRandom(s) * 10;
+    if (KE[wx] === riZhuWx) return 25 + seededRandom(s) * 15;
+    if (KE[riZhuWx] === wx) return 60 + seededRandom(s) * 10;
+    return 55 + seededRandom(s) * 15;
   }
 
   // 天干分（权重0.6）+ 地支分（权重0.4）
-  const ganS = wxScore(todayWx);
-  const zhiS = wxScore(todayZhiWx);
+  const ganS = wxScore(todayWx, 0);
+  const zhiS = wxScore(todayZhiWx, 1);
   const base = Math.round(ganS * 0.6 + zhiS * 0.4);
 
   // 地支六合/六冲调整
@@ -938,9 +957,10 @@ export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date
     overallScore >= 50 ? '平'   :
     overallScore >= 35 ? '小凶' : '凶';
 
-  // 各维度得分（在综合分基础上加小幅随机偏差）
-  function dimScore(offset: number): number {
-    return Math.min(100, Math.max(10, Math.round(overallScore + offset + (Math.random() - 0.5) * 14)));
+  // 各维度得分（在综合分基础上加小幅确定性偏差）
+  function dimScore(offset: number, salt: number): number {
+    const s = seededRandom(`${seed}-dim-${salt}`);
+    return Math.min(100, Math.max(10, Math.round(overallScore + offset + (s - 0.5) * 14)));
   }
 
   // 维度提示库
@@ -973,10 +993,10 @@ export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date
     凶:   '身体较弱，多休息，注意饮食清淡。',
   };
 
-  const careerScore = dimScore(+3);
-  const wealthScore = dimScore(-2);
-  const loveScore   = dimScore(+1);
-  const healthScore = dimScore(-1);
+  const careerScore = dimScore(+3, 0);
+  const wealthScore = dimScore(-2, 1);
+  const loveScore   = dimScore(+1, 2);
+  const healthScore = dimScore(-1, 3);
 
   const getLabel = (s: number) =>
     s >= 85 ? '大吉' : s >= 70 ? '吉' : s >= 50 ? '平' : s >= 35 ? '小凶' : '凶';
@@ -1013,7 +1033,7 @@ export function calcDailyFortune(result: SingleBaziResult, date: Date = new Date
     凶:   ['今日运势低迷，以守为攻，蓄势待发。', '逆境之日，修身养性，等待转机。'],
   };
   const tips = overallTipMap[overallLabel] ?? ['今日运势平稳，保持平常心。'];
-  const overallTip = tips[Math.floor(Math.random() * tips.length)];
+  const overallTip = tips[Math.floor(seededRandom(`${seed}-tip`) * tips.length)];
 
   return {
     date: dateStr,

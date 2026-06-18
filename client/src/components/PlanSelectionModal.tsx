@@ -93,7 +93,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
 
         {/* 副标题 */}
         <p className="px-6 pb-4 text-xs" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>
-          选择一个方案，获取完整的 AI 命理解读
+          选择一个方案，获取完整命理解读报告
         </p>
 
         {/* 分隔线 */}

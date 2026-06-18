@@ -8,7 +8,7 @@ export * from "./_core/errors";
 
 // ─── 付费方案类型 ─────────────────────────────────────────────────────────────
 
-export type PlanType = "report" | "standard" | "premium";
+export type PlanType = "basic" | "advanced" | "premium";
 
 export interface PlanOption {
   type: PlanType;
@@ -25,41 +25,45 @@ export interface PlanOption {
 
 export const PLAN_OPTIONS: PlanOption[] = [
   {
-    type: "report",
-    name: "数字报告",
-    nameEn: "Digital Report",
+    type: "basic",
+    name: "OraSage 深度解读",
+    nameEn: "Deep Reading",
     price: "9.9",
     priceLabel: "$9.9",
-    description: "完整AI解读报告，PDF下载",
-    features: [ "AI深度解读报告（7章节）", "PDF下载" ],
-    disableFeatures: ["五行手串", "能量激活指南", "礼盒包装"],
+    description: "AI 深度命理解读报告",
+    features: [ "AI 深度解读报告（7章节）", "命盘详细分析", "流年大运推演", "PDF 下载" ],
     buttonLabel: "立即购买",
   },
   {
-    type: "standard",
-    name: "标准套装",
-    nameEn: "Standard Set",
+    type: "advanced",
+    name: "定制专属能量手串",
+    nameEn: "Energy Bracelet",
     price: "99",
     priceLabel: "$99",
-    description: "数字报告 + 五行手串（标准版）",
+    description: "根据五行定制专属手串",
     features: [
-      "AI深度解读报告（7章节）", "PDF下载",
-      "五行手串（标准版）", "能量激活指南",
+      "基础版全部功能",
+      "五行定制能量手串",
+      "专属能量激活指南",
+      "精美礼盒包装",
     ],
     buttonLabel: "立即购买",
     popular: true,
   },
   {
     type: "premium",
-    name: "礼盒套装",
-    nameEn: "Premium Set",
+    name: "定制终极能量礼盒",
+    nameEn: "Ultimate Kit",
     price: "299",
     priceLabel: "$299",
-    description: "数字报告 + 五行手串（礼盒版）+ 配件",
+    description: "全套命理能量礼盒",
     features: [
-      "AI深度解读报告（7章节）", "PDF下载",
-      "五行手串（礼盒版）", "能量激活指南",
-      "配件（石印章、檀香等）", "红木礼盒",
+      "进阶版全部功能",
+      "终极能量手串（礼盒版）",
+      "能量激活指南（精装）",
+      "专属命理顾问 1v1",
+      "石印章、檀香等配件",
+      "红木珍藏礼盒",
     ],
     buttonLabel: "立即购买",
   },

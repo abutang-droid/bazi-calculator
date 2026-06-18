@@ -210,15 +210,20 @@ const normalizeToolChoice = (
 };
 
 const resolveApiUrl = () =>
-  ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
+  ENV.deepseekApiKey
+    ? "https://api.deepseek.com/v1/chat/completions"
+    : ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
     ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
     : "https://forge.manus.im/v1/chat/completions";
 
 const assertApiKey = () => {
+  if (ENV.deepseekApiKey) return;
   if (!ENV.forgeApiKey) {
     throw new Error("OPENAI_API_KEY is not configured");
   }
 };
+
+const resolveApiKey = () => ENV.deepseekApiKey || ENV.forgeApiKey;
 
 const normalizeResponseFormat = ({
   responseFormat,
@@ -296,9 +301,10 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.tool_choice = normalizedToolChoice;
   }
 
-  payload.max_tokens = 32768
-  payload.thinking = {
-    "budget_tokens": 128
+  payload.max_tokens = 32768;
+  // DeepSeek 模型
+  if (ENV.deepseekApiKey) {
+    payload.model = "deepseek-v4-flash";
   }
 
   const normalizedResponseFormat = normalizeResponseFormat({
@@ -316,7 +322,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${ENV.forgeApiKey}`,
+      authorization: `Bearer ${resolveApiKey()}`,
     },
     body: JSON.stringify(payload),
   });
