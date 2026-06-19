@@ -157,6 +157,7 @@ const BORDER_CLR = "rgba(217,164,65,0.2)"; // 通用边框
 
 // 抑制未使用警告
 void SANS_F; void BG_PAGE;
+void SingleResultBodyPreview; void PaywallOverlay;
 
 // ── 五行雷达图（SVG五边形） ──────────────────────────────────────────────────────
 function WuXingRadar({
