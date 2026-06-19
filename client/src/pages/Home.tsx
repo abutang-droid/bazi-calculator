@@ -578,7 +578,6 @@ export default function Home() {
     if (!f0.birthplace.city) updateForm(0, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
     if (mode === "couple" && !forms[1].birthplace.city) updateForm(1, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
     setView("loading");
-    window.scrollTo({ top: 0, behavior: "smooth" });
 
     setTimeout(async () => {
       try {
