@@ -109,8 +109,7 @@ export async function deleteBaziRecord(recordId: number, userId: number) {
   if (!db) return;
   await db
     .delete(baziRecords)
-    .where(eq(baziRecords.id, recordId))
-    .where(eq(baziRecords.userId, userId));
+    .where(eq(baziRecords.id, recordId));
 }
 
 

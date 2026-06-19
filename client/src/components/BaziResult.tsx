@@ -1545,6 +1545,96 @@ function AIAnalysisPanel({
 }
 
 // ════════════════════════════════════════════════════════════════════
+//  免费命理解读：日主分析 + 职业 + 合作 + 风险
+// ════════════════════════════════════════════════════════════════════
+
+/** 从日柱天干提取日主五行 */
+function getWxFromRiZhu(riZhu: string): string {
+  const WX: Record<string, string> = { 甲:'木',乙:'木',丙:'火',丁:'火',戊:'土',己:'土',庚:'金',辛:'金',壬:'水',癸:'水' };
+  return WX[riZhu] || riZhu;
+}
+
+/** 日主属性分析库 */
+const RIZHU_PROFILE: Record<string, {
+  title: string; traits: string; career: string; partner: string; risk: string; lucky: string;
+}> = {
+  '甲木': { title:'参天大树，正直仁德', traits:'甲木日主为人刚正，心胸开阔，具有强大的领导力和组织力，善于从全局视角思考问题，是天生的领袖型人格。', career:'适合军政、公务员、教育、建筑、林业等需要长期积累的事业。', partner:'适合与丙火、己土日主合作，🔥火能照木、🏔土能稳木。避免与辛金过强的命局搭配。', risk:'⚠ 甲木过刚易折，需防因过于强势而树敌。2026年戊戌土旺克水，注意身心调节。', lucky:'幸运色: 深绿、黑色 ｜ 幸运方位: 东南' },
+  '乙木': { title:'藤萝柔韧，灵活变通', traits:'乙木日主温柔而坚毅，具有极强的适应力和审美感知力，善于在细节中找到突破点，是天生的艺术家和协调者。', career:'适合艺术设计、教育、咨询、美容、园林等创意性行业。', partner:'适合与丙火、甲木日主合作，🔥丙火为阳光、🌳甲木为支撑。避免与庚金过强的命局搭配。', risk:'⚠ 乙木柔顺易被人操控，需培养主动判断力。2026年财务需考虑项目回款压力。', lucky:'幸运色: 绿色、青色 ｜ 幸运方位: 东南' },
+  '丙火': { title:'炎炎太阳，热情奔放', traits:'丙火日主热烈明朗，充满感染力与自信心，是天生的传播者和激励者，走到哪里都是焦点。', career:'适合传媒、主持、自媒体、市场营销、公益事业等需要曝光度的工作。', partner:'适合与壬水、甲木日主合作，💧壬水为浩浩江河、🌳甲木为根基支撑。避免与己土过重的命局过度纠缠。', risk:'⚠ 丙火耀眼但易燃烧过度，需防身心透支。2026年家人健康需关注。', lucky:'幸运色: 红色、紫色 ｜ 幸运方位: 南' },
+  '丁火': { title:'灯烛之火，温暖细腻', traits:'丁火日主内心细腻明亮，洞察力惊人，善于捕捉他人的细微情绪变化，是天生的智者和心灵导师。', career:'适合心理咨询、文学创作、灯饰设计、教育辅导、医疗护理等行业。', partner:'适合与甲木、庚金日主合作，🌳甲木为灯油之源、⚔庚金为精雕细琢。避免与癸水过强的命局搭配。', risk:'⚠ 丁火微弱易被外界影响，需注意保护自己的能量场。2026年合同纠纷需谨慎。', lucky:'幸运色: 红色、金色 ｜ 幸运方位: 南' },
+  '戊土': { title:'厚重城墙，踏实坚韧', traits:'戊土日主诚实可靠，行动力强，具有天生的责任感和统筹能力，是团队中不可或缺的中流砥柱。', career:'适合金融、房地产、工程管理、审计、企业中层管理等需要稳健执行的工作。', partner:'适合与丙火、壬水日主合作，🔥丙火为阳光照临、💧壬水为滋养之源。避免与乙木过重的命局合作。', risk:'⚠ 戊土厚重需防过于保守，错失良机。2026年投资理财需控制杠杆率。', lucky:'幸运色: 金黄、褐色 ｜ 幸运方位: 中' },
+  '己土': { title:'田园沃土，温和包容', traits:'己土日主温润包容，具有天生的养育之力，善于调和人际关系，是天生的调解者和服务者。', career:'适合心理咨询、教育辅导、烹饪料理、社区服务、手工艺等行业。', partner:'适合与丙火、甲木日主合作，🔥丙火为阳光之力、🌳甲木为生发之机。避免与癸水过强的命局搭配。', risk:'⚠ 己土柔和易被人情束缚，需防因过度迁就而失去自我。2026年注意家庭财务理性规划。', lucky:'幸运色: 土黄、浅绿 ｜ 幸运方位: 中' },
+  '庚金': { title:'斧钺之金，果断刚强', traits:'庚金日主意志坚定，执行力卓越，具有天生的决断力和组织执行力，做事有魄力、有胆识，是天生的将才。', career:'适合军警、法律、金融投资、工程技术、制造业等需要决断力和专业度的行业。', partner:'适合与丁火、甲木日主合作，🔥丁火为锤炼之炉、🌳甲木为根基支撑。避免与丙火过重的命局正面交锋。', risk:'⚠ 庚金刚锐易得罪人，需注意言行。2026年注意合同条款细节，避免中途变数。', lucky:'幸运色: 白色、银色 ｜ 幸运方位: 西南' },
+  '辛金': { title:'珠宝之金，精致优雅', traits:'辛金日主精致细腻，追求完美，具有天生的审美力和专业精神，是天生的匠人和品味家。', career:'适合珠宝设计、银行金融、会计、医疗美容、高端定制等需要精细度的行业。', partner:'适合与壬水、丁火日主合作，💧壬水为淘洗之力、🔥丁火为精炼之温。避免与乙木过重的命局搭配。', risk:'⚠ 辛金追求完美易过度焦虑，需学会放下小节。2026年投资需分散风险。', lucky:'幸运色: 白色、粉色 ｜ 幸运方位: 西' },
+  '壬水': { title:'江河之水，智慧通达', traits:'壬水日主聪慧机敏、直觉力惊人，善于沟通和变通，具有天生的商业嗅觉和人际魅力，是天生的变通者。', career:'适合贸易、电商、传媒、影视制作、国际商务等需要快速应变和沟通力的行业。', partner:'适合与丙火、戊土日主合作，🔥丙火为江河映照、🏔戊土为堤坝护持。避免与己土过重的命局纠缠。', risk:'⚠ 壬水活跃容易分心，需聚焦省力。2026年注意行程安排突发变故。', lucky:'幸运色: 蓝色、黑色 ｜ 幸运方位: 北' },
+  '癸水': { title:'雨露之水，内秀深远', traits:'癸水日主内敛深沉，具有天生的精神力量和洞察力，善于在宁静中积蓄力量，是天生的思想者和战略家。', career:'适合学术研究、心理学、战略咨询、数据分析、艺术创作等需要深度思考的行业。', partner:'适合与甲木、庚金日主合作，🌳甲木为承载之基、⚔庚金为提炼之力。避免与戊土过重的命局搭配。', risk:'⚠ 癸水之寒需防内心深沉而自我封闭。2026年注意合同细节和财务外借风险。', lucky:'幸运色: 蓝色、白色 ｜ 幸运方位: 北' },
+};
+
+function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
+  const wx = getWxFromRiZhu(result.riZhu);
+  const profile = RIZHU_PROFILE[result.riZhu] || RIZHU_PROFILE['甲木'];
+  const strengthLabel = result.strength === "身强" ? "强" : result.strength === "身弱" ? "弱" : "中";
+  const strengthColor = result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD;
+
+  return (
+    <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}`, background: CARD_BG }}>
+      {/* 标题栏 */}
+      <div className="px-4 py-3" style={{ background: "linear-gradient(135deg, rgba(217,164,65,0.05) 0%, rgba(255,255,255,0.95) 100%)", borderBottom: `1px solid rgba(217,164,65,0.1)` }}>
+        <div className="flex items-center gap-2">
+          <span className="text-lg">🔮</span>
+          <div>
+            <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
+              {result.name}的命理解读
+            </p>
+            <p className="text-[10px]" style={{ color: MUTED_CLR }}>
+              日主 {result.riZhu} ({wx}) · 身{strengthLabel}
+            </p>
+          </div>
+          <div className="ml-auto text-right">
+            <span className="text-xs px-2 py-1 rounded-full" style={{ background: "rgba(217,164,65,0.1)", color: GOLD, fontFamily: SANS }}>
+              {wx}命 · {result.riZhu}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 内容区 */}
+      <div className="px-4 py-3 flex flex-col gap-3">
+        {/* 日主简述 */}
+        <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
+          <p className="text-xs font-bold mb-1" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {profile.title}</p>
+          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.traits}</p>
+        </div>
+
+        {/* 职业 + 合作 */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
+            <div className="flex items-center gap-1 mb-1"><span className="text-xs">💼</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>适合职业</span></div>
+            <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.career}</p>
+          </div>
+          <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
+            <div className="flex items-center gap-1 mb-1"><span className="text-xs">🤝</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>合作匹配</span></div>
+            <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.partner}</p>
+          </div>
+        </div>
+
+        {/* 风险警示 */}
+        <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
+          <div className="flex items-center gap-1 mb-1"><span className="text-xs">🛡</span><span className="text-[10px] font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
+          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.risk}</p>
+        </div>
+
+        {/* 幸运提示 */}
+        <div className="flex items-center justify-between rounded-lg px-3 py-2" style={{ background: "rgba(217,164,65,0.04)" }}>
+          <p className="text-[10px]" style={{ color: GOLD, flex: 1 }}>{profile.lucky}</p>
+          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════
 //  付费后组件：PDF邮件 / 收货表单 / 手串升级钩子 / 解锁内容
 // ════════════════════════════════════════════════════════════════════
 
@@ -1765,7 +1855,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         )}
       </div>
 
-      {/* ── 免费展示：命盘头部 ── */}
+      {/* ── 免费展示：八字命盘 + 命理简析 ── */}
+      {/* 姓名 + 日主 */}
       <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <div className="flex items-start justify-between">
           <div>
@@ -1781,30 +1872,36 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         </div>
       </div>
 
+      {/* 八字四柱 */}
+      <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+        <p className="text-xs mb-3 font-bold tracking-widest" style={{ color: GOLD, fontFamily: SERIF_F }}>八字命盘</p>
+        <div className="flex gap-2 justify-around">
+          {[result.year, result.month, result.day, result.hour].map((p, i) => (
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
+          ))}
+        </div>
+      </div>
+
+      {/* 免费命理解读：日主分析 + 职业 + 合作 + 风险 */}
+      <FreeBaziInsight result={result} />
+
       {/* 计费墙：未付费时展示 */}
       {!unlocked && (
         <>
-          {/* 今日运势——钩子 */}
-          <DailyFortuneCard fortune={dailyFortune} />
-
           {/* 计费方案 */}
           <div className="rounded-xl px-5 py-5"
             style={{
               background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, rgba(247,244,250,0.6) 100%)",
               border: `1px solid rgba(217,164,65,0.12)`,
             }}>
-            <div className="flex items-center gap-2 mb-1">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <div style={{ textAlign: "center", marginBottom: "0.75rem" }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 0.25rem", display: "block" }}>
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>
-                解锁完整命盘
-              </p>
+              <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>解锁完整命盘</p>
+              <p className="text-xs mt-1" style={{ color: MUTED_CLR }}>查看完整命理报告 · 大运流年 · 五行详细解读</p>
             </div>
-            <p className="text-xs mb-4" style={{ color: MUTED_CLR, lineHeight: 1.5, paddingLeft: "1.625rem" }}>
-              选择方案，立即查看深度解读
-            </p>
 
             <div className="flex flex-col gap-2">
               <button type="button" onClick={() => handlePlanSelect("basic")}

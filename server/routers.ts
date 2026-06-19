@@ -3,7 +3,9 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord } from "./db";
+import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord, getDb } from "./db";
+import { purchases, baziReports } from "../drizzle/schema";
+import { eq, desc } from "drizzle-orm";
 import { invokeLLM } from "./_core/llm";
 import { PLAN_OPTIONS } from "@shared/types";
 
@@ -365,7 +367,7 @@ export const appRouter = router({
           .from(baziReports)
           .where(eq(baziReports.userId, ctx.user.id))
           .orderBy(desc(baziReports.createdAt))
-          .limit(input.limit ?? 20);
+          .limit(input?.limit ?? 20);
       }),
 
     /** 生成 PDF 报告（需登录，且已完成购买） */
