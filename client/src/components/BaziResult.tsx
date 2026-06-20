@@ -913,20 +913,50 @@ function BaguaDecor({ size = 20, opacity = 0.35 }: { size?: number; opacity?: nu
   );
 }
 
-/** 装饰分隔线 */
+/** 装饰分隔线 — 杂志风格 */
 function GoldDivider() {
   return (
-    <div className="flex items-center justify-center gap-1.5">
-      {[0,1,2,3,4].map(i => (
-        <div key={i} style={{
-          width: i === 2 ? 18 : i === 1 || i === 3 ? 7 : 3,
-          height: 1,
-          background: i === 2 ? "rgba(200,168,75,0.7)" : "rgba(200,168,75,0.22)",
-        }} />
-      ))}
+    <div className="flex items-center justify-center gap-2">
+      <div style={{ flex: 1, maxWidth: 80, height: 1, background: "linear-gradient(90deg, transparent, rgba(200,168,75,0.3))" }} />
+      <svg width="16" height="16" viewBox="0 0 100 100" fill="none" style={{ opacity: 0.5 }}>
+        <circle cx="50" cy="50" r="46" stroke="rgba(200,168,75,0.6)" strokeWidth="2"/>
+        <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.15)" />
+        <circle cx="50" cy="28" r="4" fill="rgba(200,168,75,0.7)" />
+      </svg>
+      <div style={{ flex: 1, maxWidth: 80, height: 1, background: "linear-gradient(90deg, rgba(200,168,75,0.3), transparent)" }} />
     </div>
   );
 }
+
+// ─── 章节风格配置 ──────────────────────────────────────────────────────────────
+
+const CHAPTER_NUMERALS = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌'];
+
+/** 每章节的配色与图标 */
+const SECTION_STYLE_MAP: Record<string, {
+  numeralColor: string; bg: string; border: string; accent: string; dotColor: string;
+}> = {
+  total:     { numeralColor: 'rgba(217,164,65,0.10)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.04) 0%, transparent 100%)', border: 'rgba(217,164,65,0.12)', accent: '#D9A441', dotColor: '#D9A441' },
+  character: { numeralColor: 'rgba(74,180,120,0.09)',  bg: 'linear-gradient(180deg, rgba(74,180,120,0.04) 0%, transparent 100%)', border: 'rgba(74,180,120,0.14)', accent: '#4AB478', dotColor: '#4AB478' },
+  career:    { numeralColor: 'rgba(180,140,60,0.10)',  bg: 'linear-gradient(180deg, rgba(180,140,60,0.04) 0%, transparent 100%)', border: 'rgba(180,140,60,0.16)', accent: '#B48C3C', dotColor: '#B48C3C' },
+  relation:  { numeralColor: 'rgba(200,80,100,0.08)',  bg: 'linear-gradient(180deg, rgba(200,80,100,0.03) 0%, transparent 100%)', border: 'rgba(200,80,100,0.13)', accent: '#C85064', dotColor: '#C85064' },
+  health:    { numeralColor: 'rgba(60,160,200,0.09)',  bg: 'linear-gradient(180deg, rgba(60,160,200,0.04) 0%, transparent 100%)', border: 'rgba(60,160,200,0.14)', accent: '#3CA0C8', dotColor: '#3CA0C8' },
+  fortune:   { numeralColor: 'rgba(160,100,200,0.09)', bg: 'linear-gradient(180deg, rgba(160,100,200,0.04) 0%, transparent 100%)', border: 'rgba(160,100,200,0.14)', accent: '#A064C8', dotColor: '#A064C8' },
+  summary:   { numeralColor: 'rgba(217,164,65,0.10)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.04) 0%, transparent 100%)', border: 'rgba(217,164,65,0.12)', accent: '#D9A441', dotColor: '#D9A441' },
+};
+
+function getSectionStyle(title: string) {
+  const t = title;
+  if (t.includes("总览") || t.includes("总评") || t.includes("缘分")) return SECTION_STYLE_MAP.total;
+  if (t.includes("性格") || t.includes("天赋") || t.includes("互动")) return SECTION_STYLE_MAP.character;
+  if (t.includes("事业") || t.includes("财富")) return SECTION_STYLE_MAP.career;
+  if (t.includes("感情") || t.includes("关系") || t.includes("婚姻")) return SECTION_STYLE_MAP.relation;
+  if (t.includes("健康") || t.includes("能量") || t.includes("五行")) return SECTION_STYLE_MAP.health;
+  if (t.includes("大运") || t.includes("指引") || t.includes("建议") || t.includes("功课")) return SECTION_STYLE_MAP.fortune;
+  if (t.includes("一句话") || t.includes("总结")) return SECTION_STYLE_MAP.summary;
+  return SECTION_STYLE_MAP.total;
+}
+
 // ─── 章节图标映射 ────────────────────────────────────────────────────────────────
 
 const SECTION_ICONS: Record<string, React.ReactElement> = {
@@ -1022,7 +1052,7 @@ function extractQuote(content: string): string {
   return "";
 }
 
-/** 单节折叠卡片 — 视觉升级版 */
+/** 杂志风章节卡片 — 像一个翻开的书本对页 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
   G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast,
@@ -1041,202 +1071,217 @@ function SectionCard({
 }) {
   const keywords = extractKeywords(content);
   const quote = extractQuote(content);
-
-  const sectionAccents = [
-    "rgba(217,164,65,0.1)",
-    "rgba(100,160,200,0.08)",
-    "rgba(180,140,60,0.10)",
-    "rgba(200,80,100,0.07)",
-    "rgba(80,180,120,0.07)",
-    "rgba(160,100,200,0.07)",
-    "rgba(217,164,65,0.08)",
-  ];
-  const accentBg = sectionAccents[index % sectionAccents.length];
+  const style = getSectionStyle(title);
+  const numeral = CHAPTER_NUMERALS[index] || String(index + 1);
 
   return (
-    <div style={{ borderBottom: isLast ? "none" : `1px solid ${G_FAINT}`, transition: "background 0.3s ease" }}>
-      {/* 节标题栏 */}
+    <div style={{
+      borderBottom: isLast ? "none" : `1px solid ${style.border}`,
+      transition: "all 0.3s ease",
+      position: "relative",
+    }}>
+      {/* 展开时的背景光晕 */}
+      {isOpen && (
+        <div style={{
+          position: "absolute", inset: 0,
+          background: style.bg,
+          pointerEvents: "none",
+        }} />
+      )}
+
+      {/* 节标题栏 — 杂志章标题风格 */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-center gap-3 px-4 py-3.5 transition-all duration-200 active:scale-[0.99]"
-        style={{
-          background: isOpen
-            ? `linear-gradient(90deg, ${accentBg} 0%, rgba(200,168,75,0.03) 60%, transparent 100%)`
-            : "transparent",
-          textAlign: "left",
-        }}
+        className="w-full flex items-start gap-4 px-5 py-5 transition-all duration-200 active:scale-[0.99]"
+        style={{ textAlign: "left", position: "relative", zIndex: 1 }}
       >
-        {/* 序号圆圈 */}
-        <span
-          style={{
-            flexShrink: 0,
-            width: 22,
-            height: 22,
-            borderRadius: "50%",
-            border: `1px solid ${isOpen ? G_MID : G_FAINT}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "0.6rem",
-            color: isOpen ? G_MID : "rgba(217,164,65,0.35)",
-            fontFamily: SERIF,
-            background: isOpen ? "rgba(217,164,65,0.08)" : "transparent",
-            transition: "all 0.25s",
-            boxShadow: isOpen ? `0 0 8px rgba(217,164,65,0.2)` : "none",
-          }}
-        >
-          {index + 1}
-        </span>
-        {/* 图标 */}
-        <span style={{ color: isOpen ? G_MID : "rgba(93,89,115,0.7)", flexShrink: 0, transition: "color 0.2s" }}>
-          {getSectionIcon(title)}
-        </span>
-        {/* 标题 + 关键词标签 */}
-        <div className="flex flex-col gap-1" style={{ flex: 1, minWidth: 0 }}>
-          <span
-            style={{
-              fontFamily: SERIF,
-              fontSize: "0.8125rem",
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              color: isOpen ? "rgba(240,208,128,0.95)" : G_DIM,
-              transition: "color 0.2s",
-            }}
-          >
-            {title}
+        {/* 章序号大写（如 壹 / 贰 / 叁） */}
+        <div style={{
+          flexShrink: 0,
+          width: 44,
+          height: 44,
+          borderRadius: "50%",
+          background: style.numeralColor,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "all 0.3s",
+          boxShadow: isOpen ? `0 0 12px ${style.dotColor}22, inset 0 0 8px ${style.dotColor}11` : "none",
+        }}>
+          <span style={{
+            fontSize: "1rem",
+            fontWeight: 700,
+            color: isOpen ? style.accent : "rgba(93,89,115,0.5)",
+            fontFamily: "'Noto Serif SC', serif",
+            transition: "color 0.3s",
+          }}>
+            {numeral}
           </span>
+        </div>
+
+        {/* 标题区 */}
+        <div className="flex flex-col gap-1.5" style={{ flex: 1, minWidth: 0, paddingTop: "0.25rem" }}>
+          {/* 主标题 + 图标 */}
+          <div className="flex items-center gap-2">
+            <span style={{
+              fontFamily: SERIF,
+              fontSize: "1rem",
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: isOpen ? style.accent : G_DIM,
+              transition: "color 0.3s",
+              lineHeight: 1.4,
+            }}>
+              {title}
+            </span>
+            <span style={{
+              color: isOpen ? style.accent : "rgba(93,89,115,0.4)",
+              flexShrink: 0,
+              opacity: isOpen ? 1 : 0.5,
+              transition: "all 0.3s",
+            }}>
+              {getSectionIcon(title)}
+            </span>
+          </div>
+          {/* 收起时的关键词标签 */}
           {!isOpen && keywords.length > 0 && (
-            <div className="flex gap-1 flex-wrap">
+            <div className="flex gap-1.5 flex-wrap">
               {keywords.map((kw, i) => (
-                <span
-                  key={i}
-                  style={{
-                    fontSize: "0.58rem",
-                    padding: "1px 6px",
-                    border: `1px solid rgba(217,164,65,0.25)`,
-                    color: "rgba(93,89,115,0.7)",
-                    fontFamily: SERIF,
-                    letterSpacing: "0.08em",
-                    background: "rgba(217,164,65,0.05)",
-                  }}
-                >
+                <span key={i} style={{
+                  fontSize: "0.6rem",
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  border: `1px solid ${style.border}`,
+                  color: "rgba(93,89,115,0.6)",
+                  fontFamily: SERIF,
+                  letterSpacing: "0.06em",
+                  background: `${style.numeralColor}`,
+                }}>
                   {kw}
                 </span>
               ))}
             </div>
           )}
         </div>
-        {/* 展开/收起箭头 */}
-        <svg
-          width="12" height="12" viewBox="0 0 24 24" fill="none"
-          stroke={isOpen ? G_MID : "rgba(93,89,115,0.6)"}
-          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-          style={{
-            flexShrink: 0,
-            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 0.25s cubic-bezier(0.23,1,0.32,1), stroke 0.2s",
-          }}
-        >
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
+
+        {/* 展开/收起箭头 — 精致小圆按钮 */}
+        <div style={{
+          flexShrink: 0,
+          width: 28,
+          height: 28,
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: isOpen ? `${style.numeralColor}` : "transparent",
+          border: `1px solid ${isOpen ? style.accent : "rgba(93,89,115,0.2)"}`,
+          transition: "all 0.3s",
+          marginTop: "0.2rem",
+        }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke={isOpen ? style.accent : "rgba(93,89,115,0.5)"}
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            style={{
+              transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+              transition: "transform 0.3s cubic-bezier(0.23,1,0.32,1)",
+            }}>
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
       </button>
 
-      {/* 节内容（展开时显示） */}
+      {/* 节内容（展开时显示）— 杂志内页风格 */}
       {isOpen && (
-        <div
-          className="px-4 pb-5 pt-2"
-          style={{ background: `linear-gradient(180deg, ${accentBg} 0%, transparent 40%)` }}
-        >
-          {/* 引言高亮框 */}
+        <div className="px-5 pb-7 pt-1" style={{ position: "relative", zIndex: 1 }}>
+          {/* 引言高亮 — 杂志 pull-quote 风格 */}
           {quote && (
-            <div
-              className="mb-3"
-              style={{
-                padding: "0.625rem 0.875rem",
-                borderLeft: `2px solid ${G_MID}`,
-                background: "rgba(217,164,65,0.07)",
-                position: "relative",
-              }}
-            >
-              <span
-                style={{
-                  position: "absolute",
-                  top: -6,
-                  left: 8,
-                  fontSize: "1.5rem",
-                  color: "rgba(93,89,115,0.45)",
-                  fontFamily: "Georgia, serif",
-                  lineHeight: 1,
-                }}
-              >
-                "
+            <div className="mb-5" style={{
+              padding: "1rem 1.25rem",
+              borderLeft: `3px solid ${style.accent}`,
+              background: `linear-gradient(135deg, ${style.numeralColor} 0%, transparent 100%)`,
+              borderRadius: "0 8px 8px 0",
+              position: "relative",
+            }}>
+              <span style={{
+                position: "absolute",
+                top: -4,
+                left: 10,
+                fontSize: "2.5rem",
+                color: style.accent,
+                fontFamily: "Georgia, serif",
+                lineHeight: 1,
+                opacity: 0.3,
+              }}>
+                &ldquo;
               </span>
-              <p
-                style={{
-                  fontFamily: SERIF,
-                  fontSize: "0.78rem",
-                  color: "rgba(240,208,128,0.8)",
-                  lineHeight: 1.7,
-                  letterSpacing: "0.06em",
-                  fontStyle: "italic",
-                  margin: 0,
-                }}
-              >
+              <p style={{
+                fontFamily: SERIF,
+                fontSize: "0.9rem",
+                color: style.accent,
+                lineHeight: 1.8,
+                letterSpacing: "0.06em",
+                fontStyle: "italic",
+                margin: 0,
+                position: "relative",
+                zIndex: 1,
+              }}>
                 {quote}
               </p>
             </div>
           )}
 
-          {/* 正文内容 */}
-          <div style={{ position: "relative", paddingLeft: "0.5rem" }}>
-            <div
-              style={{
-                position: "absolute",
-                left: 0,
-                top: 4,
-                bottom: 4,
-                width: 1,
-                background: `linear-gradient(to bottom, transparent, rgba(93,89,115,0.5) 20%, rgba(93,89,115,0.5) 80%, transparent)`,
-              }}
-            />
-            <div
-              style={{
-                color: "rgba(240,208,128,0.78)",
-                fontSize: "0.8rem",
-                lineHeight: 2.0,
-                fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
-                letterSpacing: "0.04em",
-              }}
-            >
-              <Streamdown>{content}</Streamdown>
-            </div>
+          {/* 正文 — 宽幅阅读 */}
+          <div style={{
+            color: "#5D5973",
+            fontSize: "0.9rem",
+            lineHeight: 2.1,
+            fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
+            letterSpacing: "0.05em",
+            padding: "0 0.25rem",
+            maxWidth: "100%",
+          }}>
+            <Streamdown>{content}</Streamdown>
           </div>
 
-          {/* 底部关键词标签 */}
+          {/* 底部装饰：关键词标签 */}
           {keywords.length > 0 && (
-            <div className="flex gap-1.5 flex-wrap mt-3 pt-3" style={{ borderTop: `1px solid rgba(217,164,65,0.12)` }}>
-              <span style={{ fontSize: "0.58rem", color: "rgba(93,89,115,0.6)", fontFamily: SERIF, letterSpacing: "0.1em", alignSelf: "center" }}>
-                关键词
-              </span>
+            <div className="flex items-center gap-2 flex-wrap mt-5 pt-4" style={{
+              borderTop: `1px solid ${style.border}`,
+            }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={style.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
+              </svg>
               {keywords.map((kw, i) => (
-                <span
-                  key={i}
-                  style={{
-                    fontSize: "0.6rem",
-                    padding: "2px 8px",
-                    border: `1px solid rgba(93,89,115,0.5)`,
-                    color: "rgba(200,168,75,0.65)",
-                    fontFamily: SERIF,
-                    letterSpacing: "0.1em",
-                    background: "rgba(217,164,65,0.07)",
-                  }}
-                >
+                <span key={i} style={{
+                  fontSize: "0.65rem",
+                  padding: "3px 10px",
+                  borderRadius: "999px",
+                  border: `1px solid ${style.border}`,
+                  color: style.accent,
+                  fontFamily: SERIF,
+                  letterSpacing: "0.08em",
+                  background: `${style.numeralColor}`,
+                }}>
                   {kw}
                 </span>
               ))}
             </div>
           )}
+
+          {/* 章尾装饰 — 小太极 */}
+          <div style={{
+            display: "flex",
+            justifyContent: "center",
+            marginTop: "1.25rem",
+            opacity: 0.3,
+          }}>
+            <svg width="14" height="14" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke={style.accent} strokeWidth="2"/>
+              <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill={style.accent} opacity="0.2"/>
+              <circle cx="50" cy="28" r="4" fill={style.accent} opacity="0.6"/>
+            </svg>
+          </div>
         </div>
       )}
     </div>
@@ -1359,10 +1404,12 @@ function AIAnalysisPanel({
 }) {
   const [open, setOpen] = useState(autoTrigger);
   const [hasTriggered, setHasTriggered] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
   const analyzeMutation = trpc.bazi.analyze.useMutation({
-    onSuccess: () => {},
+    onSuccess: () => { setLoadingStep(0); },
     onError: (err) => {
       toast.error("解读报告生成失败：" + err.message);
+      setLoadingStep(0);
     },
   });
 
@@ -1386,6 +1433,18 @@ function AIAnalysisPanel({
     }
   }, [autoTrigger, hasTriggered, analyzeMutation.data, analyzeMutation.isPending]);
 
+  // 加载步骤动画
+  useEffect(() => {
+    if (!analyzeMutation.isPending) return;
+    const interval = setInterval(() => {
+      setLoadingStep(prev => (prev < loadingSteps.length - 1 ? prev + 1 : prev));
+    }, 1800);
+    return () => clearInterval(interval);
+  }, [analyzeMutation.isPending]);
+
+  const loadingSteps = ["天干布盘", "推演大运", "五行流转", "解读命格", "生成报告"];
+  const loadingIcons = ["☰", "☷", "☯", "◆", "◇"];
+
   const G_MID = GOLD;
   const G_DIM = GOLD_DIM;
   const G_FAINT = GOLD_FAINT;
@@ -1399,7 +1458,7 @@ function AIAnalysisPanel({
   if (!open && autoTrigger) {
     return (
       <div className="flex flex-col items-center gap-4 py-8"
-        style={{ border: `1px solid ${G_FAINT}`, background: "#FFFFFF" }}>
+        style={{ border: `1px solid ${G_FAINT}`, background: "#FFFFFF", borderRadius: "16px" }}>
         <div className="relative" style={{ width: 48, height: 48 }}>
           <svg width="48" height="48" viewBox="0 0 100 100" fill="none" className="animate-spin" style={{ animationDuration: "3s" }}>
             <circle cx="50" cy="50" r="44" stroke={G_FAINT} strokeWidth="1.5" />
@@ -1418,92 +1477,174 @@ function AIAnalysisPanel({
   if (!open) return null;
 
   return (
-    <div
-      className="overflow-hidden"
-      style={{
-        border: `1px solid ${G_FAINT}`,
-        background: "#FFFFFF",
-        boxShadow: "0 0 40px rgba(217,164,65,0.07), inset 0 0 60px rgba(200,168,75,0.02)",
-      }}
-    >
-      {/* ── 报告标题栏 ── */}
-      <div
-        className="w-full flex items-center justify-center gap-3"
-        style={{
-          padding: "0.875rem 1rem",
-          background: "linear-gradient(180deg, rgba(217,164,65,0.07) 0%, transparent 100%)",
-          borderBottom: `1px solid ${G_FAINT}`,
-        }}
-      >
-        <span style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.875rem", fontWeight: 800, letterSpacing: "0.28em" }}>
-          {analyzeMutation.isPending ? "报告生成中…" : "OraSage 命理报告"}
-        </span>
-      </div>
-
+    <div className="overflow-hidden" style={{
+      background: "#FFFFFF",
+      borderRadius: "16px",
+      boxShadow: "0 1px 3px rgba(46,41,91,0.06), 0 4px 24px rgba(217,164,65,0.08)",
+    }}>
       {/* ── 内容区 ── */}
       <div>
-        {/* 加载中状态 */}
+        {/* 杂志风加载动画 */}
         {analyzeMutation.isPending && (
-          <div className="flex flex-col items-center gap-5 py-10">
-            <div className="relative" style={{ width: 64, height: 64 }}>
-              <svg width="64" height="64" viewBox="0 0 100 100" fill="none"
-                className="absolute inset-0 animate-spin"
-                style={{ animationDuration: "8s", animationTimingFunction: "linear" }}
-              >
-                <circle cx="50" cy="50" r="46" stroke={G_FAINT} strokeWidth="1" strokeDasharray="4 7"/>
+          <div className="flex flex-col items-center gap-6 py-12 px-6" style={{
+            background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, #FFFFFF 40%)",
+            minHeight: 300,
+          }}>
+            {/* 中心太极旋转 */}
+            <div className="relative" style={{ width: 72, height: 72 }}>
+              {/* 外圈 */}
+              <svg width="72" height="72" viewBox="0 0 100 100" fill="none"
+                className="animate-spin" style={{ animationDuration: "6s", animationTimingFunction: "linear", position: "absolute" }}>
+                <circle cx="50" cy="50" r="48" stroke={G_FAINT} strokeWidth="0.8" strokeDasharray="3 6"/>
               </svg>
-              <svg width="64" height="64" viewBox="0 0 100 100" fill="none"
-                className="absolute inset-0 animate-spin"
-                style={{ animationDuration: "3s", animationTimingFunction: "linear" }}
-              >
-                <path d="M50 12 A38 38 0 0 1 50 88 A19 19 0 0 1 50 50 A19 19 0 0 0 50 12Z" fill="rgba(217,164,65,0.2)"/>
-                <circle cx="50" cy="31" r="9.5" fill="rgba(217,164,65,0.1)"/>
-                <circle cx="50" cy="69" r="9.5" fill="rgba(217,164,65,0.05)"/>
-                <circle cx="50" cy="31" r="3.5" fill="rgba(200,168,75,0.85)"/>
-                <circle cx="50" cy="69" r="3.5" fill="rgba(93,89,115,0.45)"/>
+              {/* 太极 */}
+              <svg width="72" height="72" viewBox="0 0 100 100" fill="none"
+                className="animate-spin" style={{ animationDuration: "3s", animationTimingFunction: "linear", position: "absolute" }}>
+                <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.18)"/>
+                <circle cx="50" cy="28" r="10" fill="rgba(217,164,65,0.08)"/>
+                <circle cx="50" cy="72" r="10" fill="rgba(217,164,65,0.04)"/>
+                <circle cx="50" cy="28" r="3.5" fill={G_MID}/>
+                <circle cx="50" cy="72" r="3.5" fill="rgba(93,89,115,0.4)"/>
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <div style={{ width: 6, height: 6, borderRadius: "50%", background: G_MID, boxShadow: `0 0 12px ${G_MID}` }} />
+                <div style={{ width: 5, height: 5, borderRadius: "50%", background: G_MID, boxShadow: `0 0 10px ${G_MID}` }} />
               </div>
             </div>
-            <div className="text-center">
-              <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.8rem", letterSpacing: "0.4em" }}>天机推演中</p>
-              <p style={{ color: "rgba(93,89,115,0.5)", fontSize: "0.68rem", marginTop: "0.25rem", letterSpacing: "0.2em" }}>天干地支 · 五行流转</p>
+
+            {/* 动态步骤文字 */}
+            <div className="flex flex-col items-center gap-3">
+              <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.9rem", letterSpacing: "0.4em", fontWeight: 600 }}>
+                {loadingSteps[loadingStep]}
+              </p>
+              <p style={{ color: "rgba(93,89,115,0.45)", fontSize: "0.65rem", letterSpacing: "0.15em" }}>
+                天干地支 · 阴阳流转
+              </p>
+            </div>
+
+            {/* 步骤进度条 */}
+            <div className="flex gap-2 mt-2">
+              {loadingSteps.map((step, i) => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <div style={{
+                    width: 26, height: 26, borderRadius: "50%",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: "0.55rem",
+                    background: i <= loadingStep ? `rgba(217,164,65,0.15)` : "rgba(93,89,115,0.06)",
+                    border: `1px solid ${i <= loadingStep ? G_MID : "rgba(93,89,115,0.12)"}`,
+                    color: i <= loadingStep ? G_MID : "rgba(93,89,115,0.35)",
+                    transition: "all 0.4s",
+                  }}>
+                    {loadingIcons[i]}
+                  </div>
+                  <span style={{
+                    fontSize: "0.5rem", color: i <= loadingStep ? G_DIM : "rgba(93,89,115,0.3)",
+                    fontFamily: SERIF, letterSpacing: "0.08em", transition: "color 0.4s",
+                  }}>
+                    {step.slice(0, 2)}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* 报告内容 */}
+        {/* 报告内容 — 杂志风 */}
         {analyzeMutation.data && (
           <div>
-            {/* 标题区 */}
-            <div
-              className="flex flex-col items-center gap-3 py-6"
-              style={{ borderBottom: `1px solid ${G_FAINT}`, background: "linear-gradient(180deg, rgba(217,164,65,0.07) 0%, rgba(200,168,75,0.01) 100%)", position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 120, height: 120, borderRadius: "50%", background: "radial-gradient(circle, rgba(217,164,65,0.07) 0%, transparent 70%)", pointerEvents: "none" }} />
-              <BaguaDecor size={40} opacity={0.6} />
-              <div className="flex flex-col items-center gap-1">
-                <p style={{ color: "rgba(240,208,128,0.85)", fontFamily: SERIF, fontSize: "0.75rem", letterSpacing: "0.4em", fontWeight: 600 }}>
-                  OraSage 命 理 报 告
+            {/* 封面区 — 像一本杂志的扉页 */}
+            <div style={{
+              position: "relative",
+              overflow: "hidden",
+              padding: "2.5rem 1.5rem 2rem",
+              background: "linear-gradient(180deg, rgba(217,164,65,0.06) 0%, rgba(200,168,75,0.02) 40%, #FFFFFF 100%)",
+              borderBottom: "none",
+            }}>
+              {/* 装饰性背景圆 */}
+              <div style={{
+                position: "absolute", top: "50%", left: "50%",
+                transform: "translate(-50%, -50%)",
+                width: 200, height: 200,
+                borderRadius: "50%",
+                background: "radial-gradient(circle, rgba(217,164,65,0.06) 0%, transparent 65%)",
+                pointerEvents: "none",
+              }} />
+              <div style={{
+                position: "absolute", top: -40, right: -40,
+                width: 120, height: 120,
+                borderRadius: "50%",
+                background: "radial-gradient(circle, rgba(217,164,65,0.04) 0%, transparent 70%)",
+                pointerEvents: "none",
+              }} />
+
+              {/* 顶部装饰 */}
+              <div className="flex justify-center mb-4">
+                <BaguaDecor size={36} opacity={0.4} />
+              </div>
+
+              {/* 杂志头 — 大标题 */}
+              <div className="flex flex-col items-center gap-2">
+                <p style={{
+                  color: "#D9A441",
+                  fontFamily: "'Noto Serif SC', serif",
+                  fontSize: "1.35rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.35em",
+                  lineHeight: 1.3,
+                  textAlign: "center",
+                }}>
+                  OraSage
                 </p>
-                <p style={{ color: "rgba(93,89,115,0.6)", fontFamily: SERIF, fontSize: "0.55rem", letterSpacing: "0.3em" }}>
-                  天干地支 · 五行流转 · 命理玄机
+                <p style={{
+                  color: "rgba(93,89,115,0.5)",
+                  fontFamily: "'Noto Serif SC', serif",
+                  fontSize: "0.55rem",
+                  letterSpacing: "0.45em",
+                  textAlign: "center",
+                }}>
+                  命 · 理 · 报 · 告
+                </p>
+
+                <GoldDivider />
+
+                {/* 章节速览标签 — 杂志封面的引文风格 */}
+                <div className="flex flex-wrap justify-center gap-2 mt-2">
+                  {(sections || []).slice(0, 4).map((sec, i) => (
+                    <span key={i} style={{
+                      fontSize: "0.55rem",
+                      padding: "3px 10px",
+                      borderRadius: "999px",
+                      border: `1px solid rgba(217,164,65,0.15)`,
+                      color: "rgba(93,89,115,0.6)",
+                      fontFamily: "'Noto Sans SC', sans-serif",
+                      letterSpacing: "0.06em",
+                      background: "rgba(217,164,65,0.04)",
+                    }}>
+                      {sec.title}
+                    </span>
+                  ))}
+                </div>
+
+                {/* 阅读提示 */}
+                <p style={{
+                  color: "rgba(93,89,115,0.35)",
+                  fontSize: "0.5rem",
+                  letterSpacing: "0.15em",
+                  marginTop: "0.75rem",
+                  fontFamily: "'Noto Sans SC', sans-serif",
+                }}>
+                  — 点击每章标题展开详细解读 —
                 </p>
               </div>
-              <GoldDivider />
-              <div className="flex items-center gap-3">
-                {(sections || []).slice(0, 6).map((sec, i) => (
-                  <div key={i} className="flex flex-col items-center gap-0.5 cursor-pointer transition-opacity hover:opacity-100"
-                    style={{ opacity: openSections.has(i) ? 1 : 0.4 }}
-                    onClick={() => toggleSection(i)}>
-                    <span style={{ color: openSections.has(i) ? G_MID : "rgba(217,164,65,0.35)", transition: "color 0.2s" }}>{getSectionIcon(sec.title)}</span>
-                    <span style={{ fontSize: "0.5rem", color: MUTED_CLR, fontFamily: SERIF, letterSpacing: "0.05em" }}>{sec.title.slice(0, 2)}</span>
-                  </div>
-                ))}
-              </div>
+
+              {/* 底部装饰线 */}
+              <div style={{
+                marginTop: "1.25rem",
+                height: 1,
+                background: "linear-gradient(90deg, transparent, rgba(217,164,65,0.2) 20%, rgba(217,164,65,0.2) 80%, transparent)",
+              }} />
             </div>
 
-            {/* 分节折叠列表 */}
+            {/* 分节折叠列表 — 杂志内页 */}
             <div>
               {(sections || []).map((sec, idx) => (
                 <SectionCard key={idx} index={idx} title={sec.title} content={sec.content}
@@ -1513,12 +1654,37 @@ function AIAnalysisPanel({
               ))}
             </div>
 
-            {/* 底部 */}
-            <div className="flex flex-col items-center gap-2 py-4"
-              style={{ borderTop: `1px solid ${G_FAINT}`, background: "linear-gradient(0deg, rgba(200,168,75,0.03) 0%, transparent 100%)" }}>
+            {/* 底部 — 版权/免责 */}
+            <div style={{
+              padding: "1.5rem 1.5rem",
+              background: "linear-gradient(0deg, rgba(217,164,65,0.03) 0%, transparent 100%)",
+              borderTop: "1px solid rgba(217,164,65,0.08)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "0.75rem",
+            }}>
               <GoldDivider />
-              <p style={{ color: "rgba(200,168,75,0.28)", fontSize: "0.6rem", letterSpacing: "0.3em", fontFamily: SERIF }}>
-                以上解读仅供参考 · 不构成任何决策依据
+              <div className="flex items-center gap-2" style={{ opacity: 0.25 }}>
+                <svg width="12" height="12" viewBox="0 0 100 100" fill="none">
+                  <circle cx="50" cy="50" r="46" stroke="#D9A441" strokeWidth="2"/>
+                  <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.2)"/>
+                  <circle cx="50" cy="28" r="4" fill="#D9A441"/>
+                </svg>
+                <span style={{ color: "#D9A441", fontSize: "0.55rem", fontFamily: "'Noto Serif SC', serif", letterSpacing: "0.15em" }}>
+                  OraSage
+                </span>
+              </div>
+              <p style={{
+                color: "rgba(93,89,115,0.35)",
+                fontSize: "0.55rem",
+                letterSpacing: "0.15em",
+                fontFamily: "'Noto Sans SC', sans-serif",
+                textAlign: "center",
+                lineHeight: 1.8,
+              }}>
+                以上解读由OraSage完成，融合传统命理与现代心理学<br/>
+                仅供参考，不构成任何决策依据
               </p>
             </div>
           </div>
