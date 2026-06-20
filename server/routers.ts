@@ -58,10 +58,10 @@ function buildSingleBaziPrompt(data: Record<string, unknown>): string {
   const favArr = Array.isArray(favorable) ? (favorable as string[]).join("、") : "";
   const unfavArr = Array.isArray(unfavorable) ? (unfavorable as string[]).join("、") : "";
 
-  const pillars = [year, month, day, hour] as Array<{ tg: string; dz: string; naYin?: string } | undefined>;
+  const pillars = [year, month, day, hour] as Array<{ gan: string; zhi: string; naYin?: string } | undefined>;
   const pillarLabels = ["年柱", "月柱", "日柱", "时柱"];
   const pillarStr = pillars
-    .map((p, i) => p ? `${pillarLabels[i]}：${p.tg}${p.dz}（${p.naYin ?? ""}）` : "")
+    .map((p, i) => p ? `${pillarLabels[i]}：${p.gan || ''}${p.zhi || ''}（${p.naYin ?? ""}）` : "")
     .filter(Boolean)
     .join("，");
 
@@ -196,6 +196,49 @@ function buildDoubleBaziPrompt(data: Record<string, unknown>): string {
 *注：本报告结合传统命理与现代心理学，仅供参考，不构成任何决策依据。*`;
 }
 
+function buildFreeInsightPrompt(data: Record<string, unknown>): string {
+  const {
+    name, gender, birthStr, riZhu, strength, wuXing, favorable, unfavorable,
+    year, month, day, hour, shiShen, shensha
+  } = data;
+
+  const genderStr = gender === "male" ? "男" : "女";
+  const wxStr = wuXing
+    ? Object.entries(wuXing as Record<string, number>).map(([k, v]) => `${k}${v}`).join("、")
+    : "";
+  const favStr = Array.isArray(favorable) ? (favorable as string[]).join("、") : "";
+  const unfavStr = Array.isArray(unfavorable) ? (unfavorable as string[]).join("、") : "";
+  const pillars = [year, month, day, hour] as Array<{ gan: string; zhi: string } | undefined>;
+  const pillarStr = pillars.map((p, i) => p ? `${p?.gan || ''}${p?.zhi || ''}` : "").filter(Boolean).join(" ");
+  const stObj = shiShen as Record<string, string> | undefined;
+  const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
+
+  return `你是专业八字命理顾问，为用户生成简短的命理解读。根据排盘数据，输出 JSON 格式的 6 个字段（不要用JSON代码块包住，直接返回纯JSON）。
+
+## ${name}（${genderStr}）的排盘
+
+- 出生：${birthStr}
+- 四柱：${pillarStr}
+- 日柱：${riZhu}
+- 日主强弱：${strength}
+- 五行分布：${wxStr}
+- 喜用神：${favStr}，忌神：${unfavStr}
+- 十神：${stStr}
+
+## JSON 字段说明
+
+{
+  "title": "四字标题，格式为'比喻+性格特质'，如'参天大树正直仁德'",
+  "traits": "30-60字性格描述，紧扣本命五行和十神，结合身强身弱特点",
+  "career": "30-50字职业建议，根据喜用神推荐行业方向",
+  "partner": "30-50字合作/伴侣建议，根据五行生克推荐匹配类型",
+  "risk": "30-50字风险提示，结合五行偏颇和当前流年（2026年）给出建议",
+  "lucky": "20-30字幸运提示，格式'幸运色: XX、XX ｜ 幸运方位: XX'"
+}
+
+只返回 JSON，不要其他文字。`;
+}
+
 export const appRouter = router({
   system: systemRouter,
   auth: router({
@@ -292,6 +335,39 @@ export const appRouter = router({
         // 解析 Markdown 章节：按 ### 标题分割
         const sections = parseSections(content);
         return { report: content, sections };
+      }),
+
+    /** 免费命理解读（轻量，只返回 6 个字段） */
+    freeInsight: publicProcedure
+      .input(z.object({
+        resultData: z.record(z.string(), z.unknown()),
+      }))
+      .mutation(async ({ input }) => {
+        const prompt = buildFreeInsightPrompt(input.resultData);
+        const response = await invokeLLM({
+          messages: [
+            { role: "system", content: "你是一位深具智慧的专业东方命理顾问。根据用户的实际排盘数据，生成个性化的简短命理解读。只返回 JSON，不要 markdown 代码块。" },
+            { role: "user", content: prompt },
+          ],
+        });
+
+        const rawContent = response.choices?.[0]?.message?.content;
+        if (!rawContent) throw new Error("LLM 返回内容为空");
+        const content = typeof rawContent === "string" ? rawContent : "";
+        try {
+          const jsonMatch = content.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error("No JSON found");
+          return JSON.parse(jsonMatch[0]);
+        } catch {
+          return {
+            title: "命格不凡，自有天机",
+            traits: "您的八字蕴含独特能量，建议深入解读以了解完整命理格局。",
+            career: "适合发挥自身五行优势的行业方向。",
+            partner: "根据五行互补原则选择合作伙伴。",
+            risk: `2026年需关注自身五行平衡，注意身心调节。`,
+            lucky: "幸运色: 金色、紫色 ｜ 幸运方位: 东南",
+          };
+        }
       }),
 
     /** 保存排盘记录（需登录） */

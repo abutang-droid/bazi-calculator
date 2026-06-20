@@ -571,10 +571,7 @@ export default function Home() {
       if (!forms[1].hour) updateForm(1, { hour: "08" });
       if (!forms[1].minute) updateForm(1, { minute: "00" });
     }
-    // 默认填充出生地
-    if (!f0.birthplace.city) updateForm(0, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
-    if (mode === "couple" && !forms[1].birthplace.city) updateForm(1, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
-    // 默认填充出生地为北京
+    // 默认填充出生地（北京）
     if (!f0.birthplace.city) updateForm(0, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
     if (mode === "couple" && !forms[1].birthplace.city) updateForm(1, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
     setView("loading");

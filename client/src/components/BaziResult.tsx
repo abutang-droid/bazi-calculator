@@ -316,16 +316,13 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
 }) {
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
-    <div className={`flex flex-col items-center gap-1 flex-1 ${isDay ? "relative" : ""}`}>
+    <div className={`flex flex-col items-center gap-0.5 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] px-1.5 py-0.5 rounded-full whitespace-nowrap"
           style={{ background: "rgba(217,164,65,0.22)", color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
           日主
         </span>
       )}
-      <span className="text-[10px] h-4" style={{ color: "rgba(93,89,115,0.7)" }}>
-        {isDay ? "—" : (shiShen[gan] ?? "")}
-      </span>
       <div className={`w-10 h-10 rounded flex items-center justify-center text-lg font-bold ${isDay ? "ring-1 ring-yellow-400/50" : ""}`}
         style={{ background: isDay ? "rgba(217,164,65,0.12)" : "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {gan}
@@ -334,7 +331,8 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
         style={{ background: "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
-      <div className="flex gap-0.5 flex-wrap justify-center">
+      <div className="flex items-center gap-0.5">
+        <span className="text-[7px]" style={{ color: "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[9px] px-1 py-0.5 rounded"
             style={{ background: "rgba(217,164,65,0.08)", color: "rgba(93,89,115,0.8)" }}>
@@ -342,7 +340,7 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
           </span>
         ))}
       </div>
-      <span className="text-[10px] mt-0.5" style={{ color: "rgba(93,89,115,0.6)" }}>{label}</span>
+      <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.6)" }}>{label}</span>
     </div>
   );
 }
@@ -1720,7 +1718,7 @@ function getWxFromRiZhu(riZhu: string): string {
   return WX[riZhu] || riZhu;
 }
 
-/** 日主属性分析库 */
+/** 日主属性分析库（静态兜底，AI 返回后替换为个性化内容） */
 const RIZHU_PROFILE: Record<string, {
   title: string; traits: string; career: string; partner: string; risk: string; lucky: string;
 }> = {
@@ -1738,8 +1736,35 @@ const RIZHU_PROFILE: Record<string, {
 
 function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
   const wx = getWxFromRiZhu(result.riZhu);
-  const profile = RIZHU_PROFILE[result.riZhu] || RIZHU_PROFILE['甲木'];
   const strengthLabel = result.strength === "身强" ? "强" : result.strength === "身弱" ? "弱" : "中";
+
+  const [aiProfile, setAiProfile] = useState<typeof RIZHU_PROFILE['甲木'] | null>(null);
+  const [aiLoaded, setAiLoaded] = useState(false);
+  const [aiError, setAiError] = useState(false);
+  const insightMutation = trpc.bazi.freeInsight.useMutation({
+    onSuccess: (data: any) => {
+      if (data && data.title) {
+        setAiProfile(data);
+      }
+      setAiLoaded(true);
+    },
+    onError: () => {
+      setAiError(true);
+      setAiLoaded(true);
+    },
+  });
+
+  // 组件挂载后触发 AI 解读
+  useEffect(() => {
+    if (!aiLoaded && !insightMutation.isPending) {
+      const timer = setTimeout(() => {
+        insightMutation.mutate({ resultData: result as unknown as Record<string, unknown> });
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  const hasAi = !!aiProfile;
   const strengthColor = result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD;
 
   return (
@@ -1766,35 +1791,80 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 
       {/* 内容区 */}
       <div className="px-4 py-3 flex flex-col gap-3">
-        {/* 日主简述 */}
-        <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
-          <p className="text-xs font-bold mb-1" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {profile.title}</p>
-          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.traits}</p>
-        </div>
-
-        {/* 职业 + 合作 */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
-            <div className="flex items-center gap-1 mb-1"><span className="text-xs">💼</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>适合职业</span></div>
-            <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.career}</p>
+        {/* AI 加载中：动画骨架 */}
+        {!hasAi && !aiError && insightMutation.isPending && (
+          <div className="flex flex-col items-center justify-center py-6 gap-3">
+            <div className="relative" style={{ width: 36, height: 36 }}>
+              <svg width="36" height="36" viewBox="0 0 100 100" fill="none"
+                className="animate-spin" style={{ animationDuration: "3s" }}>
+                <circle cx="50" cy="50" r="44" stroke="rgba(217,164,65,0.15)" strokeWidth="1.5"/>
+                <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.15)"/>
+                <circle cx="50" cy="28" r="4" fill="#D9A441" opacity="0.8"/>
+                <circle cx="50" cy="72" r="4" fill="rgba(217,164,65,0.2)"/>
+              </svg>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-xs" style={{ color: "rgba(217,164,65,0.7)", fontFamily: SERIF_F, letterSpacing: "0.15em" }}>
+                正在分析命盘…
+              </span>
+              <span className="text-[9px]" style={{ color: "rgba(93,89,115,0.4)", letterSpacing: "0.05em" }}>
+                天干地支 · 五行流转
+              </span>
+            </div>
           </div>
-          <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
-            <div className="flex items-center gap-1 mb-1"><span className="text-xs">🤝</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>合作匹配</span></div>
-            <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.partner}</p>
+        )}
+
+        {/* AI 加载失败 + 重试 */}
+        {aiError && !hasAi && (
+          <div className="flex flex-col items-center gap-3 py-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span className="text-xs" style={{ color: "rgba(93,89,115,0.6)", letterSpacing: "0.04em" }}>
+              个性化解读加载失败，可能为网络原因
+            </span>
+            <button type="button" onClick={() => {
+              setAiError(false);
+              setAiLoaded(false);
+              insightMutation.mutate({ resultData: result as unknown as Record<string, unknown> });
+            }}
+              className="text-xs px-4 py-1.5 rounded-lg transition-colors"
+              style={{ background: "rgba(217,164,65,0.1)", color: "#D9A441", border: "none", cursor: "pointer" }}>
+              重新加载
+            </button>
           </div>
-        </div>
+        )}
 
-        {/* 风险警示 */}
-        <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
-          <div className="flex items-center gap-1 mb-1"><span className="text-xs">🛡</span><span className="text-[10px] font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
-          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{profile.risk}</p>
-        </div>
+        {/* AI 内容 */}
+        {hasAi && aiProfile && (
+          <>
+            <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
+              <p className="text-xs font-bold mb-1" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {aiProfile.title}</p>
+              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.traits}</p>
+            </div>
 
-        {/* 幸运提示 */}
-        <div className="flex items-center justify-between rounded-lg px-3 py-2" style={{ background: "rgba(217,164,65,0.04)" }}>
-          <p className="text-[10px]" style={{ color: GOLD, flex: 1 }}>{profile.lucky}</p>
-          <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
-        </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
+                <div className="flex items-center gap-1 mb-1"><span className="text-xs">💼</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>适合职业</span></div>
+                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.career}</p>
+              </div>
+              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
+                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🤝</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>合作匹配</span></div>
+                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.partner}</p>
+              </div>
+            </div>
+
+            <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
+              <div className="flex items-center gap-1 mb-1"><span className="text-xs">🛡</span><span className="text-[10px] font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
+              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.risk}</p>
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg px-3 py-2" style={{ background: "rgba(217,164,65,0.04)" }}>
+              <p className="text-[10px]" style={{ color: GOLD, flex: 1 }}>{aiProfile.lucky}</p>
+              <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
