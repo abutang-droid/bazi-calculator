@@ -58,8 +58,8 @@ async function saveAsImage(el: HTMLElement, filename: string) {
     const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="46" stroke="rgba(217,164,65,0.35)" stroke-width="2"/>
       <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(217,164,65,0.12)"/>
-      <circle cx="50" cy="27" r="11.5" fill="rgba(217,164,65,0.12)" stroke="rgba(93,89,115,0.6)" stroke-width="1.5"/>
-      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.05)" stroke="rgba(93,89,115,0.6)" stroke-width="1.5"/>
+      <circle cx="50" cy="27" r="11.5" fill="rgba(217,164,65,0.12)" stroke="#8A8295)" stroke-width="1.5"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.05)" stroke="#8A8295)" stroke-width="1.5"/>
       <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.85)"/>
       <circle cx="50" cy="73" r="4" fill="rgba(93,89,115,0.5)"/>
     </svg>`;
@@ -86,7 +86,7 @@ async function saveAsImage(el: HTMLElement, filename: string) {
 
     // 副标题
     ctx.font = `400 ${10 * scale}px 'Arial', sans-serif`;
-    ctx.fillStyle = 'rgba(93,89,115,0.7)';
+    ctx.fillStyle = '#78718B)';
     ctx.fillText('orasage.com  ·  八字命盘 · 合盘分析', textX, centerY + 10 * scale);
 
     // 右侧真实二维码（qrcode 库生成）
@@ -151,7 +151,7 @@ const GOLD_GHOST = "rgba(217,164,65,0.08)";
 const SANS = "'Noto Sans SC', sans-serif";
 const HEADING_CLR = "#2E295B";    // 深紫标题
 const BODY_CLR = "#3D3A5C";       // 正文深紫
-const MUTED_CLR = "rgba(93,89,115,0.65)"; // 辅助文字
+const MUTED_CLR = "#7B7488";      // 辅助文字（提升对比度）
 const BG_PAGE = "#F7F4FA";        // 淡紫薄雾背景
 const BORDER_CLR = "rgba(217,164,65,0.2)"; // 通用边框
 
@@ -273,12 +273,12 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold" style={{ color: BODY_CLR }}>{d.label}</span>
-                <span className="text-[10px]" style={{ color: 'rgba(93,89,115,0.6)' }}>
+                <span className="text-[10px]" style={{ color: '#8A8295)' }}>
                   ×{(d.weight * 100).toFixed(0)}%
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px]" style={{ color: 'rgba(93,89,115,0.7)' }}>{d.detail}</span>
+                <span className="text-[10px]" style={{ color: '#78718B)' }}>{d.detail}</span>
                 <span className="text-xs font-bold tabular-nums" style={{ color, minWidth: 28, textAlign: 'right' }}>{pct}</span>
               </div>
             </div>
@@ -335,12 +335,12 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
         <span className="text-[7px]" style={{ color: "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[9px] px-1 py-0.5 rounded"
-            style={{ background: "rgba(217,164,65,0.08)", color: "rgba(93,89,115,0.8)" }}>
+            style={{ background: "rgba(217,164,65,0.08)", color: "#716A82)" }}>
             {cg}
           </span>
         ))}
       </div>
-      <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.6)" }}>{label}</span>
+      <span className="text-[10px]" style={{ color: "#8A8295)" }}>{label}</span>
     </div>
   );
 }
@@ -382,7 +382,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
               {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
             </p>
             {result.birthCity && result.birthLng !== undefined && (
-              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "rgba(93,89,115,0.7)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "#78718B)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                 </svg>
@@ -393,7 +393,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
                   </span>
                 )}
                 {result.trueSolarOffset === 0 && (
-                  <span style={{ color: "rgba(93,89,115,0.6)" }}>· 无需修正</span>
+                  <span style={{ color: "#8A8295)" }}>· 无需修正</span>
                 )}
               </p>
             )}
@@ -427,19 +427,19 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>日主</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>日主</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>强弱</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>强弱</span>
             <span className="text-base font-bold" style={{ color: result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD }}>
               {result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>神煞</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>神煞</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : "无"}</span>
           </div>
         </div>
@@ -519,7 +519,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
         <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
           完整命盘待解锁
         </p>
-        <p className="text-xs text-center mb-5" style={{ color: "rgba(93,89,115,0.75)", lineHeight: 1.7 }}>
+        <p className="text-xs text-center mb-5" style={{ color: "#6F6880)", lineHeight: 1.7 }}>
           大运排列、神煞分析、命理小结属于深度解读内容
           <br />解锁后可查看完整命盘分析
         </p>
@@ -533,7 +533,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
             color: "#FFFFFF",
             fontFamily: SERIF_F,
             letterSpacing: "0.18em",
-            boxShadow: "0 0 18px rgba(93,89,115,0.6)",
+            boxShadow: "0 0 18px #8A8295)",
           }}
         >
           解锁完整命盘 · 免费体验
@@ -572,7 +572,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
               {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
                 <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
                   style={{ background: "rgba(217,164,65,0.08)", border: `1px solid rgba(217,164,65,0.2)` }}>
-                  <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.75)" }}>{i+1}运</span>
+                  <span className="text-[10px]" style={{ color: "#6F6880)" }}>{i+1}运</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[1]}</span>
                 </div>
@@ -583,8 +583,8 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
           <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
             <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>命理小结</h3>
             <div className="space-y-2">
-              <p className="text-xs" style={{ color: "rgba(93,89,115,0.7)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
-              <p className="text-xs" style={{ color: "rgba(93,89,115,0.6)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
+              <p className="text-xs" style={{ color: "#78718B)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
+              <p className="text-xs" style={{ color: "#8A8295)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
             </div>
           </div>
         </div>
@@ -608,7 +608,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.name}</h2>
-              <p className="text-xs mt-0.5" style={{ color: "rgba(93,89,115,0.75)" }}>
+              <p className="text-xs mt-0.5" style={{ color: "#6F6880)" }}>
                 {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
               </p>
               {result.birthCity && result.birthLng !== undefined && (
@@ -658,19 +658,19 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>日主</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>日主</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>强弱</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>强弱</span>
             <span className="text-base font-bold" style={{ color: result.strength === '身强' ? '#4ade80' : result.strength === '身弱' ? '#f87171' : GOLD }}>
               {result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.7)" }}>神煞</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>神煞</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : '无'}</span>
           </div>
         </div>
@@ -746,7 +746,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           {result.daYun.map((dy, i) => (
             <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
               style={{ background: i === 0 ? "rgba(217,164,65,0.1)" : "rgba(46,41,91,0.03)", border: `1px solid ${i === 0 ? "rgba(217,164,65,0.35)" : "rgba(217,164,65,0.1)"}` }}>
-              <span className="text-[10px]" style={{ color: "rgba(93,89,115,0.75)" }}>{dy.label}</span>
+              <span className="text-[10px]" style={{ color: "#6F6880)" }}>{dy.label}</span>
               <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.gan}</span>
               <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.zhi}</span>
             </div>
@@ -785,7 +785,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
               <span className="text-[10px]">★</span>
               <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(217,164,65,0.8)' }}>运势提示</span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'rgba(93,89,115,0.7)' }}>{result.mingLiSummary.fortune}</p>
+            <p className="text-xs leading-relaxed" style={{ color: '#78718B)' }}>{result.mingLiSummary.fortune}</p>
           </div>
           <p className="text-[10px] pt-0.5" style={{ color: 'rgba(93,89,115,0.45)' }}>
             ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请和询专业命理师。
@@ -821,7 +821,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
         <div className="flex items-center justify-between">
           <span className="text-xs" style={{ color: BODY_CLR }}>{fortune.date}</span>
           <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: 'rgba(93,89,115,0.75)' }}>今日日柱</span>
+            <span className="text-xs" style={{ color: '#6F6880)' }}>今日日柱</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: '0.1em' }}>
               {fortune.todayGan}{fortune.todayZhi}
             </span>
@@ -849,7 +849,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
                 <div className="rounded-full overflow-hidden" style={{ height: 3, background: 'rgba(217,164,65,0.1)' }}>
                   <div className="h-full rounded-full transition-all" style={{ width: `${dim.score}%`, background: dc }} />
                 </div>
-                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'rgba(93,89,115,0.7)' }}>{dim.tip}</p>
+                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: '#78718B)' }}>{dim.tip}</p>
               </div>
             );
           })}
@@ -1151,7 +1151,7 @@ function SectionCard({
                   padding: "2px 8px",
                   borderRadius: "999px",
                   border: `1px solid ${style.border}`,
-                  color: "rgba(93,89,115,0.6)",
+                  color: "#8A8295)",
                   fontFamily: SERIF,
                   letterSpacing: "0.06em",
                   background: `${style.numeralColor}`,
@@ -1231,7 +1231,7 @@ function SectionCard({
 
           {/* 正文 — 宽幅阅读 */}
           <div style={{
-            color: "#5D5973",
+            color: "#413C55",
             fontSize: "0.9rem",
             lineHeight: 2.1,
             fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
@@ -1612,7 +1612,7 @@ function AIAnalysisPanel({
                       padding: "3px 10px",
                       borderRadius: "999px",
                       border: `1px solid rgba(217,164,65,0.15)`,
-                      color: "rgba(93,89,115,0.6)",
+                      color: "#8A8295)",
                       fontFamily: "'Noto Sans SC', sans-serif",
                       letterSpacing: "0.06em",
                       background: "rgba(217,164,65,0.04)",
@@ -1820,7 +1820,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <span className="text-xs" style={{ color: "rgba(93,89,115,0.6)", letterSpacing: "0.04em" }}>
+            <span className="text-xs" style={{ color: "#8A8295)", letterSpacing: "0.04em" }}>
               个性化解读加载失败，可能为网络原因
             </span>
             <button type="button" onClick={() => {
@@ -2272,7 +2272,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           {result.score}
         </div>
         <div className="text-lg font-bold" style={{ color: GOLD }}>{result.rating}</div>
-        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "rgba(93,89,115,0.75)" }}>
+        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "#6F6880)" }}>
           <span>{result.person1.name} · {result.person1.riZhu}</span>
           <span>×</span>
           <span>{result.person2.name} · {result.person2.riZhu}</span>

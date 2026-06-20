@@ -17,8 +17,8 @@ interface WheelPickerProps {
 const GOLD       = "#D9A441";
 const GOLD_GHOST = "rgba(217,164,65,0.08)";
 const HEADING    = "#2E295B";
-const BODY_CLR   = "#5D5973";
-const MUTED_CLR  = "#7F778B";
+const BODY_CLR   = "#413C55";
+const MUTED_CLR  = "#7B7488";
 const ERR_CLR    = "#f87171";
 const BG_PAGE    = "#F7F4FA";
 const BG_CARD    = "#FFFFFF";

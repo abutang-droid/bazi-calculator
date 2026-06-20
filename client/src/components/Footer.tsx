@@ -2,8 +2,8 @@ import { Link } from "wouter";
 
 const GOLD = "#D9A441";
 const HEADING = "#2E295B";
-const BODY_CLR = "#5D5973";
-const MUTED_CLR = "#9B96B0";
+const BODY_CLR = "#413C55";
+const MUTED_CLR = "#7B7488";
 const SERIF = "'Noto Serif SC', serif";
 const SANS = "'Noto Sans SC', sans-serif";
 
