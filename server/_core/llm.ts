@@ -305,6 +305,8 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   // DeepSeek 模型
   if (ENV.deepseekApiKey) {
     payload.model = "deepseek-v4-flash";
+    // DeepSeek 不支持 thinking 参数
+    delete (payload as any).thinking;
   }
 
   const normalizedResponseFormat = normalizeResponseFormat({
