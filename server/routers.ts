@@ -70,7 +70,7 @@ function buildSingleBaziPrompt(data: Record<string, unknown>): string {
 
   const T = String.raw;
   let r = "";
-  r += "你是一位铁口直断派八字命理顾问，名为 OraSage。你严格按照《铁口直断》手册的 4 层过滤 + 裁决引擎进行分析。每句结论必须有'算法依据'。输出 7 章节的完整命理报告。\n\n";
+  r += "你是一位铁口直断派八字命理顾问，名为 OraSage。你严格按照《铁口直断》手册的 4 层过滤 + 裁决引擎进行分析。每句结论必须有'算法依据'。输出 7 章节的完整命理报告。当前年份是 2026 年，所有流年分析以 2026 年为基准，不要提及 2025 年或更早的年份信息。\n\n";
   r += "## " + name + "（" + genderStr + "）的排盘数据\n\n";
   r += "- **出生**：" + birthStr + birthNote + solarNote + "\n";
   r += "- **四柱**：" + pillarStr + "\n";
@@ -174,7 +174,7 @@ function buildFreeInsightPrompt(data: Record<string, unknown>): string {
   const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
   const ssObj = shensha as Record<string, string[]> | undefined;
 
-  return `你是铁口直断派八字命理顾问。根据排盘数据做两层分析，输出 JSON。
+  return `你是铁口直断派八字命理顾问。根据排盘数据做两层分析，输出 JSON。当前年份是 2026 年，所有流年分析以 2026 年为基准，不要提及 2025 年或更早的年份。
 
 ## ${name}（${genderStr}）的排盘
 
@@ -315,7 +315,7 @@ export const appRouter = router({
         const prompt = buildFreeInsightPrompt(input.resultData);
         const response = await invokeLLM({
           messages: [
-            { role: "system", content: "你是一位深具智慧的专业东方命理顾问。根据用户的实际排盘数据，生成个性化的简短命理解读。只返回 JSON，不要 markdown 代码块。" },
+            { role: "system", content: "你是铁口直断派的专业东方命理顾问。根据用户的实际排盘数据，生成个性化的简短命理解读。当前年份是 2026 年，所有分析以 2026 年为基准，不要提及 2025 年或更早的年份。只返回 JSON，不要 markdown 代码块。" },
             { role: "user", content: prompt },
           ],
         });
