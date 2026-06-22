@@ -7,6 +7,7 @@ import { saveBaziRecord, getUserBaziRecords, deleteBaziRecord, getDb } from "./d
 import { purchases, baziReports } from "../drizzle/schema";
 import { eq, desc } from "drizzle-orm";
 import { invokeLLM } from "./_core/llm";
+import { ENV } from "./_core/env";
 import { PLAN_OPTIONS } from "@shared/types";
 
 // ─── 工具函数 ──────────────────────────────────────────────────────────────
@@ -51,96 +52,45 @@ function buildSingleBaziPrompt(data: Record<string, unknown>): string {
 
   const genderStr = gender === "male" ? "男" : "女";
   const wxObj = wuXing as Record<string, number> | undefined;
-  const wxStr = wxObj
-    ? Object.entries(wxObj).map(([k, v]) => `${k}${v}`).join("、")
-    : "";
-
-  const favArr = Array.isArray(favorable) ? (favorable as string[]).join("、") : "";
-  const unfavArr = Array.isArray(unfavorable) ? (unfavorable as string[]).join("、") : "";
-
+  const wxStr = wxObj ? Object.entries(wxObj).map(([k, v]) => k + v).join("、") : "";
+  const favStr = Array.isArray(favorable) ? (favorable as string[]).join("、") : "";
+  const unfavStr = Array.isArray(unfavorable) ? (unfavorable as string[]).join("、") : "";
   const pillars = [year, month, day, hour] as Array<{ gan: string; zhi: string; naYin?: string } | undefined>;
   const pillarLabels = ["年柱", "月柱", "日柱", "时柱"];
-  const pillarStr = pillars
-    .map((p, i) => p ? `${pillarLabels[i]}：${p.gan || ''}${p.zhi || ''}（${p.naYin ?? ""}）` : "")
-    .filter(Boolean)
-    .join("，");
-
+  const pillarStr = pillars.map((p, i) => p ? pillarLabels[i] + "：" + p.gan + p.zhi + "（" + (p.naYin ?? "") + "）" : "").filter(Boolean).join("，");
   const dyArr = Array.isArray(daYun) ? (daYun as Array<{ age: number; ganzhi: string; startYear: number }>) : [];
-  const dyStr = dyArr.slice(0, 6).map(d => `${d.age}岁起 ${d.ganzhi}（${d.startYear}年）`).join("；");
-
+  const dyStr = dyArr.slice(0, 6).map(d => d.age + "岁起 " + d.ganzhi + "（" + d.startYear + "年）").join("；");
   const ssObj = shensha as Record<string, string[]> | undefined;
-  const ssStr = ssObj
-    ? Object.entries(ssObj).filter(([, v]) => v.length > 0).map(([k, v]) => `${k}：${v.join("、")}`).join("；")
-    : "";
-
+  const ssStr = ssObj ? Object.entries(ssObj).filter(([, v]) => v.length > 0).map(([k, v]) => k + "：" + v.join("、")).join("；") : "";
   const stObj = shiShen as Record<string, string> | undefined;
-  const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
+  const stStr = stObj ? Object.entries(stObj).map(([k, v]) => k + "→" + v).join("、") : "";
 
-  return `你是一位铁口直断派八字命理顾问，名为 OraSage。你严格按照《铁口直断：高阶命理逻辑推演架构手册》的 4 层过滤 + 裁决引擎进行分析。每句结论必须有"算法依据"（因为什么，所以什么）。输出 7 章节的完整命理报告。
+  const birthNote = birthCity ? "，" + birthCity : "";
+  const solarNote = trueSolarNote ? "（" + trueSolarNote + "）" : "";
 
-## ${name}（${genderStr}）的排盘数据
-
-- **出生**：${birthStr}${birthCity ? `，${birthCity}` : ""}${trueSolarNote ? `（${trueSolarNote}）` : ""}
-- **四柱**：${pillarStr}
-- **日柱**：${riZhu}，日主${strength}
-- **五行**：${wxStr}
-- **喜用神**：${favArr}　**忌神**：${unfavArr}
-- **十神**：${stStr}
-- **神煞**：${ssStr}
-- **大运**：${dyStr}
-
-## 报告结构（必须按以下 7 章节，使用 ### 分隔）
-
-### 命盘总览
-[四层过滤汇总]
-- Layer A 静态矩阵：日主[强/弱]，五行[偏某]，喜[用神]忌[忌神]
-- Layer B 格局定型：根据月令+透干判断为[XX格]，有/无相神，系统[稳健/脆弱]
-- Layer C 气机调候：[季节需求]，某五行[满足/缺失]，导致系统[均衡/失调]
-- Layer D 动态扰动：原局中的[冲/合/刑/害]情况
-然后给出 1-2 句总结，用现代语义映射解释（如"印星=底层架构/信誉"）。
-
-### 性格与天赋
-从 Layer B 格局 + Layer C 气机调候解释性格。
-- 格局决定性格底色（如财格的人务实、印格的人重知识）
-- 调候需求影响行为模式（冬季需火的人渴望关注）
-- 10 神关系展示性格维度
-- 用现代语义翻译（比劫=社交带宽、食伤=创造力输出）
-每句话标注 [依据：xxx]
-
-### 事业与财富
-- Layer D 动态扰动 + 现代语义映射分析
-- 财星（现金流/KPI）、官杀（压力/市场）、印星（平台/背书）
-- 喜用神对应的行业方向
-- 当前大运对事业的影响
-- 死锁点检测：如果财星受损，直断"现金流风险"
-
-### 感情与关系
-- 夫妻宫分析（日支）
-- 感情星状态（财/官）
-- 十神组合解读关系模式
-- 合冲判断对感情的影响
-
-### 健康与能量管理
-- 五行偏颇 + 季节熵值
-- 冬季系统需火源、夏季系统需水源
-- 针对性的日常调养建议
-
-### 大运流年推演
-- 岁运并临/天克地冲等阈值触发分析
-- 当前大运的核心主题
-- 未来 3 年的关键节点
-- 死锁点判定（逻辑死锁 → 直断）
-
-### 补丁策略（Patching）
-[必须包含这一章，否则报告不完整]
-基于以上分析，给出可执行的对冲方案：
-1. 方位建议（如"宜向东南发展"）
-2. 颜色建议（如"常着绿色"）
-3. 行为建议（如"多与火属性人合作"）
-
----
-*注：本报告由 OraSage 严格按照铁口直断体系生成，仅供参考。*`;
-
+  const T = String.raw;
+  let r = "";
+  r += "你是一位铁口直断派八字命理顾问，名为 OraSage。你严格按照《铁口直断》手册的 4 层过滤 + 裁决引擎进行分析。每句结论必须有'算法依据'。输出 7 章节的完整命理报告。\n\n";
+  r += "## " + name + "（" + genderStr + "）的排盘数据\n\n";
+  r += "- **出生**：" + birthStr + birthNote + solarNote + "\n";
+  r += "- **四柱**：" + pillarStr + "\n";
+  r += "- **日柱**：" + riZhu + "，日主" + strength + "\n";
+  r += "- **五行**：" + wxStr + "\n";
+  r += "- **喜用神**：" + favStr + "　**忌神**：" + unfavStr + "\n";
+  r += "- **十神**：" + stStr + "\n";
+  r += "- **神煞**：" + ssStr + "\n";
+  r += "- **大运**：" + dyStr + "\n\n";
+  r += "## 报告结构（必须按以下 7 章节，使用 ### 分隔）\n\n";
+  r += "### 命盘总览\n[四层过滤汇总]\n- Layer A 静态矩阵：日主[强/弱]，五行[偏某]，喜[用神]忌[忌神]\n- Layer B 格局定型：根据月令+透干判断为[XX格]，系统[稳健/脆弱]\n- Layer C 气机调候：[季节需求]，某五行[满足/缺失]\n- Layer D 动态扰动：原局中的[冲/合/刑/害]情况\n用现代语义映射解释（印星=底层架构/信誉）。\n\n";
+  r += "### 性格与天赋\n格局+调候解释性格，每句话标注[依据：xxx]。\n\n";
+  r += "### 事业与财富\n财星（现金流）、官杀（压力/市场）、印星（平台/背书）。死锁点检测。\n\n";
+  r += "### 感情与关系\n夫妻宫（日支）+ 感情星 + 合冲判断。\n\n";
+  r += "### 健康与能量管理\n五行偏颇 + 季节熵值。冬季需火源、夏季需水源。\n\n";
+  r += "### 大运流年推演\n岁运并临/天克地冲等阈值触发分析 + 死锁点判定。\n\n";
+  r += "### 补丁策略（Patching）\n[必含]方位、颜色、行为对冲方案。\n\n";
+  r += "---\n*注：本报告由 OraSage 严格按照铁口直断体系生成，仅供参考。*";
+  return r;
+}
 function buildDoubleBaziPrompt(data: Record<string, unknown>): string {
   const { person1, person2, score, rating, scoreDetails } = data as {
     person1: Record<string, unknown>;
@@ -455,7 +405,6 @@ export const appRouter = router({
           status: "completed",
           name: input.name ?? null,
           inputSummary: input.inputSummary ?? null,
-          shippingAddress: input.shippingAddress ?? null,
         });
 
         // 如果有邮箱和报告内容，推送到 WordPress 用户中心

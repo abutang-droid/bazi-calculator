@@ -1701,7 +1701,7 @@ function AIAnalysisPanel({
                 <div style={{ padding: "0 1.25rem", marginTop: "0.5rem" }}>
                   <div className="flex items-center gap-2">
                     <span style={{ fontSize: "0.5rem", color: "rgba(93,89,115,0.35)", fontFamily: SERIF, letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
-                      {openSections.size}/{sections.length}
+                      {openSections.size}/{(sections || []).length}
                     </span>
                     <div style={{ flex: 1, height: 2, borderRadius: 1, background: "rgba(217,164,65,0.1)", overflow: "hidden" }}>
                       <div style={{
@@ -1807,7 +1807,10 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
   const wx = getWxFromRiZhu(result.riZhu);
   const strengthLabel = result.strength === "身强" ? "强" : result.strength === "身弱" ? "弱" : "中";
 
-  const [aiProfile, setAiProfile] = useState<typeof RIZHU_PROFILE['甲木'] | null>(null);
+  const [aiProfile, setAiProfile] = useState<null | {
+    title: string; matrix?: string; pattern?: string; personality?: string;
+    traits?: string; career?: string; partner?: string; risk: string; lucky: string;
+  }>(null);
   const [aiLoaded, setAiLoaded] = useState(false);
   const [aiError, setAiError] = useState(false);
   const insightMutation = trpc.bazi.freeInsight.useMutation({
