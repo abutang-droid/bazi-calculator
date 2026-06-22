@@ -58,8 +58,8 @@ async function saveAsImage(el: HTMLElement, filename: string) {
     const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="46" stroke="rgba(217,164,65,0.35)" stroke-width="2"/>
       <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill="rgba(217,164,65,0.12)"/>
-      <circle cx="50" cy="27" r="11.5" fill="rgba(217,164,65,0.12)" stroke="#8A8295)" stroke-width="1.5"/>
-      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.05)" stroke="#8A8295)" stroke-width="1.5"/>
+      <circle cx="50" cy="27" r="11.5" fill="rgba(217,164,65,0.12)" stroke="#6F6880" stroke-width="1.5"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.05)" stroke="#6F6880" stroke-width="1.5"/>
       <circle cx="50" cy="27" r="4" fill="rgba(200,168,75,0.85)"/>
       <circle cx="50" cy="73" r="4" fill="rgba(93,89,115,0.5)"/>
     </svg>`;
@@ -273,7 +273,7 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold" style={{ color: BODY_CLR }}>{d.label}</span>
-                <span className="text-[10px]" style={{ color: '#8A8295)' }}>
+                <span className="text-[10px]" style={{ color: '#6F6880' }}>
                   ×{(d.weight * 100).toFixed(0)}%
                 </span>
               </div>
@@ -342,7 +342,7 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
           </span>
         ))}
       </div>
-      <span className="text-[10px]" style={{ color: dark ? "rgba(255,255,255,0.45)" : "#8A8295" }}>{label}</span>
+      <span className="text-[10px]" style={{ color: dark ? "rgba(255,255,255,0.45)" : "#6F6880" }}>{label}</span>
     </div>
   );
 }
@@ -395,7 +395,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
                   </span>
                 )}
                 {result.trueSolarOffset === 0 && (
-                  <span style={{ color: "#8A8295)" }}>· 无需修正</span>
+                  <span style={{ color: "#6F6880" }}>· 无需修正</span>
                 )}
               </p>
             )}
@@ -535,7 +535,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
             color: "#FFFFFF",
             fontFamily: SERIF_F,
             letterSpacing: "0.18em",
-            boxShadow: "0 0 18px #8A8295)",
+            boxShadow: "0 0 18px #6F6880",
           }}
         >
           解锁完整命盘 · 免费体验
@@ -586,7 +586,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
             <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>命理小结</h3>
             <div className="space-y-2">
               <p className="text-xs" style={{ color: "#78718B)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
-              <p className="text-xs" style={{ color: "#8A8295)", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
+              <p className="text-xs" style={{ color: "#6F6880", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
             </div>
           </div>
         </div>
@@ -932,17 +932,17 @@ function GoldDivider() {
 
 const CHAPTER_NUMERALS = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌'];
 
-/** 每章节的配色与图标 */
+/** 每个章节的专属配色（颜色更实、更有区分度） */
 const SECTION_STYLE_MAP: Record<string, {
-  numeralColor: string; bg: string; border: string; accent: string; dotColor: string;
+  accent: string; bar: string; numeralBg: string; bg: string; border: string; dotColor: string;
 }> = {
-  total:     { numeralColor: 'rgba(217,164,65,0.10)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.04) 0%, transparent 100%)', border: 'rgba(217,164,65,0.12)', accent: '#D9A441', dotColor: '#D9A441' },
-  character: { numeralColor: 'rgba(74,180,120,0.09)',  bg: 'linear-gradient(180deg, rgba(74,180,120,0.04) 0%, transparent 100%)', border: 'rgba(74,180,120,0.14)', accent: '#4AB478', dotColor: '#4AB478' },
-  career:    { numeralColor: 'rgba(180,140,60,0.10)',  bg: 'linear-gradient(180deg, rgba(180,140,60,0.04) 0%, transparent 100%)', border: 'rgba(180,140,60,0.16)', accent: '#B48C3C', dotColor: '#B48C3C' },
-  relation:  { numeralColor: 'rgba(200,80,100,0.08)',  bg: 'linear-gradient(180deg, rgba(200,80,100,0.03) 0%, transparent 100%)', border: 'rgba(200,80,100,0.13)', accent: '#C85064', dotColor: '#C85064' },
-  health:    { numeralColor: 'rgba(60,160,200,0.09)',  bg: 'linear-gradient(180deg, rgba(60,160,200,0.04) 0%, transparent 100%)', border: 'rgba(60,160,200,0.14)', accent: '#3CA0C8', dotColor: '#3CA0C8' },
-  fortune:   { numeralColor: 'rgba(160,100,200,0.09)', bg: 'linear-gradient(180deg, rgba(160,100,200,0.04) 0%, transparent 100%)', border: 'rgba(160,100,200,0.14)', accent: '#A064C8', dotColor: '#A064C8' },
-  summary:   { numeralColor: 'rgba(217,164,65,0.10)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.04) 0%, transparent 100%)', border: 'rgba(217,164,65,0.12)', accent: '#D9A441', dotColor: '#D9A441' },
+  total:     { accent: '#D9A441', bar: '#D9A441', numeralBg: 'rgba(217,164,65,0.12)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.05) 0%, transparent 100%)', border: 'rgba(217,164,65,0.15)', dotColor: '#D9A441' },
+  character: { accent: '#4AB478', bar: '#4AB478', numeralBg: 'rgba(74,180,120,0.12)', bg: 'linear-gradient(180deg, rgba(74,180,120,0.05) 0%, transparent 100%)', border: 'rgba(74,180,120,0.15)', dotColor: '#4AB478' },
+  career:    { accent: '#B48C3C', bar: '#B48C3C', numeralBg: 'rgba(180,140,60,0.12)', bg: 'linear-gradient(180deg, rgba(180,140,60,0.05) 0%, transparent 100%)', border: 'rgba(180,140,60,0.15)', dotColor: '#B48C3C' },
+  relation:  { accent: '#C85064', bar: '#C85064', numeralBg: 'rgba(200,80,100,0.12)', bg: 'linear-gradient(180deg, rgba(200,80,100,0.05) 0%, transparent 100%)', border: 'rgba(200,80,100,0.15)', dotColor: '#C85064' },
+  health:    { accent: '#3CA0C8', bar: '#3CA0C8', numeralBg: 'rgba(60,160,200,0.12)', bg: 'linear-gradient(180deg, rgba(60,160,200,0.05) 0%, transparent 100%)', border: 'rgba(60,160,200,0.15)', dotColor: '#3CA0C8' },
+  fortune:   { accent: '#A064C8', bar: '#A064C8', numeralBg: 'rgba(160,100,200,0.12)', bg: 'linear-gradient(180deg, rgba(160,100,200,0.05) 0%, transparent 100%)', border: 'rgba(160,100,200,0.15)', dotColor: '#A064C8' },
+  summary:   { accent: '#D9A441', bar: '#D9A441', numeralBg: 'rgba(217,164,65,0.12)', bg: 'linear-gradient(180deg, rgba(217,164,65,0.05) 0%, transparent 100%)', border: 'rgba(217,164,65,0.15)', dotColor: '#D9A441' },
 };
 
 function getSectionStyle(title: string) {
@@ -1052,7 +1052,7 @@ function extractQuote(content: string): string {
   return "";
 }
 
-/** 杂志风章节卡片 — 像一个翻开的书本对页 */
+/** 杂志风章节卡片 — 色条 + 填充章号 + 专属配色 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
   G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast,
@@ -1080,6 +1080,15 @@ function SectionCard({
       transition: "all 0.3s ease",
       position: "relative",
     }}>
+      {/* 展开时顶部色条 */}
+      {isOpen && (
+        <div style={{
+          position: "absolute", top: 0, left: 0, right: 0, height: 3,
+          background: style.bar,
+          zIndex: 2,
+        }} />
+      )}
+
       {/* 展开时的背景光晕 */}
       {isOpen && (
         <div style={{
@@ -1089,30 +1098,30 @@ function SectionCard({
         }} />
       )}
 
-      {/* 节标题栏 — 杂志章标题风格 */}
+      {/* 节标题栏 */}
       <button
         type="button"
         onClick={onToggle}
         className="w-full flex items-start gap-4 px-5 py-5 transition-all duration-200 active:scale-[0.99]"
         style={{ textAlign: "left", position: "relative", zIndex: 1 }}
       >
-        {/* 章序号大写（如 壹 / 贰 / 叁） */}
+        {/* 章序号 — 展开时填充圆角方块 */}
         <div style={{
           flexShrink: 0,
           width: 44,
           height: 44,
-          borderRadius: "50%",
-          background: style.numeralColor,
+          borderRadius: isOpen ? 10 : "50%",
+          background: isOpen ? style.accent : style.numeralBg,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           transition: "all 0.3s",
-          boxShadow: isOpen ? `0 0 12px ${style.dotColor}22, inset 0 0 8px ${style.dotColor}11` : "none",
+          boxShadow: isOpen ? `0 0 14px ${style.dotColor}33` : "none",
         }}>
           <span style={{
             fontSize: "1rem",
             fontWeight: 700,
-            color: isOpen ? style.accent : "rgba(93,89,115,0.5)",
+            color: isOpen ? "#FFFFFF" : "rgba(93,89,115,0.55)",
             fontFamily: "'Noto Serif SC', serif",
             transition: "color 0.3s",
           }}>
@@ -1126,7 +1135,7 @@ function SectionCard({
           <div className="flex items-center gap-2">
             <span style={{
               fontFamily: SERIF,
-              fontSize: "1rem",
+              fontSize: isOpen ? "1.05rem" : "1rem",
               fontWeight: 700,
               letterSpacing: "0.12em",
               color: isOpen ? style.accent : G_DIM,
@@ -1149,14 +1158,14 @@ function SectionCard({
             <div className="flex gap-1.5 flex-wrap">
               {keywords.map((kw, i) => (
                 <span key={i} style={{
-                  fontSize: "0.6rem",
+                  fontSize: "0.58rem",
                   padding: "2px 8px",
                   borderRadius: "999px",
                   border: `1px solid ${style.border}`,
-                  color: "#8A8295)",
+                  color: "#6F6880",
                   fontFamily: SERIF,
                   letterSpacing: "0.06em",
-                  background: `${style.numeralColor}`,
+                  background: style.numeralBg,
                 }}>
                   {kw}
                 </span>
@@ -1165,7 +1174,7 @@ function SectionCard({
           )}
         </div>
 
-        {/* 展开/收起箭头 — 精致小圆按钮 */}
+        {/* 展开/收起箭头 */}
         <div style={{
           flexShrink: 0,
           width: 28,
@@ -1174,7 +1183,7 @@ function SectionCard({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: isOpen ? `${style.numeralColor}` : "transparent",
+          background: isOpen ? style.numeralBg : "transparent",
           border: `1px solid ${isOpen ? style.accent : "rgba(93,89,115,0.2)"}`,
           transition: "all 0.3s",
           marginTop: "0.2rem",
@@ -1191,15 +1200,15 @@ function SectionCard({
         </div>
       </button>
 
-      {/* 节内容（展开时显示）— 杂志内页风格 */}
+      {/* 节内容（展开时显示） */}
       {isOpen && (
-        <div className="px-5 pb-7 pt-1" style={{ position: "relative", zIndex: 1 }}>
-          {/* 引言高亮 — 杂志 pull-quote 风格 */}
+        <div className="px-5 pb-8 pt-1" style={{ position: "relative", zIndex: 1 }}>
+          {/* 引言高亮 */}
           {quote && (
             <div className="mb-5" style={{
               padding: "1rem 1.25rem",
               borderLeft: `3px solid ${style.accent}`,
-              background: `linear-gradient(135deg, ${style.numeralColor} 0%, transparent 100%)`,
+              background: `linear-gradient(135deg, ${style.numeralBg} 0%, transparent 100%)`,
               borderRadius: "0 8px 8px 0",
               position: "relative",
             }}>
@@ -1211,7 +1220,7 @@ function SectionCard({
                 color: style.accent,
                 fontFamily: "Georgia, serif",
                 lineHeight: 1,
-                opacity: 0.3,
+                opacity: 0.2,
               }}>
                 &ldquo;
               </span>
@@ -1231,7 +1240,7 @@ function SectionCard({
             </div>
           )}
 
-          {/* 正文 — 宽幅阅读 */}
+          {/* 正文 */}
           <div style={{
             color: "#3D3852",
             fontSize: "0.95rem",
@@ -1249,7 +1258,7 @@ function SectionCard({
             <div className="flex items-center gap-2 flex-wrap mt-5 pt-4" style={{
               borderTop: `1px solid ${style.border}`,
             }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={style.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={style.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.45 }}>
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
               </svg>
               {keywords.map((kw, i) => (
@@ -1261,7 +1270,7 @@ function SectionCard({
                   color: style.accent,
                   fontFamily: SERIF,
                   letterSpacing: "0.08em",
-                  background: `${style.numeralColor}`,
+                  background: `${style.numeralBg}`,
                 }}>
                   {kw}
                 </span>
@@ -1273,10 +1282,10 @@ function SectionCard({
           <div style={{
             display: "flex",
             justifyContent: "center",
-            marginTop: "1.25rem",
-            opacity: 0.3,
+            marginTop: "1.5rem",
+            opacity: 0.25,
           }}>
-            <svg width="14" height="14" viewBox="0 0 100 100" fill="none">
+            <svg width="14" height="14" viewBox="0 0 100 100" fill="none" className="animate-spin" style={{ animationDuration: "8s" }}>
               <circle cx="50" cy="50" r="46" stroke={style.accent} strokeWidth="2"/>
               <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill={style.accent} opacity="0.2"/>
               <circle cx="50" cy="28" r="4" fill={style.accent} opacity="0.6"/>
@@ -1443,7 +1452,6 @@ function AIAnalysisPanel({
   }, [analyzeMutation.isPending]);
 
   const loadingSteps = ["天干布盘", "推演大运", "五行流转", "解读命格", "生成报告"];
-  const loadingIcons = ["☰", "☷", "☯", "◆", "◇"];
 
   const G_MID = GOLD;
   const G_DIM = GOLD_DIM;
@@ -1610,8 +1618,9 @@ function AIAnalysisPanel({
                       fontSize: "0.55rem",
                       padding: "3px 10px",
                       borderRadius: "999px",
+                      whiteSpace: "nowrap",
                       border: `1px solid rgba(217,164,65,0.15)`,
-                      color: "#8A8295)",
+                      color: "#6F6880",
                       fontFamily: "'Noto Sans SC', sans-serif",
                       letterSpacing: "0.06em",
                       background: "rgba(217,164,65,0.04)",
@@ -1620,17 +1629,6 @@ function AIAnalysisPanel({
                     </span>
                   ))}
                 </div>
-
-                {/* 阅读提示 */}
-                <p style={{
-                  color: "rgba(93,89,115,0.35)",
-                  fontSize: "0.5rem",
-                  letterSpacing: "0.15em",
-                  marginTop: "0.75rem",
-                  fontFamily: "'Noto Sans SC', sans-serif",
-                }}>
-                  — 点击每章标题展开详细解读 —
-                </p>
               </div>
 
               {/* 底部装饰线 */}
@@ -1816,7 +1814,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <span className="text-xs" style={{ color: "#8A8295)", letterSpacing: "0.04em" }}>
+            <span className="text-xs" style={{ color: "#6F6880", letterSpacing: "0.04em" }}>
               个性化解读加载失败，可能为网络原因
             </span>
             <button type="button" onClick={() => {

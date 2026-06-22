@@ -25,7 +25,7 @@ export function parseSections(markdown: string): Array<{ title: string; content:
       if (currentTitle) {
         sections.push({ title: currentTitle, content: currentLines.join("\n").trim() });
       }
-      currentTitle = headingMatch[1].trim();
+      currentTitle = headingMatch[1].trim().replace(/[*#]/g, "");
       currentLines = [];
     } else {
       // 跳过分隔线和免责声明行
