@@ -316,18 +316,20 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
 }) {
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
-    <div className={`flex flex-col items-center gap-0.5 flex-1 ${isDay ? "relative" : ""}`}>
+    <div className={`flex flex-col items-center gap-1 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] px-1.5 py-0.5 rounded-full whitespace-nowrap"
-          style={{ background: "rgba(217,164,65,0.22)", color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] px-2 py-0.5 rounded-full whitespace-nowrap"
+          style={{ background: `rgba(217,164,65,0.18)`, color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
           日主
         </span>
       )}
-      <div className={`w-10 h-10 rounded flex items-center justify-center text-lg font-bold ${isDay ? "ring-1 ring-yellow-400/50" : ""}`}
+      {/* 天干 — 加大 */}
+      <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold ${isDay ? "ring-2 ring-yellow-400/40" : ""}`}
         style={{ background: isDay ? "rgba(217,164,65,0.12)" : "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {gan}
       </div>
-      <div className="w-10 h-10 rounded flex items-center justify-center text-lg font-bold"
+      {/* 地支 — 加大 */}
+      <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold"
         style={{ background: "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
@@ -335,12 +337,12 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
         <span className="text-[7px]" style={{ color: "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[9px] px-1 py-0.5 rounded"
-            style={{ background: "rgba(217,164,65,0.08)", color: "#716A82)" }}>
+            style={{ background: "rgba(217,164,65,0.08)", color: "#716A82" }}>
             {cg}
           </span>
         ))}
       </div>
-      <span className="text-[10px]" style={{ color: "#8A8295)" }}>{label}</span>
+      <span className="text-[10px]" style={{ color: "#8A8295" }}>{label}</span>
     </div>
   );
 }
@@ -2093,25 +2095,25 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
       {/* ── 免费展示：八字命盘 + 命理简析 ── */}
       {/* 姓名 + 日主 */}
-      <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+      <div className="rounded-xl px-5 py-5" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.name}</p>
-            <p className="text-xs mt-0.5" style={{ color: BODY_CLR }}>
+            <p className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.05em" }}>{result.name}</p>
+            <p className="text-xs mt-1" style={{ color: BODY_CLR }}>
               {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs" style={{ color: MUTED_CLR }}>日主</p>
-            <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</p>
+            <p className="text-[10px]" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>日主</p>
+            <p className="text-3xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</p>
           </div>
         </div>
       </div>
 
       {/* 八字四柱 */}
-      <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-xs mb-3 font-bold tracking-widest" style={{ color: GOLD, fontFamily: SERIF_F }}>八字命盘</p>
-        <div className="flex gap-2 justify-around">
+      <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+        <p className="text-xs mb-4 font-bold tracking-widest" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.15em" }}>八字命盘</p>
+        <div className="flex gap-4 justify-around">
           {[result.year, result.month, result.day, result.hour].map((p, i) => (
             <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
           ))}
@@ -2124,13 +2126,27 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       {/* 计费墙：未付费时展示 */}
       {!unlocked && (
         <>
+          {/* 免费→付费过渡分隔 */}
+          <div style={{
+            display: "flex", alignItems: "center", gap: "0.75rem",
+            padding: "0 0.5rem",
+          }}>
+            <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, transparent, rgba(217,164,65,0.15))` }} />
+            <svg width="20" height="20" viewBox="0 0 100 100" fill="none" style={{ opacity: 0.35 }}>
+              <circle cx="50" cy="50" r="46" stroke="rgba(217,164,65,0.5)" strokeWidth="1.5"/>
+              <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.15)"/>
+              <circle cx="50" cy="28" r="4" fill="rgba(217,164,65,0.6)"/>
+            </svg>
+            <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, rgba(217,164,65,0.15), transparent)` }} />
+          </div>
+
           {/* 计费方案 */}
           <div className="rounded-xl px-5 py-5"
             style={{
-              background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, rgba(247,244,250,0.6) 100%)",
+              background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, rgba(247,244,250,0.5) 100%)",
               border: `1px solid rgba(217,164,65,0.12)`,
             }}>
-            <div style={{ textAlign: "center", marginBottom: "0.75rem" }}>
+            <div style={{ textAlign: "center", marginBottom: "1rem" }}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 0.25rem", display: "block" }}>
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
@@ -2139,9 +2155,9 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               <p className="text-xs mt-1" style={{ color: MUTED_CLR }}>查看完整命理报告 · 大运流年 · 五行详细解读</p>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <button type="button" onClick={() => handlePlanSelect("basic")}
-                className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
+                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
                   <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>OraSage 深度解读</p>
@@ -2153,12 +2169,12 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               </button>
 
               <button type="button" onClick={() => handlePlanSelect("advanced")}
-                className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-                style={{ background: `linear-gradient(135deg, ${GOLD_GHOST} 0%, ${BG_CARD} 100%)`, border: `1px solid ${GOLD}` }}>
+                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
+                style={{ background: `linear-gradient(135deg, rgba(217,164,65,0.06) 0%, ${BG_CARD} 100%)`, border: `1px solid ${GOLD}` }}>
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-bold" style={{ color: GOLD, fontFamily: SANS }}>定制专属能量手串</p>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
                   </div>
                   <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>根据五行定制专属手串</p>
                 </div>
@@ -2168,7 +2184,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               </button>
 
               <button type="button" onClick={() => handlePlanSelect("premium")}
-                className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
+                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
                   <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>定制终极能量礼盒</p>

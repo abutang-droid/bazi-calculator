@@ -672,6 +672,32 @@ export default function Home() {
               overflow: "hidden",
             }}>
 
+              {/* ── 品牌抬头区 ── */}
+              <div style={{
+                padding: "1.5rem 1.5rem 0.75rem",
+                display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem",
+              }}>
+                <svg width="32" height="32" viewBox="0 0 100 100" fill="none" style={{ opacity: 0.6 }}>
+                  <circle cx="50" cy="50" r="46" stroke={GOLD_FAINT} strokeWidth="1.5"/>
+                  <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={GOLD_GHOST}/>
+                  <circle cx="50" cy="27" r="11.5" fill={GOLD_GHOST} stroke={GOLD_FAINT} strokeWidth="1"/>
+                  <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
+                  <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.75)"/>
+                </svg>
+                <p style={{
+                  fontFamily: SERIF, fontSize: "1.1rem", fontWeight: 700,
+                  color: GOLD, letterSpacing: "0.3em",
+                }}>OraSage</p>
+                <p style={{
+                  fontFamily: SANS, fontSize: "0.75rem",
+                  color: MUTED_CLR, letterSpacing: "0.08em",
+                  textAlign: "center", lineHeight: 1.6,
+                }}>
+                  输入出生信息，开启您的命理之旅
+                </p>
+                <div style={{ height: 1, width: "60%", background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)`, marginTop: "0.25rem" }} />
+              </div>
+
               {/* 模式切换 */}
               <div className="mx-5 mt-5 mb-2">
                 <div className="flex p-1 gap-1" style={{ background: "#F0EBF8", borderRadius: "14px" }}>
@@ -729,16 +755,21 @@ export default function Home() {
               {/* 提交按钮 */}
               <button
                 type="button" onClick={handleSubmit}
-                className="mx-5 mt-1 mb-4 w-auto flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98]"
+                className="mx-5 mt-2 mb-5 w-auto flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.97]"
                 style={{
-                  padding: "1rem 0", border: "none", borderRadius: "20px",
-                  background: GOLD,
-                  color: "#FFFFFF", fontFamily: SANS, fontSize: "1.0625rem",
-                  fontWeight: 700, letterSpacing: "0.12em",
-                  boxShadow: `0 4px 20px rgba(217,164,65,0.35)`,
+                  padding: "1.125rem 0", border: "none", borderRadius: "20px",
+                  background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
+                  color: "#FFFFFF", fontFamily: SANS, fontSize: "1.125rem",
+                  fontWeight: 700, letterSpacing: "0.16em",
+                  boxShadow: `0 6px 24px rgba(217,164,65,0.40)`,
                 }}
               >
-                {mode === "single" ? "开始解盘" : "开始合盘"}
+                <svg width="18" height="18" viewBox="0 0 100 100" fill="none">
+                  <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5"/>
+                  <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(255,255,255,0.12)"/>
+                  <circle cx="50" cy="28" r="4" fill="rgba(255,255,255,0.6)"/>
+                </svg>
+                {mode === "single" ? "开始排盘" : "开始合盘"}
               </button>
 
             </div>
