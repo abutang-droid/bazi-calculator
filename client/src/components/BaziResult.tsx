@@ -1052,6 +1052,48 @@ function extractQuote(content: string): string {
   return "";
 }
 
+/** 五行能量环形图（SVG 圆环）*/
+const WX_RING_COLORS: Record<string, string> = { 木: '#4AB478', 火: '#DC6B6B', 土: '#C49B3C', 金: '#A0A8B8', 水: '#5A9BC8' };
+const WX_ORDER = ['木', '火', '土', '金', '水'];
+function WuXingRing({ values }: { values?: Record<string, number> }) {
+  const data = values && Object.keys(values).length === 5 ? values : { 木: 5, 火: 5, 土: 5, 金: 5, 水: 5 };
+  const total = Object.values(data).reduce((a, b) => a + b, 0) || 25;
+  let cumulative = 0;
+  const segments = WX_ORDER.map((wx) => {
+    const pct = (data[wx] || 0) / total;
+    const start = cumulative;
+    cumulative += pct;
+    return { wx, pct, start, color: WX_RING_COLORS[wx], value: data[wx] || 0 };
+  });
+
+  const R = 40, CX = 50, CY = 50, STROKE_W = 10;
+  const circ = 2 * Math.PI * R;
+
+  return (
+    <div className="flex flex-col items-center gap-3 py-2">
+      <p className="text-xs font-bold" style={{ color: "#3CA0C8", fontFamily: "'Noto Serif SC', serif", letterSpacing: "0.12em" }}>五行能量分布</p>
+      <svg width="100" height="100" viewBox="0 0 100 100" style={{ transform: "rotate(-90deg)" }}>
+        {segments.map((s) => (
+          <circle key={s.wx} cx={CX} cy={CY} r={R} fill="none"
+            stroke={s.color} strokeWidth={STROKE_W} strokeDasharray={`${s.pct * circ} ${circ}`}
+            strokeDashoffset={-s.start * circ} strokeLinecap="round" opacity={0.8} />
+        ))}
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(217,164,65,0.08)" strokeWidth={STROKE_W} />
+      </svg>
+      <div className="flex gap-3 flex-wrap justify-center">
+        {segments.map((s) => (
+          <div key={s.wx} className="flex items-center gap-1">
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: s.color, opacity: 0.8 }} />
+            <span style={{ fontSize: "0.6rem", color: "#6F6880", fontFamily: "'Noto Sans SC', sans-serif" }}>
+              {s.wx} {s.value.toFixed(1)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** 杂志风章节卡片 — 色条 + 填充章号 + 专属配色 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
@@ -1200,9 +1242,14 @@ function SectionCard({
         </div>
       </button>
 
-      {/* 节内容（展开时显示） */}
-      {isOpen && (
-        <div className="px-5 pb-8 pt-1" style={{ position: "relative", zIndex: 1 }}>
+      {/* 节内容（展开时显示）— 带 max-height 动画 + 逐段渐入 */}
+      <div style={{
+        maxHeight: isOpen ? 2000 : 0,
+        opacity: isOpen ? 1 : 0,
+        overflow: "hidden",
+        transition: "max-height 0.5s cubic-bezier(0.23,1,0.32,1), opacity 0.3s ease",
+      }}>
+        <div className="px-5 pb-8 pt-1" style={{ position: "relative", zIndex: 1, animation: isOpen ? "fade-in-up 0.4s ease-out both" : "none" }}>
           {/* 引言高亮 */}
           {quote && (
             <div className="mb-5" style={{
@@ -1279,6 +1326,13 @@ function SectionCard({
           )}
 
           {/* 章尾装饰 — 小太极 */}
+
+          {/* 五行能量徽章（仅显示在健康章节末尾） */}
+          {title.includes("健康") && (
+            <div className="mt-6 pt-5" style={{ borderTop: `1px solid ${style.border}` }}>
+              <WuXingRing />
+            </div>
+          )}
           <div style={{
             display: "flex",
             justifyContent: "center",
@@ -1292,7 +1346,7 @@ function SectionCard({
             </svg>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -1641,6 +1695,25 @@ function AIAnalysisPanel({
 
             {/* 分节折叠列表 — 杂志内页 */}
             <div>
+              {/* 阅读进度条 */}
+              {(sections || []).length > 0 && (
+                <div style={{ padding: "0 1.25rem", marginTop: "0.5rem" }}>
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontSize: "0.5rem", color: "rgba(93,89,115,0.35)", fontFamily: SERIF, letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
+                      {openSections.size}/{sections.length}
+                    </span>
+                    <div style={{ flex: 1, height: 2, borderRadius: 1, background: "rgba(217,164,65,0.1)", overflow: "hidden" }}>
+                      <div style={{
+                        height: "100%",
+                        width: `${(openSections.size / (sections?.length || 1)) * 100}%`,
+                        background: "linear-gradient(90deg, #D9A441, rgba(217,164,65,0.3))",
+                        borderRadius: 1,
+                        transition: "width 0.5s cubic-bezier(0.23,1,0.32,1)",
+                      }} />
+                    </div>
+                  </div>
+                </div>
+              )}
               {(sections || []).map((sec, idx) => (
                 <SectionCard key={idx} index={idx} title={sec.title} content={sec.content}
                   isOpen={openSections.has(idx)} onToggle={() => toggleSection(idx)}
