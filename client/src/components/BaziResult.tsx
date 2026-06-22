@@ -1097,7 +1097,7 @@ function WuXingRing({ values }: { values?: Record<string, number> }) {
 /** 杂志风章节卡片 — 色条 + 填充章号 + 专属配色 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
-  G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast,
+  G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast, wuXing,
 }: {
   index: number;
   title: string;
@@ -1110,6 +1110,7 @@ function SectionCard({
   G_GHOST: string;
   SERIF: string;
   isLast: boolean;
+  wuXing?: Record<string, number>;
 }) {
   const keywords = extractKeywords(content);
   const quote = extractQuote(content);
@@ -1330,7 +1331,7 @@ function SectionCard({
           {/* 五行能量徽章（仅显示在健康章节末尾） */}
           {title.includes("健康") && (
             <div className="mt-6 pt-5" style={{ borderTop: `1px solid ${style.border}` }}>
-              <WuXingRing />
+              <WuXingRing values={wuXing} />
             </div>
           )}
           <div style={{
@@ -1718,7 +1719,8 @@ function AIAnalysisPanel({
                 <SectionCard key={idx} index={idx} title={sec.title} content={sec.content}
                   isOpen={openSections.has(idx)} onToggle={() => toggleSection(idx)}
                   G_MID={G_MID} G_DIM={G_DIM} G_FAINT={G_FAINT} G_GHOST={G_GHOST} SERIF={SERIF}
-                  isLast={idx === (sections || []).length - 1} />
+                  isLast={idx === (sections || []).length - 1}
+                  wuXing={(resultData?.wuXing as Record<string, number>) || undefined} />
               ))}
             </div>
 
