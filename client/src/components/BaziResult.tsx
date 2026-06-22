@@ -14,6 +14,7 @@ import {
 } from "@/lib/bazi";
 import { PlanSelectionModal } from "@/components/PlanSelectionModal";
 import type { PlanType } from "@shared/types";
+import { COUPLE_PLAN_OPTIONS } from "@shared/types";
 
 async function saveAsImage(el: HTMLElement, filename: string) {
   try {
@@ -2316,16 +2317,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </InfoCard>
-      {/* OraSage 命理报告——自动展示 */}
-      {unlocked && (
-        <AIAnalysisPanel
-          resultData={result as unknown as Record<string, unknown>}
-          type="couple"
-          autoTrigger
-        />
-      )}
-
-      {/* 两人命盘 — 计费墙控制 */}
+      {/* 两人命盘 — 付费解锁后只展示单人命盘，不含解读 */}
       {unlocked ? (
         <>
           <div ref={captureRef}>
@@ -2371,46 +2363,33 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             选择方案，立即查看完整合盘分析
           </p>
 
-          <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => handlePlanSelect("basic")}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-              <div>
-                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>OraSage 深度解读</p>
-                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>完整命理解读报告</p>
-              </div>
-              <div className="text-right">
-                <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$9.9</p>
-              </div>
-            </button>
-
-            <button type="button" onClick={() => handlePlanSelect("advanced")}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
+        <div className="flex flex-col gap-2.5">
+          {COUPLE_PLAN_OPTIONS.map((plan) => (
+            <button key={plan.type} type="button" onClick={() => handlePlanSelect(plan.type)}
+              className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
+              style={{
+                background: plan.type === "advanced" ? "#1C1940" : BG_CARD,
+                border: `1px solid ${plan.type === "advanced" ? GOLD : BORDER_CLR}`,
+              }}>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold" style={{ color: "#F0B354", fontFamily: SANS }}>定制专属能量手串</p>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
+                  <p className="text-sm font-bold" style={{ color: plan.type === "advanced" ? "#F0B354" : HEADING_CLR, fontFamily: SANS }}>
+                    {plan.name}
+                  </p>
+                  {plan.popular && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
+                  )}
                 </div>
-                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>根据五行定制专属手串</p>
+                <p className="text-xs mt-0.5" style={{ color: plan.type === "advanced" ? "rgba(255,255,255,0.55)" : MUTED_CLR }}>
+                  {plan.description}
+                </p>
               </div>
               <div className="text-right">
-                <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$99</p>
+                <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{plan.priceLabel}</p>
               </div>
             </button>
-
-            <button type="button" onClick={() => handlePlanSelect("premium")}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-              <div>
-                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>定制终极能量礼盒</p>
-                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>全套命理能量礼盒</p>
-              </div>
-              <div className="text-right">
-                <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$299</p>
-              </div>
-            </button>
-          </div>
+          ))}
+        </div>
         </div>
       )}
       {/* 付费方案选择弹窗 */}
