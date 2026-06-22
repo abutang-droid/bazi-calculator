@@ -2317,6 +2317,33 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </InfoCard>
+
+      {/* 免费转化钩子：在评分后、计费墙前插入 */}
+      {!unlocked && (
+        <div className="rounded-xl px-5 py-5" style={{
+          background: "linear-gradient(135deg, rgba(217,164,65,0.04) 0%, rgba(255,255,255,0.95) 100%)",
+          border: "1px solid rgba(217,164,65,0.12)",
+        }}>
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-lg">💞</span>
+            <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
+              你们合盘的隐藏密码
+            </p>
+          </div>
+          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.75 }}>
+            评分只显示了表面契合度，真正的缘分密码藏在五行气的微观互动中——
+            谁在关系中消耗能量、谁在滋养对方？你们的子女运、财富协同模式如何？
+            完整合盘报告将逐层剖析这些看不见但决定关系质量的关键因素。
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(217,164,65,0.2))" }} />
+            <span className="text-[10px]" style={{ color: MUTED_CLR, fontFamily: SANS, letterSpacing: "0.08em" }}>
+              解锁完整合盘 · 了解真正的缘分
+            </span>
+            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(217,164,65,0.2), transparent)" }} />
+          </div>
+        </div>
+      )}
       {/* 两人命盘 — 付费解锁后展示单人命盘 + AI解读 */}
       {unlocked ? (
         <>
