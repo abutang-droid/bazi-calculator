@@ -1233,12 +1233,12 @@ function SectionCard({
 
           {/* 正文 — 宽幅阅读 */}
           <div style={{
-            color: "#413C55",
-            fontSize: "0.9rem",
-            lineHeight: 2.1,
+            color: "#3D3852",
+            fontSize: "0.95rem",
+            lineHeight: 2.15,
             fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
             letterSpacing: "0.05em",
-            padding: "0 0.25rem",
+            padding: "0 0.5rem",
             maxWidth: "100%",
           }}>
             <Streamdown>{content}</Streamdown>
@@ -1486,62 +1486,59 @@ function AIAnalysisPanel({
       <div>
         {/* 杂志风加载动画 */}
         {analyzeMutation.isPending && (
-          <div className="flex flex-col items-center gap-6 py-12 px-6" style={{
-            background: "linear-gradient(180deg, rgba(217,164,65,0.04) 0%, #FFFFFF 40%)",
-            minHeight: 300,
+          <div className="flex flex-col items-center justify-center gap-6 py-14 px-6" style={{
+            background: "#1C1940",
+            minHeight: 320,
+            position: "relative",
+            overflow: "hidden",
           }}>
             {/* 中心太极旋转 */}
             <div className="relative" style={{ width: 72, height: 72 }}>
-              {/* 外圈 */}
               <svg width="72" height="72" viewBox="0 0 100 100" fill="none"
-                className="animate-spin" style={{ animationDuration: "6s", animationTimingFunction: "linear", position: "absolute" }}>
-                <circle cx="50" cy="50" r="48" stroke={G_FAINT} strokeWidth="0.8" strokeDasharray="3 6"/>
+                className="animate-spin" style={{ animationDuration: "6s", position: "absolute" }}>
+                <circle cx="50" cy="50" r="48" stroke="rgba(217,164,65,0.15)" strokeWidth="0.8" strokeDasharray="3 6"/>
               </svg>
-              {/* 太极 */}
               <svg width="72" height="72" viewBox="0 0 100 100" fill="none"
-                className="animate-spin" style={{ animationDuration: "3s", animationTimingFunction: "linear", position: "absolute" }}>
-                <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.18)"/>
+                className="animate-spin" style={{ animationDuration: "3s", position: "absolute" }}>
+                <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.2)"/>
                 <circle cx="50" cy="28" r="10" fill="rgba(217,164,65,0.08)"/>
                 <circle cx="50" cy="72" r="10" fill="rgba(217,164,65,0.04)"/>
                 <circle cx="50" cy="28" r="3.5" fill={G_MID}/>
-                <circle cx="50" cy="72" r="3.5" fill="rgba(93,89,115,0.4)"/>
+                <circle cx="50" cy="72" r="3.5" fill="rgba(255,255,255,0.25)"/>
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div style={{ width: 5, height: 5, borderRadius: "50%", background: G_MID, boxShadow: `0 0 10px ${G_MID}` }} />
-              </div>
             </div>
 
-            {/* 动态步骤文字 */}
-            <div className="flex flex-col items-center gap-3">
-              <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.9rem", letterSpacing: "0.4em", fontWeight: 600 }}>
+            {/* 主步骤文字 */}
+            <div className="flex flex-col items-center gap-1" style={{ zIndex: 1 }}>
+              <p style={{ color: "#F0B354", fontFamily: SERIF, fontSize: "1rem", letterSpacing: "0.4em", fontWeight: 600 }}>
                 {loadingSteps[loadingStep]}
               </p>
-              <p style={{ color: "rgba(93,89,115,0.45)", fontSize: "0.65rem", letterSpacing: "0.15em" }}>
+              <p style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.6rem", letterSpacing: "0.2em", marginTop: "0.25rem" }}>
                 天干地支 · 阴阳流转
               </p>
             </div>
 
-            {/* 步骤进度条 */}
-            <div className="flex gap-2 mt-2">
+            {/* 进度线轨道 */}
+            <div className="flex gap-0 items-center" style={{ zIndex: 1 }}>
               {loadingSteps.map((step, i) => (
-                <div key={i} className="flex flex-col items-center gap-1.5">
+                <div key={i} className="flex items-center">
                   <div style={{
-                    width: 26, height: 26, borderRadius: "50%",
+                    width: 16, height: 16, borderRadius: "50%",
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: "0.55rem",
-                    background: i <= loadingStep ? `rgba(217,164,65,0.15)` : "rgba(93,89,115,0.06)",
-                    border: `1px solid ${i <= loadingStep ? G_MID : "rgba(93,89,115,0.12)"}`,
-                    color: i <= loadingStep ? G_MID : "rgba(93,89,115,0.35)",
-                    transition: "all 0.4s",
+                    fontSize: "0.4rem",
+                    background: i <= loadingStep ? "rgba(217,164,65,0.2)" : "rgba(255,255,255,0.06)",
+                    border: `2px solid ${i <= loadingStep ? "#D9A441" : "rgba(255,255,255,0.1)"}`,
+                    color: i <= loadingStep ? "#F0B354" : "rgba(255,255,255,0.25)",
+                    boxShadow: i <= loadingStep ? "0 0 8px rgba(217,164,65,0.3)" : "none",
                   }}>
-                    {loadingIcons[i]}
+                    {i <= loadingStep ? "✓" : ""}
                   </div>
-                  <span style={{
-                    fontSize: "0.5rem", color: i <= loadingStep ? G_DIM : "rgba(93,89,115,0.3)",
-                    fontFamily: SERIF, letterSpacing: "0.08em", transition: "color 0.4s",
-                  }}>
-                    {step.slice(0, 2)}
-                  </span>
+                  {i < loadingSteps.length - 1 && (
+                    <div style={{
+                      width: 28, height: 2,
+                      background: i < loadingStep ? "linear-gradient(90deg, #D9A441, rgba(217,164,65,0.25))" : "rgba(255,255,255,0.08)",
+                    }} />
+                  )}
                 </div>
               ))}
             </div>
@@ -1656,34 +1653,31 @@ function AIAnalysisPanel({
 
             {/* 底部 — 版权/免责 */}
             <div style={{
-              padding: "1.5rem 1.5rem",
-              background: "linear-gradient(0deg, rgba(217,164,65,0.03) 0%, transparent 100%)",
+              padding: "2rem 1.5rem",
+              background: "linear-gradient(0deg, rgba(217,164,65,0.04) 0%, transparent 100%)",
               borderTop: "1px solid rgba(217,164,65,0.08)",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: "0.75rem",
+              gap: "1rem",
             }}>
               <GoldDivider />
-              <div className="flex items-center gap-2" style={{ opacity: 0.25 }}>
-                <svg width="12" height="12" viewBox="0 0 100 100" fill="none">
-                  <circle cx="50" cy="50" r="46" stroke="#D9A441" strokeWidth="2"/>
-                  <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.2)"/>
-                  <circle cx="50" cy="28" r="4" fill="#D9A441"/>
-                </svg>
-                <span style={{ color: "#D9A441", fontSize: "0.55rem", fontFamily: "'Noto Serif SC', serif", letterSpacing: "0.15em" }}>
-                  OraSage
-                </span>
-              </div>
+              <svg width="18" height="18" viewBox="0 0 100 100" fill="none" style={{ opacity: 0.2 }}>
+                <circle cx="50" cy="50" r="46" stroke="#D9A441" strokeWidth="1.5"/>
+                <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.2)"/>
+                <circle cx="50" cy="28" r="3.5" fill="#D9A441"/>
+              </svg>
               <p style={{
-                color: "rgba(93,89,115,0.35)",
+                color: "rgba(93,89,115,0.3)",
                 fontSize: "0.55rem",
                 letterSpacing: "0.15em",
                 fontFamily: "'Noto Sans SC', sans-serif",
                 textAlign: "center",
                 lineHeight: 1.8,
+                maxWidth: "80%",
               }}>
-                以上解读由OraSage完成，融合传统命理与现代心理学<br/>
+                以上解读由 OraSage 完成<br/>
+                融合传统命理与现代心理学<br/>
                 仅供参考，不构成任何决策依据
               </p>
             </div>
