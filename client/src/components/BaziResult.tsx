@@ -1151,8 +1151,8 @@ function SectionCard({
         {/* 章序号 — 展开时填充圆角方块 */}
         <div style={{
           flexShrink: 0,
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           borderRadius: isOpen ? 10 : "50%",
           background: isOpen ? style.accent : style.numeralBg,
           display: "flex",
@@ -1162,7 +1162,7 @@ function SectionCard({
           boxShadow: isOpen ? `0 0 14px ${style.dotColor}33` : "none",
         }}>
           <span style={{
-            fontSize: "1rem",
+            fontSize: "1.125rem",
             fontWeight: 700,
             color: isOpen ? "#FFFFFF" : "rgba(93,89,115,0.55)",
             fontFamily: "'Noto Serif SC', serif",
@@ -1178,7 +1178,7 @@ function SectionCard({
           <div className="flex items-center gap-2">
             <span style={{
               fontFamily: SERIF,
-              fontSize: isOpen ? "1.05rem" : "1rem",
+              fontSize: isOpen ? "1.125rem" : "1rem",
               fontWeight: 700,
               letterSpacing: "0.12em",
               color: isOpen ? style.accent : G_DIM,
@@ -1220,8 +1220,8 @@ function SectionCard({
         {/* 展开/收起箭头 */}
         <div style={{
           flexShrink: 0,
-          width: 28,
-          height: 28,
+          width: 32,
+          height: 32,
           borderRadius: "50%",
           display: "flex",
           alignItems: "center",
@@ -1274,9 +1274,9 @@ function SectionCard({
               </span>
               <p style={{
                 fontFamily: SERIF,
-                fontSize: "0.9rem",
+                fontSize: "1rem",
                 color: style.accent,
-                lineHeight: 1.8,
+                lineHeight: 1.85,
                 letterSpacing: "0.06em",
                 fontStyle: "italic",
                 margin: 0,
@@ -1291,7 +1291,7 @@ function SectionCard({
           {/* 正文 */}
           <div style={{
             color: "#3D3852",
-            fontSize: "0.95rem",
+            fontSize: "1.05rem",
             lineHeight: 2.15,
             fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
             letterSpacing: "0.05em",
@@ -1842,19 +1842,19 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
   return (
     <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}`, background: CARD_BG }}>
       {/* 标题栏 */}
-      <div className="px-4 py-3" style={{ background: "linear-gradient(135deg, rgba(217,164,65,0.05) 0%, rgba(255,255,255,0.95) 100%)", borderBottom: `1px solid rgba(217,164,65,0.1)` }}>
-        <div className="flex items-center gap-2">
-          <span className="text-lg">🔮</span>
+      <div className="px-5 py-4" style={{ background: "linear-gradient(135deg, rgba(217,164,65,0.05) 0%, rgba(255,255,255,0.95) 100%)", borderBottom: `1px solid rgba(217,164,65,0.1)` }}>
+        <div className="flex items-center gap-3">
+          <span style={{ fontSize: "1.25rem" }}>🔮</span>
           <div>
-            <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
+            <p className="text-base font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
               {result.name}的命理解读
             </p>
-            <p className="text-[10px]" style={{ color: MUTED_CLR }}>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>
               日主 {result.riZhu} ({wx}) · 身{strengthLabel}
             </p>
           </div>
           <div className="ml-auto text-right">
-            <span className="text-xs px-2 py-1 rounded-full" style={{ background: "rgba(217,164,65,0.1)", color: GOLD, fontFamily: SANS }}>
+            <span className="text-sm px-2.5 py-1 rounded-full" style={{ background: "rgba(217,164,65,0.1)", color: GOLD, fontFamily: SANS }}>
               {wx}命 · {result.riZhu}
             </span>
           </div>
@@ -1862,12 +1862,12 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
       </div>
 
       {/* 内容区 */}
-      <div className="px-4 py-3 flex flex-col gap-3">
+      <div className="px-5 py-4 flex flex-col gap-4">
         {/* AI 加载中：动画骨架 */}
         {!hasAi && !aiError && insightMutation.isPending && (
-          <div className="flex flex-col items-center justify-center py-6 gap-3">
-            <div className="relative" style={{ width: 36, height: 36 }}>
-              <svg width="36" height="36" viewBox="0 0 100 100" fill="none"
+          <div className="flex flex-col items-center justify-center py-8 gap-4">
+            <div className="relative" style={{ width: 44, height: 44 }}>
+              <svg width="44" height="44" viewBox="0 0 100 100" fill="none"
                 className="animate-spin" style={{ animationDuration: "3s" }}>
                 <circle cx="50" cy="50" r="44" stroke="rgba(217,164,65,0.15)" strokeWidth="1.5"/>
                 <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(217,164,65,0.15)"/>
@@ -1876,10 +1876,10 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
               </svg>
             </div>
             <div className="flex flex-col items-center gap-1">
-              <span className="text-xs" style={{ color: "rgba(217,164,65,0.7)", fontFamily: SERIF_F, letterSpacing: "0.15em" }}>
+              <span className="text-sm" style={{ color: "rgba(217,164,65,0.7)", fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
                 正在分析命盘…
               </span>
-              <span className="text-[9px]" style={{ color: "rgba(93,89,115,0.4)", letterSpacing: "0.05em" }}>
+              <span className="text-xs" style={{ color: "rgba(93,89,115,0.4)", letterSpacing: "0.05em" }}>
                 天干地支 · 五行流转
               </span>
             </div>
@@ -1888,11 +1888,11 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 
         {/* AI 加载失败 + 重试 */}
         {aiError && !hasAi && (
-          <div className="flex flex-col items-center gap-3 py-4">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
+          <div className="flex flex-col items-center gap-3 py-5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <span className="text-xs" style={{ color: "#6F6880", letterSpacing: "0.04em" }}>
+            <span className="text-sm" style={{ color: "#6F6880", letterSpacing: "0.04em" }}>
               个性化解读加载失败，可能为网络原因
             </span>
             <button type="button" onClick={() => {
@@ -1900,7 +1900,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
               setAiLoaded(false);
               insightMutation.mutate({ resultData: result as unknown as Record<string, unknown> });
             }}
-              className="text-xs px-4 py-1.5 rounded-lg transition-colors"
+              className="text-sm px-5 py-2 rounded-lg transition-colors"
               style={{ background: "rgba(217,164,65,0.1)", color: "#D9A441", border: "none", cursor: "pointer" }}>
               重新加载
             </button>
@@ -1910,30 +1910,30 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
         {/* AI 内容 */}
         {hasAi && aiProfile && (
           <>
-            <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
-              <p className="text-xs font-bold mb-1" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {aiProfile.title}</p>
-              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.matrix || aiProfile.traits}</p>
+            <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
+              <p className="text-sm font-bold mb-1.5" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {aiProfile.title}</p>
+              <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.75 }}>{aiProfile.matrix || aiProfile.traits}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
-                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🏛</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>格局</span></div>
-                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.pattern || ''}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
+                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🏛</span><span className="text-sm font-bold" style={{ color: "#60a5fa" }}>格局</span></div>
+                <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.pattern || ''}</p>
               </div>
-              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
-                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🧬</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>性格</span></div>
-                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.personality || aiProfile.career || ''}</p>
+              <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
+                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🧬</span><span className="text-sm font-bold" style={{ color: "#4ade80" }}>性格</span></div>
+                <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.personality || aiProfile.career || ''}</p>
               </div>
             </div>
 
-            <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
-              <div className="flex items-center gap-1 mb-1"><span className="text-xs">🛡</span><span className="text-[10px] font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
-              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.risk}</p>
+            <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
+              <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🛡</span><span className="text-sm font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
+              <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.risk}</p>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg px-3 py-2" style={{ background: "rgba(217,164,65,0.04)" }}>
-              <p className="text-[10px]" style={{ color: GOLD, flex: 1 }}>{aiProfile.lucky}</p>
-              <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
+            <div className="flex items-center justify-between rounded-lg px-4 py-2.5" style={{ background: "rgba(217,164,65,0.04)" }}>
+              <p className="text-sm" style={{ color: GOLD, flex: 1 }}>{aiProfile.lucky}</p>
+              <span className="text-sm px-2.5 py-1 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
             </div>
           </>
         )}
