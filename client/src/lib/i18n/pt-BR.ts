@@ -17,6 +17,13 @@ const ui: TranslationDict = {
   "form.city.ai_matching": "Correspondendo...",
   "form.city.loading": "Carregando...",
   "form.city.failed": "Falha ao carregar dados da cidade",
+
+  "date.year": "A",
+  "date.month": "M",
+  "date.day": "D",
+  "date.hour": "Hr",
+  "date.minute": "Min",
+
   "form.hint.time": "Se o horário exato for desconhecido, 00:00 será usado",
   "form.submit.single": "Iniciar Leitura",
   "form.submit.couple": "Iniciar Sinastria",

@@ -468,17 +468,17 @@ function PersonFormPanel({ form, onChange }: {
           <span style={{ color: '#f87171', fontSize: '0.75rem' }}>*</span>
         </div>
         <div className="flex gap-2">
-          <DatePicker label="年" options={YEARS} value={form.year} onChange={(v) => onChange({ year: v })} />
+          <DatePicker label={t('date.year', '年')} options={YEARS} value={form.year} onChange={(v) => onChange({ year: v })} />
           <DatePicker
-            label="月"
+            label={t('date.month', '月')}
             options={isLunar ? lunarMonths : MONTHS}
             value={form.month}
             onChange={(v) => onChange({ month: v })}
             formatLabel={(v) => v.startsWith("L") ? (t('form.calendar.lunar_hint', '闰') || '闰') + parseInt(v.slice(1)) : v}
           />
-          <DatePicker label="日" options={dynamicDayOptions} value={form.day} onChange={(v) => onChange({ day: v })} />
-          <DatePicker label="时" options={HOURS} value={form.hour} onChange={(v) => onChange({ hour: v })} />
-          <DatePicker label="分" options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
+          <DatePicker label={t('date.day', '日')} options={dynamicDayOptions} value={form.day} onChange={(v) => onChange({ day: v })} />
+          <DatePicker label={t('date.hour', '时')} options={HOURS} value={form.hour} onChange={(v) => onChange({ hour: v })} />
+          <DatePicker label={t('date.minute', '分')} options={MINUTES} value={form.minute} onChange={(v) => onChange({ minute: v })} />
         </div>
         <DayTimeHint />
       </div>

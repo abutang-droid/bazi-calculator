@@ -20,6 +20,14 @@ const ui: TranslationDict = {
   "form.city.ai_matching": "匹配中...",
   "form.city.loading": "加载中...",
   "form.city.failed": "城市数据加载失败",
+
+  /* ── 日期选择 ── */
+  "date.year": "年",
+  "date.month": "月",
+  "date.day": "日",
+  "date.hour": "时",
+  "date.minute": "分",
+
   "form.hint.time": "如果不清楚准确出生时间，系统将默认为 00:00",
   "form.submit.single": "开始排盘",
   "form.submit.couple": "开始合盘",

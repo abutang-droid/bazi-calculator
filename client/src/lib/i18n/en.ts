@@ -17,6 +17,13 @@ const ui: TranslationDict = {
   "form.city.ai_matching": "Matching...",
   "form.city.loading": "Loading...",
   "form.city.failed": "City data failed to load",
+
+  "date.year": "Y",
+  "date.month": "M",
+  "date.day": "D",
+  "date.hour": "Hr",
+  "date.minute": "Min",
+
   "form.hint.time": "If exact time is unknown, 00:00 will be used",
   "form.submit.single": "Start Reading",
   "form.submit.couple": "Start Synastry",
