@@ -316,12 +316,15 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
 }) {
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
-    <div className={`flex flex-col items-center gap-1.5 flex-1 ${isDay ? "relative" : ""}`}>
-      {isDay && (
+    <div className={`flex flex-col items-center gap-1.5 flex-1 ${isDay ? "" : ""}`}>
+      {isDay ? (
         <span className="text-xs font-bold mb-0.5 tracking-wider"
           style={{ color: dark ? "#EAB854" : "#D9A441", letterSpacing: "0.1em" }}>
           日  主
         </span>
+      ) : (
+        /* 保持日主行高度与其他列对齐 */
+        <div style={{ height: "1.25rem" }} />
       )}
       {/* 天干 */}
       <div className={`w-14 h-14 rounded-lg flex items-center justify-center text-2xl font-bold ${isDay && !dark ? "ring-2 ring-yellow-400/40" : ""}`}
