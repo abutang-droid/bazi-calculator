@@ -2317,7 +2317,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <span>{result.person2.name}</span>
         </div>
       </InfoCard>
-      {/* 两人命盘 — 付费解锁后只展示单人命盘，不含解读 */}
+      {/* 两人命盘 — 付费解锁后展示单人命盘 + AI解读 */}
       {unlocked ? (
         <>
           <div ref={captureRef}>
@@ -2328,6 +2328,24 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
               <SingleResultBody result={result.person2} compact />
             </div>
           </div>
+
+          {/* AI 合盘解读报告（最后面） */}
+          <AIAnalysisPanel
+            resultData={result as unknown as Record<string, unknown>}
+            type="couple"
+            autoTrigger
+          />
+
+          {/* 付费后操作区：basic 显示手串广告 */}
+          {purchasedPlan === "basic" && (
+            <BraceletUpsell onUpgrade={() => {
+              setPurchasedPlan("advanced");
+              toast.success("已升级为定制双人能量手串方案，请填写收货信息");
+            }} />
+          )}
+          {purchasedPlan && purchasedPlan !== "basic" && (
+            <ShippingForm planType={purchasedPlan} />
+          )}
           <button type="button" onClick={onBack}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
             style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
