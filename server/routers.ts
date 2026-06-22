@@ -198,7 +198,7 @@ function buildDoubleBaziPrompt(data: Record<string, unknown>): string {
 *注：本报告结合传统命理与现代心理学，仅供参考，不构成任何决策依据。*`;
 }
 
-function buildFreeInsightPrompt(data: Record<string, unknown>): string {
+function buildFreeInsightPrompt(data: Record<string, unknown>, lang = "zh-CN"): string {
   const {
     name, gender, birthStr, riZhu, strength, wuXing, favorable, unfavorable,
     year, month, day, hour, shiShen, shensha
@@ -216,38 +216,86 @@ function buildFreeInsightPrompt(data: Record<string, unknown>): string {
   const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
   const ssObj = shensha as Record<string, string[]> | undefined;
 
-  return `你是铁口直断派八字命理顾问。根据排盘数据做两层分析，输出 JSON。当前年份是 2026 年，所有流年分析以 2026 年为基准，不要提及 2025 年或更早的年份。
+  const langHeaders: Record<string, string> = {
+    "zh-CN": "你是铁口直断派八字命理顾问。根据排盘数据做两层分析，输出 JSON。当前年份是 2026 年。\n\n",
+    "zh-TW": "你是鐵口直斷派八字命理顧問。根據排盤數據做兩層分析，輸出 JSON。當前年份是 2026 年。\n\n",
+    en: "You are a Tie Kou Zhi Duan BaZi consultant. Analyze the data in 2 layers and output JSON. Current year is 2026.\n\nAll JSON field values must be written in English.\n\n",
+    "pt-BR": "Você é um consultor BaZi Tie Kou Zhi Duan. Analise os dados em 2 camadas e gere JSON. Ano atual é 2026.\n\nTodos os valores dos campos JSON devem ser escritos em Português.\n\n",
+  };
 
-## ${name}（${genderStr}）的排盘
+  const fieldLabels: Record<string, string> = {
+    "zh-CN": "出生", "zh-TW": "出生", en: "Birth", "pt-BR": "Nascimento",
+  };
+  const fieldPZ: Record<string, string> = {
+    "zh-CN": "四柱", "zh-TW": "四柱", en: "Pillars", "pt-BR": "Pilares",
+  };
+  const fieldStrength: Record<string, string> = {
+    "zh-CN": "日主强弱", "zh-TW": "日主強弱", en: "DM Strength", "pt-BR": "Força DM",
+  };
+  const fieldWX: Record<string, string> = {
+    "zh-CN": "五行分布", "zh-TW": "五行分佈", en: "WuXing", "pt-BR": "WuXing",
+  };
 
-- 出生：${birthStr}
-- 四柱：${pillarStr}
-- 日柱：${riZhu}
-- 日主强弱：${strength}
-- 五行分布：${wxStr}
-- 喜用神：${favStr}，忌神：${unfavStr}
-- 十神：${stStr}
+  const jsonDesc: Record<string, Record<string, string>> = {
+    "zh-CN": {
+      title: "4字标题，'格局特征+定性'，如'财旺身弱'或'印绶护身'",
+      matrix: "20-40字，说明日主强弱+五行喜忌的简要判断，准确描述能量状态",
+      pattern: "15-30字，说明是什么格局、成败如何、有无相神（补丁）",
+      personality: "25-45字，基于格局和五行解释性格核心特质",
+      risk: "20-40字，一句话风险提示，结合流年（2026年）给出关键预警",
+      lucky: "幸运色: XX、XX ｜ 幸运方位: XX",
+    },
+    "zh-TW": {
+      title: "4字標題，'格局特徵+定性'，如'財旺身弱'或'印綬護身'",
+      matrix: "20-40字，說明日主強弱+五行喜忌的簡要判斷",
+      pattern: "15-30字，說明什麼格局、成敗如何、有無相神（補丁）",
+      personality: "25-45字，基於格局和五行解釋性格核心特質",
+      risk: "20-40字，一句話風險提示，結合流年（2026年）給出關鍵預警",
+      lucky: "幸運色: XX、XX ｜ 幸運方位: XX",
+    },
+    en: {
+      title: "4-word title, 'Pattern+Characteristic', e.g. 'Wealth Strong Body Weak'",
+      matrix: "20-40 words, Day Master strength + WuXing preference summary",
+      pattern: "15-30 words, pattern type, success/fail, supporting element",
+      personality: "25-45 words, character core based on pattern and WuXing",
+      risk: "20-40 words, one-sentence risk alert based on 2026 yearly analysis",
+      lucky: "Lucky Color: XX, XX | Lucky Direction: XX",
+    },
+    "pt-BR": {
+      title: "Título de 4 palavras, 'Padrão+Característica', ex: 'Riqueza Forte Corpo Fraco'",
+      matrix: "20-40 palavras, resumo da força do Day Master + preferência WuXing",
+      pattern: "15-30 palavras, tipo de padrão, sucesso/falha, elemento de suporte",
+      personality: "25-45 palavras, núcleo do caráter baseado no padrão e WuXing",
+      risk: "20-40 palavras, alerta de risco de uma frase com base em 2026",
+      lucky: "Cor da Sorte: XX, XX | Direção da Sorte: XX",
+    },
+  };
 
-## 分析层级
+  const fields = fieldLabels[lang] || fieldLabels["zh-CN"];
+  const pz = fieldPZ[lang] || fieldPZ["zh-CN"];
+  const st = fieldStrength[lang] || fieldStrength["zh-CN"];
+  const wx = fieldWX[lang] || fieldWX["zh-CN"];
 
-### Layer A — 静态矩阵
-根据日主强弱和五行分布，判断基础能量状态。
+  const desc = jsonDesc[lang] || jsonDesc["zh-CN"];
 
-### Layer B — 格局定型
-根据月令和透干情况，判断格局类型（财格/官格/印格/食伤格等）及成败。
-
-## 输出 JSON
-
-{
-  "title": "4字标题，'格局特征+定性'，如'财旺身弱'或'印绶护身'",
-  "matrix": "20-40字，说明日主强弱+五行喜忌的简要判断，准确描述能量状态",
-  "pattern": "15-30字，说明是什么格局、成败如何、有无相神（补丁）",
-  "personality": "25-45字，基于格局和五行解释性格核心特质",
-  "risk": "20-40字，一句话风险提示，结合流年（2026年）给出关键预警",
-  "lucky": "幸运色: XX、XX ｜ 幸运方位: XX"
-}
-
-只返回 JSON，不要其他文字。`;
+  return (langHeaders[lang] || langHeaders["zh-CN"])
+    + `## ${name}（${genderStr}）的排盘\n\n`
+    + `- ${fields}：${birthStr}\n`
+    + `- ${pz}：${pillarStr}\n`
+    + `- 日柱：${riZhu}\n`
+    + `- ${st}：${strength}\n`
+    + `- ${wx}：${wxStr}\n`
+    + `- 喜用神：${favStr}，忌神：${unfavStr}\n`
+    + `- 十神：${stStr}\n\n`
+    + `## 分析层级\n\n### Layer A — 静态矩阵\n根据日主强弱和五行分布，判断基础能量状态。\n\n### Layer B — 格局定型\n根据月令和透干情况，判断格局类型（财格/官格/印格/食伤格等）及成败。\n\n`
+    + `## 输出 JSON\n\n{\n`
+    + `  "title": "${desc.title}",\n`
+    + `  "matrix": "${desc.matrix}",\n`
+    + `  "pattern": "${desc.pattern}",\n`
+    + `  "personality": "${desc.personality}",\n`
+    + `  "risk": "${desc.risk}",\n`
+    + `  "lucky": "${desc.lucky}"\n`
+    + `}\n\n只返回 JSON，不要其他文字。`;
 }
 
 export const appRouter = router({
@@ -364,7 +412,7 @@ export const appRouter = router({
         resultData: z.record(z.string(), z.unknown()),
       }))
       .mutation(async ({ input }) => {
-        const prompt = buildFreeInsightPrompt(input.resultData);
+        const prompt = buildFreeInsightPrompt(input.resultData, input.lang);
 
         const langMap: Record<string, string> = {
           "zh-CN": "用中文（简体）撰写，",
