@@ -13,20 +13,25 @@
   /* ── OraSage 品牌色 ── */
   --gold:          #D9A441;   /* Brand Gold：品牌金、按钮、链接 */
   --gold-light:    #F0B354;   /* Light Gold：Hover、渐变 */
+  --gold-bright:   #EAB854;   /* Brighter Gold：强调高亮 */
   --gold-faint:    rgba(217, 164, 65, 0.18);
   --gold-ghost:    rgba(217, 164, 65, 0.08);
   --gold-glow:     rgba(217, 164, 65, 0.22);
 
   /* ── 文字色 ── */
   --heading:       #2E295B;   /* Ink Purple：H1-H6、重要标题 */
-  --body:          #413C55;   /* Body Purple Gray：正文、表单 */
+  --body:          #3D3852;   /* Body Purple Gray：正文、表单 */
   --muted:         #625B72;   /* 弱化文字、元信息 */
+
+  /* ── 深色背景（视觉锚点）── */
+  --ink-deep:      #1C1940;   /* Deep Ink：四柱等需要高对比的区域 */
+  --ink-border:    rgba(255,255,255,0.08);  /* 深色背景上的边框 */
 
   /* ── 背景与边框 ── */
   --bg-page:       #F7F4FA;   /* Lavender Mist：页面主背景 */
   --bg-card:       #FFFFFF;   /* Pure White：卡片背景 */
   --bg-white:      #FFFFFF;   /* Pure White：输入框、Header */
-  --border-color:  #E7E1EE;   /* Mist Border：边框、分割线 */
+  --border-color:  #E0DAEA;   /* Mist Border：边框、分割线 */
 
   /* ── 字体 ── */
   --font-serif: 'Noto Serif SC', 'Source Han Serif SC', serif;

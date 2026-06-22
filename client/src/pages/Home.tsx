@@ -668,7 +668,7 @@ export default function Home() {
               display: "flex", flexDirection: "column", gap: "0",
               background: BG_CARD, borderRadius: "24px",
               border: `1px solid ${BORDER_CLR}`,
-              boxShadow: "0 4px 24px rgba(46,41,91,0.06)",
+              boxShadow: "0 8px 32px rgba(46,41,91,0.10)",
               overflow: "hidden",
             }}>
 

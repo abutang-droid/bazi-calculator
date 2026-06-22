@@ -143,7 +143,7 @@ const GOLD_LIGHT = "#EFC97A";     // 浅金高亮
 const GOLD_DIM = "rgba(217,164,65,0.8)";
 const GOLD_FAINT = "rgba(217,164,65,0.25)";
 const CARD_BG = "rgba(255,255,255,0.95)";
-const CARD_BORDER = "rgba(217,164,65,0.15)";
+const CARD_BORDER = "rgba(46,41,91,0.10)"; // 通用边框（淡紫灰，不再用金色）
 const SERIF_F = "'Noto Serif SC', 'ZCOOL XiaoWei', serif";
 const SANS_F = "'Noto Sans SC', sans-serif";
 const BG_CARD = "#FFFFFF";
@@ -311,38 +311,38 @@ function InfoCard({ title, icon, children }: { title: string; icon: React.ReactN
 }
 
 
-function GanZhiCell({ gan, zhi, label, isDay, shiShen }: {
-  gan: string; zhi: string; label: string; isDay?: boolean; shiShen: Record<string, string>;
+function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
+  gan: string; zhi: string; label: string; isDay?: boolean; shiShen: Record<string, string>; dark?: boolean;
 }) {
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
     <div className={`flex flex-col items-center gap-1 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] px-2 py-0.5 rounded-full whitespace-nowrap"
-          style={{ background: `rgba(217,164,65,0.18)`, color: GOLD, border: `1px solid ${GOLD_FAINT}` }}>
+          style={{ background: dark ? "rgba(217,164,65,0.2)" : "rgba(217,164,65,0.18)", color: dark ? "#F0B354" : GOLD, border: `1px solid ${dark ? "rgba(217,164,65,0.3)" : GOLD_FAINT}` }}>
           日主
         </span>
       )}
-      {/* 天干 — 加大 */}
-      <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold ${isDay ? "ring-2 ring-yellow-400/40" : ""}`}
-        style={{ background: isDay ? "rgba(217,164,65,0.12)" : "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
+      {/* 天干 */}
+      <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold ${isDay && !dark ? "ring-2 ring-yellow-400/40" : ""}`}
+        style={{ background: isDay ? (dark ? "rgba(217,164,65,0.15)" : "rgba(217,164,65,0.12)") : (dark ? "rgba(255,255,255,0.06)" : "rgba(46,41,91,0.06)"), color: dark ? "#F0B354" : GOLD, fontFamily: SERIF_F }}>
         {gan}
       </div>
-      {/* 地支 — 加大 */}
+      {/* 地支 */}
       <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold"
-        style={{ background: "rgba(46,41,91,0.06)", color: GOLD, fontFamily: SERIF_F }}>
+        style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(46,41,91,0.06)", color: dark ? "#FFFFFF" : GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
       <div className="flex items-center gap-0.5">
-        <span className="text-[7px]" style={{ color: "rgba(93,89,115,0.4)" }}>藏</span>
+        <span className="text-[7px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[9px] px-1 py-0.5 rounded"
-            style={{ background: "rgba(217,164,65,0.08)", color: "#716A82" }}>
+            style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(217,164,65,0.08)", color: dark ? "rgba(255,255,255,0.6)" : "#716A82" }}>
             {cg}
           </span>
         ))}
       </div>
-      <span className="text-[10px]" style={{ color: "#8A8295" }}>{label}</span>
+      <span className="text-[10px]" style={{ color: dark ? "rgba(255,255,255,0.45)" : "#8A8295" }}>{label}</span>
     </div>
   );
 }
@@ -2110,12 +2110,16 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         </div>
       </div>
 
-      {/* 八字四柱 */}
-      <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-xs mb-4 font-bold tracking-widest" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.15em" }}>八字命盘</p>
-        <div className="flex gap-4 justify-around">
+      {/* 八字四柱 — 深色视觉锚点 */}
+      <div className="rounded-xl px-5 py-5" style={{ background: "#1C1940", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <div style={{ flex: 1, maxWidth: 60, height: 1, background: "rgba(217,164,65,0.2)" }} />
+          <span className="text-[10px] font-bold tracking-widest" style={{ color: "#D9A441", fontFamily: SERIF_F, letterSpacing: "0.3em", opacity: 0.8 }}>八 字 命 盘</span>
+          <div style={{ flex: 1, maxWidth: 60, height: 1, background: "rgba(217,164,65,0.2)" }} />
+        </div>
+        <div className="flex gap-5 justify-around">
           {[result.year, result.month, result.day, result.hour].map((p, i) => (
-            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} dark />
           ))}
         </div>
       </div>
@@ -2170,13 +2174,13 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
               <button type="button" onClick={() => handlePlanSelect("advanced")}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-                style={{ background: `linear-gradient(135deg, rgba(217,164,65,0.06) 0%, ${BG_CARD} 100%)`, border: `1px solid ${GOLD}` }}>
+                style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold" style={{ color: GOLD, fontFamily: SANS }}>定制专属能量手串</p>
+                    <p className="text-sm font-bold" style={{ color: "#F0B354", fontFamily: SANS }}>定制专属能量手串</p>
                     <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
                   </div>
-                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>根据五行定制专属手串</p>
+                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>根据五行定制专属手串</p>
                 </div>
                 <div className="text-right">
                   <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$99</p>
@@ -2426,13 +2430,13 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
 
             <button type="button" onClick={() => handlePlanSelect("advanced")}
               className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: `linear-gradient(135deg, ${GOLD_GHOST} 0%, ${BG_CARD} 100%)`, border: `1px solid ${GOLD}` }}>
+              style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold" style={{ color: GOLD, fontFamily: SANS }}>定制专属能量手串</p>
+                  <p className="text-sm font-bold" style={{ color: "#F0B354", fontFamily: SANS }}>定制专属能量手串</p>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
                 </div>
-                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>根据五行定制专属手串</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>根据五行定制专属手串</p>
               </div>
               <div className="text-right">
                 <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$99</p>
