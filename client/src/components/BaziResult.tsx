@@ -1899,46 +1899,88 @@ function EmailPDFForm({ resultName }: { resultName: string }) {
   );
 }
 
-function ShippingForm({ planType }: { planType: PlanType }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [wristSize, setWristSize] = useState("");
+function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?: number }) {
+  const [p1, setP1] = useState({ name: "", phone: "", address: "", wristSize: "" });
+  const [p2, setP2] = useState({ name: "", phone: "", address: "", wristSize: "" });
   const [submitted, setSubmitted] = useState(false);
 
+  const isCouple = persons === 2;
+  const current = isCouple ? [p1, p2] : [p1];
+  const setter = isCouple ? [setP1, setP2] : [setP1];
+
+  const validatePerson = (p: typeof p1, label: string) => {
+    if (!p.name) { toast.error("请填写" + label + "收货人姓名"); return false; }
+    if (!p.phone) { toast.error("请填写" + label + "联系电话"); return false; }
+    if (!p.address) { toast.error("请填写" + label + "收货地址"); return false; }
+    if (!p.wristSize) { toast.error("请填写" + label + "手腕尺寸"); return false; }
+    return true;
+  };
+
   const handleSubmit = () => {
-    if (!name) { toast.error("请填写收货人姓名"); return; }
-    if (!phone) { toast.error("请填写联系电话"); return; }
-    if (!address) { toast.error("请填写收货地址"); return; }
-    if (!wristSize) { toast.error("请填写手腕尺寸"); return; }
+    if (!validatePerson(p1, "")) return;
+    if (isCouple && !validatePerson(p2, "第二位")) return;
     setSubmitted(true);
     toast.success("收货信息已保存，我们会尽快安排发货");
   };
 
+  const inputStyle = (val: string, set: (v: string) => void, placeholder: string) => (
+    <input type="text" value={val} onChange={(e) => set(e.target.value)}
+      placeholder={placeholder} className="w-full px-3 py-2.5 rounded-lg text-sm"
+      style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
+      onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
+  );
+
+  const personCard = (data: typeof p1, set: typeof setP1, label: string) => (
+    <div className="flex flex-col gap-2.5">
+      {isCouple && (
+        <p className="text-xs font-bold" style={{ color: GOLD, fontFamily: SANS, letterSpacing: "0.08em" }}>{label}</p>
+      )}
+      <div className="flex gap-2">
+        {inputStyle(data.name, (v) => set(prev => ({ ...prev, name: v })), "收货人姓名")}
+        {inputStyle(data.phone, (v) => set(prev => ({ ...prev, phone: v })), "联系电话")}
+      </div>
+      {inputStyle(data.address, (v) => set(prev => ({ ...prev, address: v })), "省 / 市 / 区 / 详细地址")}
+      <div className="flex gap-2 items-end">
+        <div className="flex-1">
+          <label className="text-xs mb-1 block" style={{ color: BODY_CLR, fontFamily: SANS }}>手腕周长</label>
+          <input type="number" value={data.wristSize} onChange={(e) => set(prev => ({ ...prev, wristSize: e.target.value }))}
+            placeholder="16.5" min={10} max={25} step={0.1}
+            className="w-full px-3 py-2.5 rounded-lg text-sm"
+            style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
+            onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
+        </div>
+        <span className="text-xs pb-2.5" style={{ color: MUTED_CLR }}>cm</span>
+      </div>
+    </div>
+  );
+
   if (submitted) {
+    const personsToShow = isCouple ? [p1, p2] : [p1];
     return (
       <div className="rounded-xl p-4" style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.15)" }}>
         <div className="flex items-center gap-2 mb-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <p className="text-sm font-bold" style={{ color: "#4ade80", fontFamily: SANS }}>收货信息已确认</p>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 ml-6">
-          <p className="text-xs" style={{ color: MUTED_CLR }}>收货人</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{name}</p>
-          <p className="text-xs" style={{ color: MUTED_CLR }}>电话</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{phone}</p>
-          <p className="text-xs" style={{ color: MUTED_CLR }}>地址</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{address}</p>
-          <p className="text-xs" style={{ color: MUTED_CLR }}>手腕</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{wristSize} cm</p>
-        </div>
+        {personsToShow.map((p, idx) => (
+          <div key={idx} className="grid grid-cols-2 gap-x-4 gap-y-1 ml-6 mt-2">
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{isCouple ? `${idx + 1}. 收货人` : "收货人"}</p>
+            <p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.name}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>电话</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.phone}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>地址</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.address}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>手腕</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.wristSize} cm</p>
+          </div>
+        ))}
       </div>
     );
   }
 
   const title = planType === "premium"
-    ? "定制终极能量礼盒 · 收货信息"
-    : "定制专属能量手串 · 收货信息";
+    ? (isCouple ? "双人定制终极能量礼盒 · 收货信息" : "定制终极能量礼盒 · 收货信息")
+    : (isCouple ? "双人定制能量手串 · 收货信息" : "定制专属能量手串 · 收货信息");
 
   return (
     <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${GOLD_FAINT}`, background: "rgba(255,255,255,0.7)" }}>
-      {/* 标题栏 */}
       <div className="px-4 py-3 flex items-center gap-2" style={{ background: "linear-gradient(135deg, rgba(217,164,65,0.06) 0%, rgba(255,255,255,0.9) 100%)", borderBottom: `1px solid ${GOLD_FAINT}` }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 8l-8 5-8-5V6l8 5 8-5z"/>
@@ -1948,35 +1990,10 @@ function ShippingForm({ planType }: { planType: PlanType }) {
           <p className="text-[10px]" style={{ color: MUTED_CLR }}>7-14 个工作日发货</p>
         </div>
       </div>
-
-      <div className="px-4 py-3 flex flex-col gap-2.5">
-        {/* 收货人 + 电话 同一行 */}
-        <div className="flex gap-2">
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="收货人姓名" className="flex-1 px-3 py-2.5 rounded-lg text-sm"
-            style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-            onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
-            placeholder="联系电话" className="flex-1 px-3 py-2.5 rounded-lg text-sm"
-            style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-            onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-        </div>
-        <input type="text" value={address} onChange={(e) => setAddress(e.target.value)}
-          placeholder="省 / 市 / 区 / 详细地址" className="w-full px-3 py-2.5 rounded-lg text-sm"
-          style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-          onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-        {/* 手腕尺寸 */}
-        <div className="flex gap-2 items-end">
-          <div className="flex-1">
-            <label className="text-xs mb-1 block" style={{ color: BODY_CLR, fontFamily: SANS }}>手腕周长</label>
-            <input type="number" value={wristSize} onChange={(e) => setWristSize(e.target.value)}
-              placeholder="16.5" min={10} max={25} step={0.1}
-              className="w-full px-3 py-2.5 rounded-lg text-sm"
-              style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-              onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-          </div>
-          <span className="text-xs pb-2.5" style={{ color: MUTED_CLR }}>cm</span>
-        </div>
+      <div className="px-4 py-3 flex flex-col gap-3">
+        {personCard(p1, setP1, "第一位（" + (persons === 2 ? "" : "") + "）")}
+        {isCouple && <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)` }} />}
+        {isCouple && personCard(p2, setP2, "第二位")}
         <button type="button" onClick={handleSubmit}
           className="w-full py-2.5 rounded-lg text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
           style={{ background: GOLD, color: "#FFF", fontFamily: SERIF_F, border: "none", letterSpacing: "0.12em" }}>
@@ -2169,7 +2186,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
           {/* 高级方案收货信息（$99 / $299） */}
           {purchasedPlan && purchasedPlan !== "basic" && (
-            <ShippingForm planType={purchasedPlan} />
+            <ShippingForm planType={purchasedPlan} persons={1} />
           )}
 
           {/* basic 用户：手串广告钩子 → 直接升级到 advanced */}
@@ -2371,7 +2388,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             }} />
           )}
           {purchasedPlan && purchasedPlan !== "basic" && (
-            <ShippingForm planType={purchasedPlan} />
+            <ShippingForm planType={purchasedPlan} persons={2} />
           )}
           <button type="button" onClick={onBack}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
