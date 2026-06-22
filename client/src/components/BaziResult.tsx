@@ -316,33 +316,33 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
 }) {
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
-    <div className={`flex flex-col items-center gap-1 flex-1 ${isDay ? "relative" : ""}`}>
+    <div className={`flex flex-col items-center gap-1.5 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-[9px] px-2 py-0.5 rounded-full whitespace-nowrap"
+        <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[11px] px-2.5 py-0.5 rounded-full whitespace-nowrap"
           style={{ background: dark ? "rgba(217,164,65,0.2)" : "rgba(217,164,65,0.18)", color: dark ? "#F0B354" : GOLD, border: `1px solid ${dark ? "rgba(217,164,65,0.3)" : GOLD_FAINT}` }}>
           日主
         </span>
       )}
       {/* 天干 */}
-      <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold ${isDay && !dark ? "ring-2 ring-yellow-400/40" : ""}`}
+      <div className={`w-14 h-14 rounded-lg flex items-center justify-center text-2xl font-bold ${isDay && !dark ? "ring-2 ring-yellow-400/40" : ""}`}
         style={{ background: isDay ? (dark ? "rgba(217,164,65,0.15)" : "rgba(217,164,65,0.12)") : (dark ? "rgba(255,255,255,0.06)" : "rgba(46,41,91,0.06)"), color: dark ? "#F0B354" : GOLD, fontFamily: SERIF_F }}>
         {gan}
       </div>
       {/* 地支 */}
-      <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl font-bold"
+      <div className="w-14 h-14 rounded-lg flex items-center justify-center text-2xl font-bold"
         style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(46,41,91,0.06)", color: dark ? "#FFFFFF" : GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
-      <div className="flex items-center gap-0.5">
-        <span className="text-[7px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>藏</span>
+      <div className="flex items-center gap-1">
+        <span className="text-[9px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
-          <span key={i} className="text-[9px] px-1 py-0.5 rounded"
+          <span key={i} className="text-[11px] px-1.5 py-0.5 rounded"
             style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(217,164,65,0.08)", color: dark ? "rgba(255,255,255,0.6)" : "#716A82" }}>
             {cg}
           </span>
         ))}
       </div>
-      <span className="text-[10px]" style={{ color: dark ? "rgba(255,255,255,0.45)" : "#6F6880" }}>{label}</span>
+      <span className="text-xs" style={{ color: dark ? "rgba(255,255,255,0.45)" : "#6F6880" }}>{label}</span>
     </div>
   );
 }
@@ -1094,7 +1094,7 @@ function WuXingRing({ values }: { values?: Record<string, number> }) {
   );
 }
 
-/** 杂志风章节卡片 — 色条 + 填充章号 + 专属配色 */
+/** 大卡片瀑布章节 — 每章正文拆成段落卡片 + 大字标题 */
 function SectionCard({
   index, title, content, isOpen, onToggle,
   G_MID, G_DIM, G_FAINT, G_GHOST, SERIF, isLast, wuXing,
@@ -1117,235 +1117,114 @@ function SectionCard({
   const style = getSectionStyle(title);
   const numeral = CHAPTER_NUMERALS[index] || String(index + 1);
 
+  // 按空行拆段落
+  const paragraphs = content.split(/\n\s*\n/).filter(Boolean);
+
   return (
     <div style={{
-      borderBottom: isLast ? "none" : `1px solid ${style.border}`,
+      borderBottom: isLast ? "none" : "1px solid rgba(46,41,91,0.06)",
       transition: "all 0.3s ease",
-      position: "relative",
     }}>
-      {/* 展开时顶部色条 */}
-      {isOpen && (
-        <div style={{
-          position: "absolute", top: 0, left: 0, right: 0, height: 3,
-          background: style.bar,
-          zIndex: 2,
-        }} />
-      )}
-
-      {/* 展开时的背景光晕 */}
-      {isOpen && (
-        <div style={{
-          position: "absolute", inset: 0,
-          background: style.bg,
-          pointerEvents: "none",
-        }} />
-      )}
-
-      {/* 节标题栏 */}
+      {/* 可点击的标题栏 */}
       <button
         type="button"
         onClick={onToggle}
-        className="w-full flex items-start gap-4 px-5 py-5 transition-all duration-200 active:scale-[0.99]"
-        style={{ textAlign: "left", position: "relative", zIndex: 1 }}
+        className="w-full flex items-center gap-3 px-5 py-5 transition-all active:scale-[0.99]"
+        style={{ textAlign: "left" }}
       >
-        {/* 章序号 — 展开时填充圆角方块 */}
+        {/* 色点 */}
         <div style={{
-          flexShrink: 0,
-          width: 48,
-          height: 48,
-          borderRadius: isOpen ? 10 : "50%",
-          background: isOpen ? style.accent : style.numeralBg,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          transition: "all 0.3s",
-          boxShadow: isOpen ? `0 0 14px ${style.dotColor}33` : "none",
+          flexShrink: 0, width: 10, height: 10, borderRadius: "50%",
+          background: style.accent, opacity: isOpen ? 1 : 0.35,
+          transition: "opacity 0.3s",
+        }} />
+        <span style={{
+          flex: 1, fontFamily: SERIF,
+          fontSize: "1.125rem", fontWeight: 600,
+          letterSpacing: "0.08em",
+          color: isOpen ? "#2E295B" : "rgba(46,41,91,0.65)",
+          transition: "color 0.3s",
         }}>
-          <span style={{
-            fontSize: "1.125rem",
-            fontWeight: 700,
-            color: isOpen ? "#FFFFFF" : "rgba(93,89,115,0.55)",
-            fontFamily: "'Noto Serif SC', serif",
-            transition: "color 0.3s",
-          }}>
-            {numeral}
-          </span>
-        </div>
-
-        {/* 标题区 */}
-        <div className="flex flex-col gap-1.5" style={{ flex: 1, minWidth: 0, paddingTop: "0.25rem" }}>
-          {/* 主标题 + 图标 */}
-          <div className="flex items-center gap-2">
-            <span style={{
-              fontFamily: SERIF,
-              fontSize: isOpen ? "1.125rem" : "1rem",
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: isOpen ? style.accent : G_DIM,
-              transition: "color 0.3s",
-              lineHeight: 1.4,
-            }}>
-              {title}
-            </span>
-            <span style={{
-              color: isOpen ? style.accent : "rgba(93,89,115,0.4)",
-              flexShrink: 0,
-              opacity: isOpen ? 1 : 0.5,
-              transition: "all 0.3s",
-            }}>
-              {getSectionIcon(title)}
-            </span>
-          </div>
-          {/* 收起时的关键词标签 */}
-          {!isOpen && keywords.length > 0 && (
-            <div className="flex gap-1.5 flex-wrap">
-              {keywords.map((kw, i) => (
-                <span key={i} style={{
-                  fontSize: "0.58rem",
-                  padding: "2px 8px",
-                  borderRadius: "999px",
-                  border: `1px solid ${style.border}`,
-                  color: "#6F6880",
-                  fontFamily: SERIF,
-                  letterSpacing: "0.06em",
-                  background: style.numeralBg,
-                }}>
-                  {kw}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 展开/收起箭头 */}
-        <div style={{
-          flexShrink: 0,
-          width: 32,
-          height: 32,
-          borderRadius: "50%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: isOpen ? style.numeralBg : "transparent",
-          border: `1px solid ${isOpen ? style.accent : "rgba(93,89,115,0.2)"}`,
-          transition: "all 0.3s",
-          marginTop: "0.2rem",
+          {title}
+        </span>
+        <span style={{
+          fontSize: "0.875rem", color: "rgba(93,89,115,0.35)",
+          fontFamily: SERIF,
+          transition: "transform 0.3s",
+          transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
         }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-            stroke={isOpen ? style.accent : "rgba(93,89,115,0.5)"}
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            style={{
-              transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.3s cubic-bezier(0.23,1,0.32,1)",
-            }}>
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </div>
+          ▼
+        </span>
       </button>
 
-      {/* 节内容（展开时显示）— 带 max-height 动画 + 逐段渐入 */}
+      {/* 展开后的段落卡片流 */}
       <div style={{
-        maxHeight: isOpen ? 2000 : 0,
+        maxHeight: isOpen ? 4000 : 0,
         opacity: isOpen ? 1 : 0,
         overflow: "hidden",
         transition: "max-height 0.5s cubic-bezier(0.23,1,0.32,1), opacity 0.3s ease",
       }}>
-        <div className="px-5 pb-8 pt-1" style={{ position: "relative", zIndex: 1, animation: isOpen ? "fade-in-up 0.4s ease-out both" : "none" }}>
-          {/* 引言高亮 */}
+        <div className="px-5 pb-6 flex flex-col gap-3" style={{ animation: isOpen ? "fade-in-up 0.3s ease-out both" : "none" }}>
+          {/* 引言 → 独立浅卡 */}
           {quote && (
-            <div className="mb-5" style={{
-              padding: "1rem 1.25rem",
+            <div style={{
+              padding: "0.875rem 1rem",
+              background: style.numeralBg,
               borderLeft: `3px solid ${style.accent}`,
-              background: `linear-gradient(135deg, ${style.numeralBg} 0%, transparent 100%)`,
-              borderRadius: "0 8px 8px 0",
-              position: "relative",
+              borderRadius: "0 10px 10px 0",
             }}>
-              <span style={{
-                position: "absolute",
-                top: -4,
-                left: 10,
-                fontSize: "2.5rem",
-                color: style.accent,
-                fontFamily: "Georgia, serif",
-                lineHeight: 1,
-                opacity: 0.2,
-              }}>
-                &ldquo;
-              </span>
               <p style={{
-                fontFamily: SERIF,
-                fontSize: "1rem",
-                color: style.accent,
-                lineHeight: 1.85,
-                letterSpacing: "0.06em",
-                fontStyle: "italic",
+                fontFamily: SERIF, fontSize: "0.9rem", color: style.accent,
+                lineHeight: 1.7, fontStyle: "italic",
                 margin: 0,
-                position: "relative",
-                zIndex: 1,
               }}>
-                {quote}
+                &ldquo;{quote}&rdquo;
               </p>
             </div>
           )}
 
-          {/* 正文 */}
-          <div style={{
-            color: "#3D3852",
-            fontSize: "1.05rem",
-            lineHeight: 2.15,
-            fontFamily: "'Noto Serif SC', 'ZCOOL XiaoWei', serif",
-            letterSpacing: "0.05em",
-            padding: "0 0.5rem",
-            maxWidth: "100%",
-          }}>
-            <Streamdown>{content}</Streamdown>
-          </div>
-
-          {/* 底部装饰：关键词标签 */}
-          {keywords.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap mt-5 pt-4" style={{
-              borderTop: `1px solid ${style.border}`,
+          {/* 正文拆成段落卡片 */}
+          {paragraphs.map((para, pi) => (
+            <div key={pi} style={{
+              padding: "1rem 1.125rem",
+              background: "#FFFFFF",
+              borderRadius: "12px",
+              border: "1px solid rgba(46,41,91,0.06)",
+              boxShadow: "0 1px 4px rgba(46,41,91,0.04)",
             }}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={style.accent} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.45 }}>
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
-              </svg>
+              <div style={{
+                color: "#3D3852",
+                fontSize: "1rem",
+                lineHeight: 1.95,
+                fontFamily: "'Noto Serif SC', serif",
+                letterSpacing: "0.04em",
+              }}>
+                <Streamdown>{para}</Streamdown>
+              </div>
+            </div>
+          ))}
+
+          {/* 关键词标签 → 轻量圆点 */}
+          {keywords.length > 0 && (
+            <div className="flex items-center gap-3 flex-wrap" style={{ padding: "0.25rem 0" }}>
+              <span style={{ fontSize: "0.8rem", color: "rgba(93,89,115,0.35)" }}>标签</span>
               {keywords.map((kw, i) => (
                 <span key={i} style={{
-                  fontSize: "0.65rem",
-                  padding: "3px 10px",
-                  borderRadius: "999px",
-                  border: `1px solid ${style.border}`,
-                  color: style.accent,
+                  fontSize: "0.75rem", color: style.accent,
                   fontFamily: SERIF,
-                  letterSpacing: "0.08em",
-                  background: `${style.numeralBg}`,
                 }}>
-                  {kw}
+                  · {kw}
                 </span>
               ))}
             </div>
           )}
 
-          {/* 章尾装饰 — 小太极 */}
-
-          {/* 五行能量徽章（仅显示在健康章节末尾） */}
+          {/* 五行圆环 */}
           {title.includes("健康") && (
-            <div className="mt-6 pt-5" style={{ borderTop: `1px solid ${style.border}` }}>
+            <div className="mt-4 pt-4" style={{ borderTop: "1px solid rgba(46,41,91,0.06)" }}>
               <WuXingRing values={wuXing} />
             </div>
           )}
-          <div style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "1.5rem",
-            opacity: 0.25,
-          }}>
-            <svg width="14" height="14" viewBox="0 0 100 100" fill="none" className="animate-spin" style={{ animationDuration: "8s" }}>
-              <circle cx="50" cy="50" r="46" stroke={style.accent} strokeWidth="2"/>
-              <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill={style.accent} opacity="0.2"/>
-              <circle cx="50" cy="28" r="4" fill={style.accent} opacity="0.6"/>
-            </svg>
-          </div>
         </div>
       </div>
     </div>
