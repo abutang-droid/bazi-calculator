@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { PlanType } from "@shared/types";
 import { PLAN_OPTIONS } from "@shared/types";
+import { useT } from "@/lib/i18n";
 
 // ─── OraSage 设计常量 ─────────────────────────────────────────────────────────
 const GOLD       = "#D9A441";
@@ -25,6 +26,7 @@ interface PlanSelectionModalProps {
 }
 
 export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectionModalProps) {
+  const { t } = useT();
   const [selectedPlan, setSelectedPlan] = useState<PlanType | null>(null);
   const [purchasing, setPurchasing] = useState(false);
 
@@ -42,12 +44,12 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
       }),
     }).then((res) => res.json()).then(() => {
       setPurchasing(false);
-      toast.success("购买成功！已解锁完整内容", { duration: 3000, position: "top-center" });
+      toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
       onSelectPlan(planType);
       onClose();
     }).catch(() => {
       setPurchasing(false);
-      toast.success("购买成功！已解锁完整内容", { duration: 3000, position: "top-center" });
+      toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
       onSelectPlan(planType);
       onClose();
     });
@@ -83,7 +85,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
             className="text-base font-bold tracking-widest"
             style={{ color: HEADING, fontFamily: SERIF, letterSpacing: "0.15em" }}
           >
-            解锁完整解读
+            {t('paywall.unlock')}
           </h2>
           <button
             type="button"
@@ -101,7 +103,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
 
         {/* 副标题 */}
         <p className="px-6 pb-4 text-xs" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>
-          选择一个方案，获取完整命理解读报告
+          {t('paywall.select_plan')}
         </p>
 
         {/* 分隔线 */}
@@ -133,7 +135,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
                     letterSpacing: "0.12em",
                   }}
                 >
-                  推荐
+                  {t('plan.popular')}
                 </div>
               )}
 
@@ -198,7 +200,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
                       <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                       </svg>
-                      处理中...
+                      {t('plan.processing')}
                     </span>
                   ) : (
                     plan.buttonLabel
@@ -215,7 +217,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
           <p className="text-[10px] leading-relaxed" style={{ color: MUTED_CLR }}>
-            购买后即可永久查看完整报告。支付通过安全通道处理，支持 Visa、Mastercard、Apple Pay、Google Pay。
+            {t('paywall.secure')}
           </p>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
 import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziResult";
 import { DatePicker } from "@/components/WheelPicker";
 import { trpc } from "@/lib/trpc";
+import { useT } from "@/lib/i18n";
 
 const YEARS = Array.from({ length: 201 }, (_, i) => String(2100 - i)); // 1900-2100
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
@@ -81,6 +82,7 @@ function TaijiSVG({ size = 48 }: { size?: number }) {
 
 // ─── 加载动画 ─────────────────────────
 function LoadingView() {
+  const { t } = useT();
   return (
     <div className="flex flex-col items-center justify-center py-28 gap-8 animate-fade-in-up">
       <div className="relative w-20 h-20">
@@ -92,7 +94,7 @@ function LoadingView() {
           <circle cx="50" cy="73" r="4" fill={GOLD_FAINT}/>
         </svg>
       </div>
-      <p style={{ fontFamily: SERIF, fontSize: "0.9rem", color: GOLD, letterSpacing: "0.15em" }}>正在排盘...</p>
+      <p style={{ fontFamily: SERIF, fontSize: "0.9rem", color: GOLD, letterSpacing: "0.15em" }}>{t('loading.calculating')}</p>
     </div>
   );
 }
@@ -102,6 +104,7 @@ function CitySearchInput({ value, onChange }: {
   value: { city: string; country: string; lng?: number; timezone?: string };
   onChange: (v: { city: string; country: string; lng?: number; timezone?: string }) => void;
 }) {
+  const { t } = useT();
   const [query, setQuery] = useState(value.city || "");
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -122,9 +125,9 @@ function CitySearchInput({ value, onChange }: {
   useEffect(() => {
     const status = getCityDataStatus();
     if (status.failed) {
-      setDataError('城市数据加载失败，搜索不可用');
+      setDataError(t('form.city.failed'));
     } else if (!status.loaded) {
-      setDataError('城市数据加载中，请稍候...');
+      setDataError(t('form.city.loading'));
     }
   }, []);
 
@@ -160,12 +163,12 @@ function CitySearchInput({ value, onChange }: {
             timezone: result.timezone,
           });
         } else if (checkLooksOverseas(q)) {
-          setDataError('非中国城市，请输入"国家+城市"如"日本东京"');
+          setDataError(t('form.city.overseas_hint'));
         } else {
-          setDataError('未找到该城市，请尝试输入完整名称');
+          setDataError(t('form.city.not_found'));
         }
       } catch {
-        setDataError('城市查询失败，请重试');
+        setDataError(t('form.city.failed'));
       } finally {
         setAiSearching(false);
       }
@@ -183,11 +186,11 @@ function CitySearchInput({ value, onChange }: {
       if (results.length > 0) {
         setDataError(null);
       } else if (status.failed) {
-        setDataError('城市数据加载失败');
+        setDataError(t('form.city.failed'));
       } else if (!status.loaded) {
-        setDataError('加载中...');
+        setDataError(t('form.city.loading'));
       } else if (checkLooksOverseas(q)) {
-        setDataError('非中国城市，请输入"国家+城市"如"日本东京"');
+        setDataError(t('form.city.overseas_hint'));
       } else {
         // 本地无匹配 → 触发 AI 查询
         setDataError(null);
@@ -231,14 +234,14 @@ function CitySearchInput({ value, onChange }: {
           onChange={handleInput}
           onFocus={() => { setFocused(true); if (query.length >= 1) setOpen(suggestions.length > 0); }}
           onBlur={() => setFocused(false)}
-          placeholder="搜索出生城市"
+          placeholder={t('form.city.placeholder')}
           style={{
             flex: 1, background: 'transparent', border: 'none', outline: 'none',
             color: HEADING, fontFamily: SANS, fontSize: '0.9375rem', caretColor: GOLD,
           }}
         />
         {aiSearching && (
-          <span className="text-xs" style={{ color: GOLD, opacity: 0.7 }}>匹配中...</span>
+          <span className="text-xs" style={{ color: GOLD, opacity: 0.7 }}>{t('form.city.ai_matching')}</span>
         )}
         {query && (
           <button type="button" onClick={handleClear}
@@ -247,7 +250,7 @@ function CitySearchInput({ value, onChange }: {
           </button>
         )}
         {aiSearching && (
-          <span className="text-xs" style={{ color: GOLD, opacity: 0.7 }}>搜索中…</span>
+          <span className="text-xs" style={{ color: GOLD, opacity: 0.7 }}>{t('form.city.searching')}</span>
         )}
       </div>
       {value.lng !== undefined && (
@@ -295,6 +298,7 @@ function CitySearchInput({ value, onChange }: {
 
 /** 日期输入完成后的时间提示 */
 function DayTimeHint() {
+  const { t } = useT();
   return (
     <p style={{
       marginTop: "0.375rem", fontFamily: SANS, fontSize: "0.6875rem",
@@ -303,7 +307,7 @@ function DayTimeHint() {
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "inline", verticalAlign: "baseline", marginRight: "0.25rem", position: "relative", top: "1px" }}>
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
       </svg>
-      如果不清楚准确出生时间，系统将默认为 00:00
+      {t('form.hint.time')}
     </p>
   );
 }
@@ -313,6 +317,7 @@ function PersonFormPanel({ form, onChange }: {
   form: PersonForm;
   onChange: (patch: Partial<PersonForm>) => void;
 }) {
+  const { t } = useT();
   const isLunar = form.calendar === "lunar";
   const [leapMonth, setLeapMonth] = useState<number>(0);
 
@@ -388,7 +393,7 @@ function PersonFormPanel({ form, onChange }: {
           <input
             type="text" value={form.name}
             onChange={(e) => onChange({ name: e.target.value })}
-            placeholder="请输入姓名"
+            placeholder={t('form.name.placeholder')}
             style={{
               width: "100%", background: BG_PAGE,
               border: `1.5px solid ${BORDER_CLR}`, borderRadius: "12px",
@@ -449,7 +454,7 @@ function PersonFormPanel({ form, onChange }: {
       </div>
       {isLunar && leapMonth > 0 && (
         <p style={{ color: GOLD, fontFamily: SANS, fontSize: '0.6875rem', marginTop: '-0.5rem' }}>
-          {parseInt(form.year)}年闰{leapMonth}月
+          {parseInt(form.year)}{t('form.calendar.lunar_hint')}{leapMonth}月
         </p>
       )}
 
@@ -459,7 +464,7 @@ function PersonFormPanel({ form, onChange }: {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
           </svg>
-          <span style={{ fontFamily: SANS, fontSize: "0.8125rem", fontWeight: 600, color: HEADING }}>出生时间</span>
+          <span style={{ fontFamily: SANS, fontSize: "0.8125rem", fontWeight: 600, color: HEADING }}>{t('form.birth_time')}</span>
           <span style={{ color: '#f87171', fontSize: '0.75rem' }}>*</span>
         </div>
         <div className="flex gap-2">
@@ -484,7 +489,7 @@ function PersonFormPanel({ form, onChange }: {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
           </svg>
-          <Label text="出生地" />
+          <Label text={t('form.birth_place')} />
         </div>
         <CitySearchInput
           value={form.birthplace}
@@ -498,6 +503,7 @@ function PersonFormPanel({ form, onChange }: {
 
 // ─── 主组件 ─────────────────
 export default function Home() {
+  const { t } = useT();
   const [mode, setMode] = useState<"single" | "couple">("single");
   const [activePerson, setActivePerson] = useState<0 | 1>(0);
   const [forms, setForms] = useState<[PersonForm, PersonForm]>([emptyForm(), emptyForm()]);
@@ -530,7 +536,7 @@ export default function Home() {
     onSuccess: () => { utils.bazi.getRecords.invalidate(); },
     onError: (err) => {
       console.error("[保存排盘记录失败]", err);
-      toast.error("排盘记录保存失败，请稍后重试");
+      toast.error(t('toast.save_error'));
     },
   });
 
@@ -550,16 +556,16 @@ export default function Home() {
   const handleSubmit = () => {
     const f0 = forms[0];
     // 必填验证
-    if (!f0.gender) { toast.error("请选择性别"); return; }
-    if (!f0.year || parseInt(f0.year) < 1900 || parseInt(f0.year) > 2100) { toast.error("请填写有效的出生年份（1900-2100）"); return; }
-    if (!f0.month || parseInt(f0.month) < 1 || parseInt(f0.month) > 12) { toast.error("请填写有效的出生月份（01-12）"); return; }
-    if (!f0.day || parseInt(f0.day) < 1 || parseInt(f0.day) > 31) { toast.error("请填写有效的出生日期（01-31）"); return; }
+    if (!f0.gender) { toast.error(t('form.error.gender')); return; }
+    if (!f0.year || parseInt(f0.year) < 1900 || parseInt(f0.year) > 2100) { toast.error(t('form.error.year')); return; }
+    if (!f0.month || parseInt(f0.month) < 1 || parseInt(f0.month) > 12) { toast.error(t('form.error.month')); return; }
+    if (!f0.day || parseInt(f0.day) < 1 || parseInt(f0.day) > 31) { toast.error(t('form.error.day')); return; }
     if (mode === "couple") {
       const f1 = forms[1];
-      if (!f1.gender) { toast.error("请选择第二位的性别"); return; }
-      if (!f1.year || parseInt(f1.year) < 1900 || parseInt(f1.year) > 2100) { toast.error("请填写第二位有效的出生年份"); return; }
-      if (!f1.month || parseInt(f1.month) < 1 || parseInt(f1.month) > 12) { toast.error("请填写第二位有效的出生月份"); return; }
-      if (!f1.day || parseInt(f1.day) < 1 || parseInt(f1.day) > 31) { toast.error("请填写第二位有效的出生日期"); return; }
+      if (!f1.gender) { toast.error(t('form.error.gender_second')); return; }
+      if (!f1.year || parseInt(f1.year) < 1900 || parseInt(f1.year) > 2100) { toast.error(t('form.error.year_second')); return; }
+      if (!f1.month || parseInt(f1.month) < 1 || parseInt(f1.month) > 12) { toast.error(t('form.error.month_second')); return; }
+      if (!f1.day || parseInt(f1.day) < 1 || parseInt(f1.day) > 31) { toast.error(t('form.error.day_second')); return; }
     }
     // 自动填充默认值
     if (!f0.name) updateForm(0, { name: "访客" });
@@ -628,7 +634,7 @@ export default function Home() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         console.error(err);
-        toast.error("排盘计算出错，请检查输入信息");
+        toast.error(t('toast.calc_error'));
         setView("form");
       }
     }, 1800);
@@ -693,7 +699,7 @@ export default function Home() {
                   color: MUTED_CLR, letterSpacing: "0.08em",
                   textAlign: "center", lineHeight: 1.6,
                 }}>
-                  输入出生信息，开启您的命理之旅
+                  {t('brand.tagline')}
                 </p>
                 <div style={{ height: 1, width: "60%", background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)`, marginTop: "0.25rem" }} />
               </div>
@@ -716,7 +722,7 @@ export default function Home() {
                         boxShadow: mode === m ? "0 2px 8px rgba(46,41,91,0.1)" : "none",
                       }}
                     >
-                      {m === "single" ? "单人排盘" : "双人合盘"}
+                      {m === "single" ? t('form.mode.single') : t('form.mode.couple')}
                     </button>
                   ))}
                 </div>
@@ -725,7 +731,7 @@ export default function Home() {
               {/* 双人 Tab */}
               {mode === "couple" && (
                 <div className="flex mx-5 mb-3" style={{ background: "#F0EBF8", borderRadius: "12px", padding: "4px", gap: "4px" }}>
-                  {(["第一位", "第二位"] as const).map((label, idx) => (
+                  {([t('form.person.first'), t('form.person.second')] as const).map((label, idx) => (
                     <button
                       key={idx} type="button"
                       onClick={() => setActivePerson(idx as 0 | 1)}
@@ -769,7 +775,7 @@ export default function Home() {
                   <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(255,255,255,0.12)"/>
                   <circle cx="50" cy="28" r="4" fill="rgba(255,255,255,0.6)"/>
                 </svg>
-                {mode === "single" ? "开始排盘" : "开始合盘"}
+                {mode === "single" ? t('form.submit.single') : t('form.submit.couple')}
               </button>
 
             </div>

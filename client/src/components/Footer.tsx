@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useT } from "@/lib/i18n";
 
 const GOLD = "#D9A441";
 const HEADING = "#2E295B";
@@ -31,23 +32,6 @@ const EmailIcon = () => (
     <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
   </svg>
 );
-
-const socialLinks = [
-  { icon: <WechatIcon />, label: "OraSage 微信", href: "#" },
-  { icon: <WeiboIcon />, label: "OraSage 微博", href: "#" },
-  { icon: <DouyinIcon />, label: "OraSage 抖音", href: "#" },
-  { icon: <EmailIcon />, label: "联系 OraSage", href: "mailto:hello@orasage.com" },
-];
-
-const navLinks = [
-  { label: "八字计算器", to: "/" },
-  { label: "历史记录", to: "/history" },
-];
-
-const resourceLinks = ["排盘示例", "常见问题", "新手指南", "文创市集"];
-const aboutLinks = ["公司中心", "用户协议", "隐私政策", "联系我们"];
-const paymentMethods = ["VISA", "Mastercard", "PayPal", "Alipay"];
-const legalLinks = ["服务条款", "Cookie 政策", "隐私政策"];
 
 function SocialLink({ icon, label, href }: { icon: React.ReactNode; label: string; href: string }) {
   return (
@@ -101,7 +85,42 @@ function FooterLink({ label, href, to }: { label: string; href?: string; to?: st
 }
 
 export function Footer() {
+  const { t } = useT();
   const currentYear = new Date().getFullYear();
+
+  const socialLinkItems = [
+    { icon: <WechatIcon />, label: "OraSage " + t('footer.social.wechat'), href: "#" },
+    { icon: <WeiboIcon />, label: "OraSage " + t('footer.social.weibo'), href: "#" },
+    { icon: <DouyinIcon />, label: "OraSage " + t('footer.social.douyin'), href: "#" },
+    { icon: <EmailIcon />, label: t('footer.social.email'), href: "mailto:hello@orasage.com" },
+  ];
+
+  const navLinks = [
+    { label: t('footer.nav.calculator'), to: "/" },
+    { label: t('footer.nav.history'), to: "/history" },
+  ];
+
+  const resourceLinkLabels = [
+    t('footer.resource.example'),
+    t('footer.resource.faq'),
+    t('footer.resource.guide'),
+    t('footer.resource.market'),
+  ];
+
+  const aboutLinkLabels = [
+    t('footer.about.company'),
+    t('footer.about.terms'),
+    t('footer.about.privacy'),
+    t('footer.about.contact'),
+  ];
+
+  const paymentMethodLabels = ["VISA", "Mastercard", "PayPal", "Alipay"];
+
+  const legalLinkLabels = [
+    t('footer.legal.service'),
+    t('footer.legal.cookie'),
+    t('footer.legal.privacy'),
+  ];
 
   return (
     <footer
@@ -167,14 +186,14 @@ export function Footer() {
                 letterSpacing: "0.02em",
               }}
             >
-              融合千年命理智慧与现代科技，
+              {t('footer.tagline.line1')}
               <br />
-              为你提供专业的八字命理服务。
+              {t('footer.tagline.line2')}
             </p>
 
             {/* 社交图标 */}
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-              {socialLinks.map((s) => (
+              {socialLinkItems.map((s) => (
                 <SocialLink key={s.label} {...s} />
               ))}
             </div>
@@ -192,7 +211,7 @@ export function Footer() {
                 fontFamily: SERIF,
               }}
             >
-              快速导航
+              {t('footer.heading.nav')}
             </h4>
             {navLinks.map((l) => (
               <FooterLink key={l.label} label={l.label} to={l.to} />
@@ -211,9 +230,9 @@ export function Footer() {
                 fontFamily: SERIF,
               }}
             >
-              资源
+              {t('footer.heading.resource')}
             </h4>
-            {resourceLinks.map((l) => (
+            {resourceLinkLabels.map((l) => (
               <FooterLink key={l} label={l} />
             ))}
           </div>
@@ -230,9 +249,9 @@ export function Footer() {
                 fontFamily: SERIF,
               }}
             >
-              关于
+              {t('footer.heading.about')}
             </h4>
-            {aboutLinks.map((l) => (
+            {aboutLinkLabels.map((l) => (
               <FooterLink key={l} label={l} />
             ))}
           </div>
@@ -249,7 +268,7 @@ export function Footer() {
                 fontFamily: SERIF,
               }}
             >
-              支持与合作伙伴
+              {t('footer.heading.support')}
             </h4>
             <p
               style={{
@@ -260,11 +279,11 @@ export function Footer() {
                 lineHeight: 1.8,
               }}
             >
-              支持多种安全支付方式，数据加密保护您的隐私。
+              {t('footer.support_desc')}
             </p>
             {/* 支付方式 */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {paymentMethods.map((m) => (
+              {paymentMethodLabels.map((m) => (
                 <span
                   key={m}
                   style={{
@@ -305,10 +324,10 @@ export function Footer() {
           }}
         >
           <p style={{ margin: 0, color: MUTED_CLR, fontSize: 13 }}>
-            © {currentYear} OraSage. 保留所有权利。
+            © {currentYear} OraSage. {t('footer.copyright')}
           </p>
           <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
-            {legalLinks.map((l) => (
+            {legalLinkLabels.map((l) => (
               <a
                 key={l}
                 href="#"

@@ -172,7 +172,31 @@ const ui: TranslationDict = {
   "loading.calculating": "正在排盘...",
 
   /* ── 页脚 ── */
-  "footer.tagline": "融合传统命理与现代AI的智慧之选",
+  "footer.tagline.line1": "融合千年命理智慧与现代科技，",
+  "footer.tagline.line2": "为你提供专业的八字命理服务。",
+  "footer.social.wechat": "微信",
+  "footer.social.weibo": "微博",
+  "footer.social.douyin": "抖音",
+  "footer.social.email": "联系 OraSage",
+  "footer.nav.calculator": "八字计算器",
+  "footer.nav.history": "历史记录",
+  "footer.heading.nav": "快速导航",
+  "footer.heading.resource": "资源",
+  "footer.heading.about": "关于",
+  "footer.heading.support": "支持与合作伙伴",
+  "footer.resource.example": "排盘示例",
+  "footer.resource.faq": "常见问题",
+  "footer.resource.guide": "新手指南",
+  "footer.resource.market": "文创市集",
+  "footer.about.company": "公司中心",
+  "footer.about.terms": "用户协议",
+  "footer.about.privacy": "隐私政策",
+  "footer.about.contact": "联系我们",
+  "footer.legal.service": "服务条款",
+  "footer.legal.cookie": "Cookie 政策",
+  "footer.legal.privacy": "隐私政策",
+  "footer.support_desc": "支持多种安全支付方式，数据加密保护您的隐私。",
+  "footer.copyright": "保留所有权利。",
 };
 
 export default ui;

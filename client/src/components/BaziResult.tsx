@@ -13,6 +13,7 @@ import {
   calcDailyFortune, recommendBracelet,
 } from "@/lib/bazi";
 import { PlanSelectionModal } from "@/components/PlanSelectionModal";
+import { useT } from "@/lib/i18n";
 import type { PlanType } from "@shared/types";
 import { COUPLE_PLAN_OPTIONS } from "@shared/types";
 
@@ -136,7 +137,8 @@ interface DoubleProps {
 }
 
 // ── 常量 ──────────────────────────────────────────────────────────────────────
-const PILLAR_LABELS = ["年柱", "月柱", "日柱", "时柱"];
+const PILLAR_LABELS_KEYS = ["pillar.year", "pillar.month", "pillar.day", "pillar.hour"];
+// PILLAR_LABELS is now assigned per-component via useT()
 
 // OraSage 设计系统
 const GOLD = "#D9A441";           // 浅金主色
@@ -168,6 +170,7 @@ function WuXingRadar({
   name1: string;
   name2?: string;
 }) {
+  const { term } = useT();
   const SIZE = 140;
   const CX = SIZE / 2;
   const CY = SIZE / 2;
@@ -246,7 +249,7 @@ function WuXingRadar({
             textAnchor="middle" dominantBaseline="middle"
             fontSize="10" fontWeight="700"
             fill={WU_XING_COLOR[label]}
-          >{label}</text>
+          >{term(label)}</text>
         );
       })}
       {/* 数据点 */}
@@ -315,13 +318,14 @@ function InfoCard({ title, icon, children }: { title: string; icon: React.ReactN
 function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
   gan: string; zhi: string; label: string; isDay?: boolean; shiShen: Record<string, string>; dark?: boolean;
 }) {
+  const { t, term } = useT();
   const cangGan = DI_ZHI_CANG_GAN[zhi] ?? [];
   return (
     <div className={`flex flex-col items-center gap-1.5 flex-1 ${isDay ? "" : ""}`}>
       {isDay ? (
         <span className="text-xs font-bold mb-0.5 tracking-wider"
           style={{ color: dark ? "#EAB854" : "#D9A441", letterSpacing: "0.1em" }}>
-          日  主
+          {t('pillar.day_master')}
         </span>
       ) : (
         /* 保持日主行高度与其他列对齐 */
@@ -338,7 +342,7 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
         {zhi}
       </div>
       <div className="flex items-center gap-1">
-        <span className="text-[9px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>藏</span>
+        <span className="text-[9px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>{t('pillar.hidden')}</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[11px] px-1.5 py-0.5 rounded"
             style={{ background: dark ? "rgba(255,255,255,0.06)" : "#EFE9F5", color: dark ? "rgba(255,255,255,0.6)" : "#5D5973" }}>
@@ -352,12 +356,13 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
 }
 
 function WuXingBar({ label, value, max }: { label: string; value: number; max: number }) {
+  const { term } = useT();
   const pct = max > 0 ? (value / max) * 100 : 0;
   const color = WU_XING_COLOR[label];
   const bg = WU_XING_BG[label];
   return (
     <div className="flex items-center gap-2">
-      <span className="w-4 text-xs font-bold shrink-0" style={{ color }}>{label}</span>
+      <span className="w-4 text-xs font-bold shrink-0" style={{ color }}>{term(label)}</span>
       <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(46,41,91,0.07)" }}>
         <div className="h-full rounded-full transition-all duration-700"
           style={{ width: `${pct}%`, background: color, boxShadow: `0 0 5px ${color}40` }} />
@@ -371,6 +376,8 @@ function WuXingBar({ label, value, max }: { label: string; value: number; max: n
 
 // ── 单人结果预览（计费墙前展示的内容）────────────────────────────────────────
 function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
+  const { t, term } = useT();
+  const pillarLabels = PILLAR_LABELS_KEYS.map(k => t(k));
   const pillars = [result.year, result.month, result.day, result.hour];
   const shenshaCnt = Object.keys(result.shensha ?? {}).length;
   const wxEntries = Object.entries(result.wuXing) as [string, number][];
@@ -385,7 +392,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
               {result.name}
             </p>
             <p className="text-xs mt-0.5" style={{ color: BODY_CLR }}>
-              {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
+              {result.gender === "male" ? term('男命') : term('女命')} · {result.birthStr}
             </p>
             {result.birthCity && result.birthLng !== undefined && (
               <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "#78718B)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
@@ -405,7 +412,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
             )}
           </div>
           <div className="text-right">
-            <p className="text-xs" style={{ color: MUTED_CLR }}>日主</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('pillar.day_master')}</p>
             <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>
               {result.riZhu}
             </p>
@@ -413,19 +420,19 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         </div>
       </div>
       {/* 八字命盘 */}
-      <InfoCard title="八字命盘" icon={
+      <InfoCard title={t('result.single.bazi')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
         </svg>
       }>
         <div className="flex gap-2 justify-around pt-3">
           {pillars.map((p, i) => (
-            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={pillarLabels[i]} isDay={i === 2} shiShen={result.shiShen} />
           ))}
         </div>
       </InfoCard>
       {/* 命局分析 */}
-      <InfoCard title="命局分析" icon={
+      <InfoCard title={t('result.bazi_analysis', '命局分析')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
@@ -433,39 +440,39 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>日主</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('pillar.day_master')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>强弱</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.strength', '强弱')}</span>
             <span className="text-base font-bold" style={{ color: result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD }}>
-              {result.strength}
+              {result.strength === "身强" ? term('身强') : result.strength === "身弱" ? term('身弱') : result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>神煞</span>
-            <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : "无"}</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.shensha', '神煞')}</span>
+            <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}${t('result.items', '项')}` : t('result.none', '无')}</span>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-lg px-3 py-2" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.2)" }}>
-            <p className="text-[10px] mb-1" style={{ color: "rgba(74,222,128,0.6)" }}>喜用神</p>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(74,222,128,0.6)" }}>{t('result.favorable', '喜用神')}</p>
             <p className="text-sm font-bold" style={{ color: "#4ade80" }}>
-              {result.favorable.length > 0 ? result.favorable.join(" / ") : "均衡"}
+              {result.favorable.length > 0 ? result.favorable.join(" / ") : t('result.balanced', '均衡')}
             </p>
           </div>
           <div className="rounded-lg px-3 py-2" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)" }}>
-            <p className="text-[10px] mb-1" style={{ color: "rgba(248,113,113,0.6)" }}>忌神</p>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(248,113,113,0.6)" }}>{t('result.unfavorable', '忌神')}</p>
             <p className="text-sm font-bold" style={{ color: "#f87171" }}>
-              {result.unfavorable.length > 0 ? result.unfavorable.join(" / ") : "均衡"}
+              {result.unfavorable.length > 0 ? result.unfavorable.join(" / ") : t('result.balanced', '均衡')}
             </p>
           </div>
         </div>
       </InfoCard>
       {/* 五行分析 */}
-      <InfoCard title="五行分析" icon={
+      <InfoCard title={t('result.wuxing', '五行分析')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -494,6 +501,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
 }
 // ── 计费墙组件 ────────────────────────────────────────────────────────────────
 function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => void; onStartDouble?: () => void; result: SingleBaziResult }) {
+  const { t, term } = useT();
   return (
     <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
       {/* 模糊遮挡层 */}
@@ -523,11 +531,11 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
         </div>
         {/* 标题 */}
         <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-          完整命盘待解锁
+          {t('paywall.title_overlay', '完整命盘待解锁')}
         </p>
         <p className="text-xs text-center mb-5" style={{ color: "#6F6880)", lineHeight: 1.7 }}>
-          大运排列、神煞分析、命理小结属于深度解读内容
-          <br />解锁后可查看完整命盘分析
+          {t('paywall.subtitle_overlay', '大运排列、神煞分析、命理小结属于深度解读内容')}
+          <br />{t('paywall.unlock_hint', '解锁后可查看完整命盘分析')}
         </p>
         {/* 解锁按钮 */}
         <button
@@ -542,7 +550,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
             boxShadow: "0 0 18px #6F6880",
           }}
         >
-          解锁完整命盘 · 免费体验
+          {t('paywall.unlock_trial', '解锁完整命盘 · 免费体验')}
         </button>
         {/* 与TA合盘按钮 */}
         {onStartDouble && (
@@ -564,7 +572,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            与TA合盘
+            {t('result.double')}
           </button>
         )}
       </div>
@@ -573,12 +581,12 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
         <div className="flex flex-col gap-4">
           {/* 大运预览 */}
           <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>大运排列</h3>
+            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>{t('result.da_yun', '大运排列')}</h3>
             <div className="grid grid-cols-4 gap-2">
               {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
                 <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
                   style={{ background: "rgba(217,164,65,0.08)", border: `1px solid rgba(217,164,65,0.2)` }}>
-                  <span className="text-[10px]" style={{ color: "#6F6880)" }}>{i+1}运</span>
+                  <span className="text-[10px]" style={{ color: "#6F6880)" }}>{t('result.da_yun_label', '{n}运').replace('{n}', String(i+1))}</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[1]}</span>
                 </div>
@@ -587,7 +595,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
           </div>
           {/* 命理小结预览 */}
           <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>命理小结</h3>
+            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>{t('result.summary', '命理小结')}</h3>
             <div className="space-y-2">
               <p className="text-xs" style={{ color: "#78718B)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
               <p className="text-xs" style={{ color: "#6F6880", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
@@ -600,7 +608,9 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
 }
 // 单人结果主体（可复用于双人合盘中）
 function SingleResultBody({ result, compact }: { result: SingleBaziResult; compact?: boolean }) {
+  const { t, term } = useT();
   const pillars = [result.year, result.month, result.day, result.hour];
+  const pillarLabels = PILLAR_LABELS_KEYS.map(k => t(k));
   const wxEntries = Object.entries(result.wuXing) as [string, number][];
   const maxWx = Math.max(...wxEntries.map(([, v]) => v), 1);
   const totalWx = wxEntries.reduce((s, [, v]) => s + v, 0);
@@ -615,7 +625,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
             <div>
               <h2 className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.name}</h2>
               <p className="text-xs mt-0.5" style={{ color: "#6F6880)" }}>
-                {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
+                {result.gender === "male" ? term('男命') : term('女命')} · {result.birthStr}
               </p>
               {result.birthCity && result.birthLng !== undefined && (
                 <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: MUTED_CLR, fontSize: "0.67rem", letterSpacing: "0.05em" }}>
@@ -635,7 +645,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
               )}
             </div>
             <div className="text-right">
-              <p className="text-xs" style={{ color: MUTED_CLR }}>日主</p>
+              <p className="text-xs" style={{ color: MUTED_CLR }}>{t('pillar.day_master')}</p>
               <p className="text-2xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</p>
             </div>
           </div>
@@ -643,20 +653,20 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       )}
 
       {/* 八字命盘 */}
-      <InfoCard title="八字命盘" icon={
+      <InfoCard title={t('result.single.bazi')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
         </svg>
       }>
         <div className="flex gap-2 justify-around pt-3">
           {pillars.map((p, i) => (
-            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} />
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={pillarLabels[i]} isDay={i === 2} shiShen={result.shiShen} />
           ))}
         </div>
       </InfoCard>
 
       {/* 身强弱 + 喜忌神 */}
-      <InfoCard title="命局分析" icon={
+      <InfoCard title={t('result.bazi_analysis', '命局分析')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
@@ -664,40 +674,40 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>日主</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('pillar.day_master')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>强弱</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.strength', '强弱')}</span>
             <span className="text-base font-bold" style={{ color: result.strength === '身强' ? '#4ade80' : result.strength === '身弱' ? '#f87171' : GOLD }}>
-              {result.strength}
+              {result.strength === "身强" ? term('身强') : result.strength === "身弱" ? term('身弱') : result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>神煞</span>
-            <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}项` : '无'}</span>
+            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.shensha', '神煞')}</span>
+            <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}${t('result.items', '项')}` : t('result.none', '无')}</span>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-lg px-3 py-2" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.2)" }}>
-            <p className="text-[10px] mb-1" style={{ color: "rgba(74,222,128,0.6)" }}>喜用神</p>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(74,222,128,0.6)" }}>{t('result.favorable', '喜用神')}</p>
             <p className="text-sm font-bold" style={{ color: "#4ade80" }}>
-              {result.favorable.length > 0 ? result.favorable.join(' / ') : '均衡'}
+              {result.favorable.length > 0 ? result.favorable.join(' / ') : t('result.balanced', '均衡')}
             </p>
           </div>
           <div className="rounded-lg px-3 py-2" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)" }}>
-            <p className="text-[10px] mb-1" style={{ color: "rgba(248,113,113,0.6)" }}>忌神</p>
+            <p className="text-[10px] mb-1" style={{ color: "rgba(248,113,113,0.6)" }}>{t('result.unfavorable', '忌神')}</p>
             <p className="text-sm font-bold" style={{ color: "#f87171" }}>
-              {result.unfavorable.length > 0 ? result.unfavorable.join(' / ') : '均衡'}
+              {result.unfavorable.length > 0 ? result.unfavorable.join(' / ') : t('result.balanced', '均衡')}
             </p>
           </div>
         </div>
       </InfoCard>
 
       {/* 五行分析 */}
-      <InfoCard title="五行分析" icon={
+      <InfoCard title={t('result.wuxing', '五行分析')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -724,7 +734,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
 
       {/* 神煞 */}
       {shenshaCnt > 0 && (
-        <InfoCard title="神煞" icon={
+        <InfoCard title={t('result.shensha', '神煞')} icon={
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
           </svg>
@@ -743,7 +753,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       )}
 
       {/* 大运 */}
-      <InfoCard title="大运排列" icon={
+      <InfoCard title={t('result.da_yun', '大运排列')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
@@ -761,7 +771,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
       </InfoCard>
 
       {/* 命理小结 */}
-      <InfoCard title="命理小结" icon={
+      <InfoCard title={t('result.summary', '命理小结')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
         </svg>
@@ -773,9 +783,9 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           </div>
           {/* 三维解读 */}
           {([
-            { label: '性格特征', icon: '✨', text: result.mingLiSummary.personality },
-            { label: '事业方向', icon: '⛄', text: result.mingLiSummary.career },
-            { label: '感情倾向', icon: '♥', text: result.mingLiSummary.relationship },
+            { label: t('report.character', '性格特征'), icon: '✨', text: result.mingLiSummary.personality },
+            { label: t('report.career', '事业方向'), icon: '⛄', text: result.mingLiSummary.career },
+            { label: t('report.relationship', '感情倾向'), icon: '♥', text: result.mingLiSummary.relationship },
           ] as const).map(({ label, icon, text }) => (
             <div key={label}>
               <div className="flex items-center gap-1.5 mb-1.5">
@@ -789,12 +799,12 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(217,164,65,0.05)', border: '1px solid rgba(217,164,65,0.12)' }}>
             <div className="flex items-center gap-1.5 mb-1.5">
               <span className="text-[10px]">★</span>
-              <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(217,164,65,0.8)' }}>运势提示</span>
+              <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(217,164,65,0.8)' }}>{t('report.fortune_tip', '运势提示')}</span>
             </div>
             <p className="text-xs leading-relaxed" style={{ color: '#78718B)' }}>{result.mingLiSummary.fortune}</p>
           </div>
           <p className="text-[10px] pt-0.5" style={{ color: 'rgba(93,89,115,0.45)' }}>
-            ※ 以上分析仅供参考，命理之道博大精深，如需深度解读请和询专业命理师。
+            {t('report.disclaimer', '※ 以上分析仅供参考，命理之道博大精深，如需深度解读请咨询专业命理师。')}
           </p>
         </div>
       </InfoCard>
@@ -804,6 +814,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
 
 // ── 今日运势卡片 ────────────────────────────────────────────────────────────────
 function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
+  const { t, term } = useT();
   const scoreColor = fortune.overallScore >= 85 ? '#4ade80'
     : fortune.overallScore >= 70 ? GOLD
     : fortune.overallScore >= 50 ? GOLD_DIM
@@ -813,7 +824,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
     '平': 'rgba(217,164,65,0.08)', '小凶': 'rgba(248,113,113,0.08)', '凶': 'rgba(248,113,113,0.14)',
   };
   return (
-    <InfoCard title="今日运势" icon={
+    <InfoCard title={t('result.daily_fortune', '今日运势')} icon={
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="5"/>
         <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -827,7 +838,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
         <div className="flex items-center justify-between">
           <span className="text-xs" style={{ color: BODY_CLR }}>{fortune.date}</span>
           <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: '#6F6880)' }}>今日日柱</span>
+            <span className="text-xs" style={{ color: '#6F6880)' }}>{t('result.today_pillar', '今日日柱')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: '0.1em' }}>
               {fortune.todayGan}{fortune.todayZhi}
             </span>
@@ -862,8 +873,8 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
         </div>
         {/* 幸运提示 */}
         <div className="flex items-center gap-4 text-xs" style={{ color: BODY_CLR }}>
-          <span>✨ 幸运颜色：<span style={{ color: GOLD }}>{fortune.luckyColor}</span></span>
-          <span>★ 幸运方位：<span style={{ color: GOLD }}>{fortune.luckyDirection}</span></span>
+          <span>✨ {t('result.lucky_color', '幸运颜色')}：<span style={{ color: GOLD }}>{fortune.luckyColor}</span></span>
+          <span>★ {t('result.lucky_direction', '幸运方位')}：<span style={{ color: GOLD }}>{fortune.luckyDirection}</span></span>
         </div>
         {/* 宜忌 */}
         <p className="text-[11px] leading-relaxed" style={{ color: 'rgba(217,164,65,0.35)', borderTop: '1px solid rgba(217,164,65,0.12)', paddingTop: 10 }}>{fortune.avoidTip}</p>
@@ -1060,6 +1071,7 @@ function extractQuote(content: string): string {
 const WX_RING_COLORS: Record<string, string> = { 木: '#4AB478', 火: '#DC6B6B', 土: '#C49B3C', 金: '#A0A8B8', 水: '#5A9BC8' };
 const WX_ORDER = ['木', '火', '土', '金', '水'];
 function WuXingRing({ values }: { values?: Record<string, number> }) {
+  const { t } = useT();
   const data = values && Object.keys(values).length === 5 ? values : { 木: 5, 火: 5, 土: 5, 金: 5, 水: 5 };
   const total = Object.values(data).reduce((a, b) => a + b, 0) || 25;
   let cumulative = 0;
@@ -1075,7 +1087,7 @@ function WuXingRing({ values }: { values?: Record<string, number> }) {
 
   return (
     <div className="flex flex-col items-center gap-3 py-2">
-      <p className="text-xs font-bold" style={{ color: "#3CA0C8", fontFamily: "'Noto Serif SC', serif", letterSpacing: "0.12em" }}>五行能量分布</p>
+      <p className="text-xs font-bold" style={{ color: "#3CA0C8", fontFamily: "'Noto Serif SC', serif", letterSpacing: "0.12em" }}>{t('result.wuxing_energy', '五行能量分布')}</p>
       <svg width="100" height="100" viewBox="0 0 100 100" style={{ transform: "rotate(-90deg)" }}>
         {segments.map((s) => (
           <circle key={s.wx} cx={CX} cy={CY} r={R} fill="none"
@@ -1116,6 +1128,7 @@ function SectionCard({
   isLast: boolean;
   wuXing?: Record<string, number>;
 }) {
+  const { t } = useT();
   const keywords = extractKeywords(content);
   const quote = extractQuote(content);
   const style = getSectionStyle(title);
@@ -1211,7 +1224,7 @@ function SectionCard({
           {/* 关键词标签 → 轻量圆点 */}
           {keywords.length > 0 && (
             <div className="flex items-center gap-3 flex-wrap" style={{ padding: "0.25rem 0" }}>
-              <span style={{ fontSize: "0.8rem", color: "rgba(93,89,115,0.35)" }}>标签</span>
+              <span style={{ fontSize: "0.8rem", color: "rgba(93,89,115,0.35)" }}>{t('section.tags', '标签')}</span>
               {keywords.map((kw, i) => (
                 <span key={i} style={{
                   fontSize: "0.75rem", color: style.accent,
@@ -1242,6 +1255,7 @@ function BraceletRecommendCard({ recommendation, planType }: {
   recommendation: import("@/lib/bazi").BraceletRecommendation;
   planType: PlanType;
 }) {
+  const { t } = useT();
   const b = recommendation.bracelet;
   const isPremium = planType === "premium";
   return (
@@ -1257,7 +1271,7 @@ function BraceletRecommendCard({ recommendation, planType }: {
             <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
           </svg>
           <span className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
-            五行手串推荐
+            {t('bracelet.recommend')}
           </span>
         </div>
         <span className="text-[10px] px-2 py-0.5 rounded-full" style={{
@@ -1265,7 +1279,7 @@ function BraceletRecommendCard({ recommendation, planType }: {
           color: GOLD,
           border: `1px solid rgba(217,164,65,0.2)`,
         }}>
-          {isPremium ? "礼盒版" : "标准版"}
+          {isPremium ? t('bracelet.premium_box') : t('bracelet.standard')}
         </span>
       </div>
 
@@ -1310,7 +1324,7 @@ function BraceletRecommendCard({ recommendation, planType }: {
               className="transition-transform group-open:rotate-90">
               <polyline points="9 18 15 12 9 6"/>
             </svg>
-            能量激活指南
+            {t('bracelet.energy_guide')}
           </summary>
           <div className="mt-2 flex flex-col gap-1.5">
             {b.energyGuide.split("\n").map((line, i) => (
@@ -1333,7 +1347,7 @@ function BraceletRecommendCard({ recommendation, planType }: {
             <line x1="12" y1="22.08" x2="12" y2="12"/>
           </svg>
           <span className="text-[10px]" style={{ color: MUTED_CLR }}>
-            礼盒套装包含：手串 {b.spec} · 石印章 · 檀香 · 红木礼盒
+            {t('bracelet.premium_kit').replace('{spec}', b.spec)}
           </span>
         </div>
       )}
@@ -1349,13 +1363,14 @@ function AIAnalysisPanel({
   type: "single" | "couple";
   autoTrigger?: boolean;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(autoTrigger);
   const [hasTriggered, setHasTriggered] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const analyzeMutation = trpc.bazi.analyze.useMutation({
     onSuccess: () => { setLoadingStep(0); },
     onError: (err) => {
-      toast.error("解读报告生成失败：" + err.message);
+      toast.error(t('report.error_prefix', '解读报告生成失败：') + err.message);
       setLoadingStep(0);
     },
   });
@@ -1389,7 +1404,7 @@ function AIAnalysisPanel({
     return () => clearInterval(interval);
   }, [analyzeMutation.isPending]);
 
-  const loadingSteps = ["天干布盘", "推演大运", "五行流转", "解读命格", "生成报告"];
+  const loadingSteps = [t('report.loading.step.1'), t('report.loading.step.2'), t('report.loading.step.3'), t('report.loading.step.4'), t('report.loading.step.5')];
 
   const G_MID = GOLD;
   const G_DIM = GOLD_DIM;
@@ -1414,7 +1429,7 @@ function AIAnalysisPanel({
           </svg>
         </div>
         <p style={{ color: G_DIM, fontFamily: SERIF, fontSize: "0.875rem", letterSpacing: "0.2em" }}>
-          正在生成命理报告…
+          {t('report.loading.main')}
         </p>
       </div>
     );
@@ -1460,7 +1475,7 @@ function AIAnalysisPanel({
                 {loadingSteps[loadingStep]}
               </p>
               <p style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.6rem", letterSpacing: "0.2em", marginTop: "0.25rem" }}>
-                天干地支 · 阴阳流转
+                {t('report.loading.subtitle')}
               </p>
             </div>
 
@@ -1544,7 +1559,7 @@ function AIAnalysisPanel({
                   letterSpacing: "0.45em",
                   textAlign: "center",
                 }}>
-                  命 · 理 · 报 · 告
+                  {t('report.title')}
                 </p>
 
                 <GoldDivider />
@@ -1584,7 +1599,7 @@ function AIAnalysisPanel({
                 <div style={{ padding: "0 1.25rem", marginTop: "0.5rem" }}>
                   <div className="flex items-center gap-2">
                     <span style={{ fontSize: "0.5rem", color: "rgba(93,89,115,0.35)", fontFamily: SERIF, letterSpacing: "0.08em", whiteSpace: "nowrap" }}>
-                      {openSections.size}/{(sections || []).length}
+                      {t('report.progress').replace('{open}', String(openSections.size)).replace('{total}', String((sections || []).length))}
                     </span>
                     <div style={{ flex: 1, height: 2, borderRadius: 1, background: "rgba(217,164,65,0.1)", overflow: "hidden" }}>
                       <div style={{
@@ -1632,9 +1647,7 @@ function AIAnalysisPanel({
                 lineHeight: 1.8,
                 maxWidth: "80%",
               }}>
-                以上解读由 OraSage 完成<br/>
-                融合传统命理与现代心理学<br/>
-                仅供参考，不构成任何决策依据
+                {t('report.footer')}
               </p>
             </div>
           </div>
@@ -1646,12 +1659,12 @@ function AIAnalysisPanel({
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(248,113,113,0.5)" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <p style={{ color: "rgba(248,113,113,0.6)", fontSize: "0.78rem", letterSpacing: "0.1em" }}>报告生成失败，请重试</p>
+            <p style={{ color: "rgba(248,113,113,0.6)", fontSize: "0.78rem", letterSpacing: "0.1em" }}>{t('report.error')}</p>
             <button type="button"
               onClick={() => analyzeMutation.mutate({ type, resultData })}
               className="px-5 py-1.5 text-xs transition-all active:scale-95"
               style={{ border: `1px solid ${BORDER_CLR}`, color: G_DIM, fontFamily: SERIF, letterSpacing: "0.15em", background: G_GHOST }}>
-              重新生成
+              {t('report.retry')}
             </button>
           </div>
         )}
@@ -1687,8 +1700,9 @@ const RIZHU_PROFILE: Record<string, {
 };
 
 function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
+  const { t, term } = useT();
   const wx = getWxFromRiZhu(result.riZhu);
-  const strengthLabel = result.strength === "身强" ? "强" : result.strength === "身弱" ? "弱" : "中";
+  const strengthLabel = result.strength === "身强" ? term('身强') : result.strength === "身弱" ? term('身弱') : term('身中和');
 
   const [aiProfile, setAiProfile] = useState<null | {
     title: string; matrix?: string; pattern?: string; personality?: string;
@@ -1730,15 +1744,15 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
           <span style={{ fontSize: "1.25rem" }}>🔮</span>
           <div>
             <p className="text-base font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
-              {result.name}的命理解读
+              {t('insight.title').replace('{name}', result.name)}
             </p>
             <p className="text-xs" style={{ color: MUTED_CLR }}>
-              日主 {result.riZhu} ({wx}) · 身{strengthLabel}
+              {t('insight.day_master').replace('{riZhu}', result.riZhu).replace('{wx}', wx).replace('{strength}', strengthLabel)}
             </p>
           </div>
           <div className="ml-auto text-right">
             <span className="text-sm px-2.5 py-1 rounded-full" style={{ background: "rgba(217,164,65,0.1)", color: GOLD, fontFamily: SANS }}>
-              {wx}命 · {result.riZhu}
+              {wx} · {result.riZhu}
             </span>
           </div>
         </div>
@@ -1760,10 +1774,10 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
             </div>
             <div className="flex flex-col items-center gap-1">
               <span className="text-sm" style={{ color: "rgba(217,164,65,0.7)", fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-                正在分析命盘…
+                {t('insight.loading')}
               </span>
               <span className="text-xs" style={{ color: "rgba(93,89,115,0.4)", letterSpacing: "0.05em" }}>
-                天干地支 · 五行流转
+                {t('insight.subtitle')}
               </span>
             </div>
           </div>
@@ -1776,7 +1790,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
             <span className="text-sm" style={{ color: "#6F6880", letterSpacing: "0.04em" }}>
-              个性化解读加载失败，可能为网络原因
+              {t('insight.error')}
             </span>
             <button type="button" onClick={() => {
               setAiError(false);
@@ -1785,7 +1799,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
             }}
               className="text-sm px-5 py-2 rounded-lg transition-colors"
               style={{ background: "rgba(217,164,65,0.1)", color: "#D9A441", border: "none", cursor: "pointer" }}>
-              重新加载
+              {t('insight.retry')}
             </button>
           </div>
         )}
@@ -1800,23 +1814,23 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
-                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🏛</span><span className="text-sm font-bold" style={{ color: "#60a5fa" }}>格局</span></div>
+                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🏛</span><span className="text-sm font-bold" style={{ color: "#60a5fa" }}>{t('insight.pattern')}</span></div>
                 <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.pattern || ''}</p>
               </div>
               <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
-                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🧬</span><span className="text-sm font-bold" style={{ color: "#4ade80" }}>性格</span></div>
+                <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🧬</span><span className="text-sm font-bold" style={{ color: "#4ade80" }}>{t('insight.personality')}</span></div>
                 <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.personality || aiProfile.career || ''}</p>
               </div>
             </div>
 
             <div className="rounded-lg px-4 py-3.5" style={{ background: "rgba(248,113,113,0.05)", border: "1px solid rgba(248,113,113,0.15)" }}>
-              <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🛡</span><span className="text-sm font-bold" style={{ color: "#f87171" }}>风险提示</span></div>
+              <div className="flex items-center gap-1.5 mb-1.5"><span style={{ fontSize: "0.875rem" }}>🛡</span><span className="text-sm font-bold" style={{ color: "#f87171" }}>{t('insight.risk')}</span></div>
               <p className="text-sm leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.7 }}>{aiProfile.risk}</p>
             </div>
 
             <div className="flex items-center justify-between rounded-lg px-4 py-2.5" style={{ background: "rgba(217,164,65,0.04)" }}>
               <p className="text-sm" style={{ color: GOLD, flex: 1 }}>{aiProfile.lucky}</p>
-              <span className="text-sm px-2.5 py-1 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}命</span>
+              <span className="text-sm px-2.5 py-1 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{wx}</span>
             </div>
           </>
         )}
@@ -1830,6 +1844,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 // ════════════════════════════════════════════════════════════════════
 
 function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
+  const { t } = useT();
   return (
     <div className="rounded-xl p-5" style={{
       background: `linear-gradient(135deg, rgba(217,164,65,0.06) 0%, rgba(255,255,255,0.95) 100%)`,
@@ -1837,13 +1852,13 @@ function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
     }}>
       <div className="flex items-center gap-2 mb-2">
         <span className="text-lg">📿</span>
-        <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>定制专属能量手串</p>
+        <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>{t('bracelet.title')}</p>
       </div>
       <p className="text-xs mb-3" style={{ color: BODY_CLR, lineHeight: 1.6 }}>
-        根据您的五行缺失，由资深匠人手工定制专属能量手串。精选天然水晶、宝石材质，融合东方命理与现代工艺，为您补足五行，调和气场。
+        {t('bracelet.desc')}
       </p>
       <div className="flex flex-wrap gap-1.5 mb-3">
-        {['天然水晶', '手工制作', '能量加持', '精美礼盒'].map(tag => (
+        {[t('bracelet.tag.natural'), t('bracelet.tag.handmade'), t('bracelet.tag.energy'), t('bracelet.tag.gift_box')].map(tag => (
           <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full"
             style={{ background: GOLD_GHOST, color: GOLD, fontFamily: SANS, border: `1px solid rgba(217,164,65,0.2)` }}>
             {tag}
@@ -1857,19 +1872,20 @@ function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
           color: "#FFFFFF", fontFamily: SERIF_F, letterSpacing: "0.12em",
           border: "none", boxShadow: `0 3px 12px rgba(217,164,65,0.3)`,
         }}>
-        $99 升级获取能量手串
+        {t('bracelet.upgrade')}
       </button>
     </div>
   );
 }
 
 function EmailPDFForm({ resultName }: { resultName: string }) {
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const handleSend = () => {
-    if (!email.includes("@")) { toast.error("请输入有效的邮箱地址"); return; }
+    if (!email.includes("@")) { toast.error(t('pdf.error')); return; }
     setSent(true);
-    toast.success("PDF 报告已发送到您的邮箱");
+    toast.success(t('pdf.sent'));
   };
   return (
     <div className="rounded-xl p-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
@@ -1877,22 +1893,22 @@ function EmailPDFForm({ resultName }: { resultName: string }) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
         </svg>
-        <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>获取 PDF 报告</p>
+        <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('pdf.title')}</p>
       </div>
-      <p className="text-xs mb-3" style={{ color: MUTED_CLR }}>将完整的命盘分析报告发送到您的邮箱，方便保存和打印。</p>
+      <p className="text-xs mb-3" style={{ color: MUTED_CLR }}>{t('pdf.desc')}</p>
       {sent ? (
         <div className="rounded-lg px-3 py-2.5 text-center" style={{ background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.2)" }}>
-          <p className="text-xs" style={{ color: "#4ade80" }}>✓ 报告已发送，请查看邮箱</p>
+          <p className="text-xs" style={{ color: "#4ade80" }}>{t('pdf.sent')}</p>
         </div>
       ) : (
         <div className="flex gap-2">
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder="your@email.com" className="flex-1 px-3 py-2 rounded-lg text-sm"
+            placeholder={t('pdf.placeholder')} className="flex-1 px-3 py-2 rounded-lg text-sm"
             style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
             onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
           <button type="button" onClick={handleSend}
             className="px-4 py-2 rounded-lg text-sm font-bold transition-all active:scale-95"
-            style={{ background: GOLD, color: "#FFF", fontFamily: SANS, border: "none" }}>发送</button>
+            style={{ background: GOLD, color: "#FFF", fontFamily: SANS, border: "none" }}>{t('pdf.send')}</button>
         </div>
       )}
     </div>
@@ -1900,6 +1916,7 @@ function EmailPDFForm({ resultName }: { resultName: string }) {
 }
 
 function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?: number }) {
+  const { t } = useT();
   const [p1, setP1] = useState({ name: "", phone: "", address: "", wristSize: "" });
   const [p2, setP2] = useState({ name: "", phone: "", address: "", wristSize: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -1909,18 +1926,18 @@ function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?:
   const setter = isCouple ? [setP1, setP2] : [setP1];
 
   const validatePerson = (p: typeof p1, label: string) => {
-    if (!p.name) { toast.error("请填写" + label + "收货人姓名"); return false; }
-    if (!p.phone) { toast.error("请填写" + label + "联系电话"); return false; }
-    if (!p.address) { toast.error("请填写" + label + "收货地址"); return false; }
-    if (!p.wristSize) { toast.error("请填写" + label + "手腕尺寸"); return false; }
+    if (!p.name) { toast.error(label + t('shipping.error.name')); return false; }
+    if (!p.phone) { toast.error(label + t('shipping.error.phone')); return false; }
+    if (!p.address) { toast.error(label + t('shipping.error.address')); return false; }
+    if (!p.wristSize) { toast.error(label + t('shipping.error.wrist')); return false; }
     return true;
   };
 
   const handleSubmit = () => {
     if (!validatePerson(p1, "")) return;
-    if (isCouple && !validatePerson(p2, "第二位")) return;
+    if (isCouple && !validatePerson(p2, t('shipping.second_label'))) return;
     setSubmitted(true);
-    toast.success("收货信息已保存，我们会尽快安排发货");
+    toast.success(t('shipping.success'));
   };
 
   const inputStyle = (val: string, set: (v: string) => void, placeholder: string) => (
@@ -1936,20 +1953,20 @@ function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?:
         <p className="text-xs font-bold" style={{ color: GOLD, fontFamily: SANS, letterSpacing: "0.08em" }}>{label}</p>
       )}
       <div className="flex gap-2">
-        {inputStyle(data.name, (v) => set(prev => ({ ...prev, name: v })), "收货人姓名")}
-        {inputStyle(data.phone, (v) => set(prev => ({ ...prev, phone: v })), "联系电话")}
+        {inputStyle(data.name, (v) => set(prev => ({ ...prev, name: v })), t('shipping.name'))}
+        {inputStyle(data.phone, (v) => set(prev => ({ ...prev, phone: v })), t('shipping.phone'))}
       </div>
-      {inputStyle(data.address, (v) => set(prev => ({ ...prev, address: v })), "省 / 市 / 区 / 详细地址")}
+      {inputStyle(data.address, (v) => set(prev => ({ ...prev, address: v })), t('shipping.address'))}
       <div className="flex gap-2 items-end">
         <div className="flex-1">
-          <label className="text-xs mb-1 block" style={{ color: BODY_CLR, fontFamily: SANS }}>手腕周长</label>
+          <label className="text-xs mb-1 block" style={{ color: BODY_CLR, fontFamily: SANS }}>{t('shipping.wrist')}</label>
           <input type="number" value={data.wristSize} onChange={(e) => set(prev => ({ ...prev, wristSize: e.target.value }))}
             placeholder="16.5" min={10} max={25} step={0.1}
             className="w-full px-3 py-2.5 rounded-lg text-sm"
             style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
             onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
         </div>
-        <span className="text-xs pb-2.5" style={{ color: MUTED_CLR }}>cm</span>
+        <span className="text-xs pb-2.5" style={{ color: MUTED_CLR }}>{t('shipping.cm')}</span>
       </div>
     </div>
   );
@@ -1960,15 +1977,15 @@ function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?:
       <div className="rounded-xl p-4" style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.15)" }}>
         <div className="flex items-center gap-2 mb-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          <p className="text-sm font-bold" style={{ color: "#4ade80", fontFamily: SANS }}>收货信息已确认</p>
+          <p className="text-sm font-bold" style={{ color: "#4ade80", fontFamily: SANS }}>{t('shipping.saved')}</p>
         </div>
         {personsToShow.map((p, idx) => (
           <div key={idx} className="grid grid-cols-2 gap-x-4 gap-y-1 ml-6 mt-2">
-            <p className="text-xs" style={{ color: MUTED_CLR }}>{isCouple ? `${idx + 1}. 收货人` : "收货人"}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{isCouple ? `${idx + 1}. ${t('shipping.saved_detail')}` : t('shipping.saved_detail')}</p>
             <p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.name}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>电话</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.phone}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>地址</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.address}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>手腕</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.wristSize} cm</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.phone')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.phone}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.address')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.address}</p>
+            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.wrist')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.wristSize} cm</p>
           </div>
         ))}
       </div>
@@ -1976,8 +1993,8 @@ function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?:
   }
 
   const title = planType === "premium"
-    ? (isCouple ? "双人定制终极能量礼盒 · 收货信息" : "定制终极能量礼盒 · 收货信息")
-    : (isCouple ? "双人定制能量手串 · 收货信息" : "定制专属能量手串 · 收货信息");
+    ? (isCouple ? t('shipping.title.couple_premium') : t('shipping.title.premium'))
+    : (isCouple ? t('shipping.title.couple_basic') : t('shipping.title.basic'));
 
   return (
     <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${GOLD_FAINT}`, background: "rgba(255,255,255,0.7)" }}>
@@ -1987,17 +2004,17 @@ function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?:
         </svg>
         <div>
           <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{title}</p>
-          <p className="text-[10px]" style={{ color: MUTED_CLR }}>7-14 个工作日发货</p>
+          <p className="text-[10px]" style={{ color: MUTED_CLR }}>{t('shipping.delivery')}</p>
         </div>
       </div>
       <div className="px-4 py-3 flex flex-col gap-3">
-        {personCard(p1, setP1, "第一位（" + (persons === 2 ? "" : "") + "）")}
+        {personCard(p1, setP1, t('shipping.person_label'))}
         {isCouple && <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)` }} />}
-        {isCouple && personCard(p2, setP2, "第二位")}
+        {isCouple && personCard(p2, setP2, t('shipping.second_label'))}
         <button type="button" onClick={handleSubmit}
           className="w-full py-2.5 rounded-lg text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
           style={{ background: GOLD, color: "#FFF", fontFamily: SERIF_F, border: "none", letterSpacing: "0.12em" }}>
-          确认提交
+          {t('shipping.submit')}
         </button>
       </div>
     </div>
@@ -2024,6 +2041,8 @@ function UnlockedContent({ result, purchasedPlan, braceletRec, captureRef }: {
 //  单人结果页
 // ════════════════════════════════════════════════════════════════════
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
+  const { t, term } = useT();
+  const pillarLabels = PILLAR_LABELS_KEYS.map(k => t(k));
   const [unlocked, setUnlocked] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
@@ -2031,10 +2050,16 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
 
+  const planNameMap: Record<string, string> = {
+    basic: t('plan.basic.name'),
+    advanced: t('plan.advanced.name'),
+    premium: t('plan.premium.name'),
+  };
+
   const handlePlanSelect = (plan: PlanType) => {
     setUnlocked(true);
     setPurchasedPlan(plan);
-    toast.success(`已选择 ${plan === "basic" ? "OraSage 深度解读" : plan === "advanced" ? "定制专属能量手串" : "定制终极能量礼盒"}，正在生成报告…`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
@@ -2046,7 +2071,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
-          重新排盘
+          {t('result.back')}
         </button>
         {onStartDouble && (
           <button type="button" onClick={onStartDouble}
@@ -2058,7 +2083,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            与TA合盘
+            {t('result.double')}
           </button>
         )}
       </div>
@@ -2070,11 +2095,11 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           <div>
             <p className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.05em" }}>{result.name}</p>
             <p className="text-xs mt-1" style={{ color: BODY_CLR }}>
-              {result.gender === "male" ? "男命" : "女命"} · {result.birthStr}
+              {result.gender === "male" ? term('男命') : term('女命')} · {result.birthStr}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px]" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>日主</p>
+            <p className="text-[10px]" style={{ color: MUTED_CLR, letterSpacing: "0.08em" }}>{t('pillar.day_master')}</p>
             <p className="text-3xl font-black" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</p>
           </div>
         </div>
@@ -2084,12 +2109,12 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       <div className="rounded-xl px-5 py-5" style={{ background: "#1C1940", border: "1px solid rgba(255,255,255,0.08)" }}>
         <div className="flex items-center justify-center gap-2 mb-4">
           <div style={{ flex: 1, maxWidth: 60, height: 1, background: "rgba(217,164,65,0.2)" }} />
-          <span className="text-[10px] font-bold tracking-widest" style={{ color: "#D9A441", fontFamily: SERIF_F, letterSpacing: "0.3em", opacity: 0.8 }}>八 字 命 盘</span>
+          <span className="text-[10px] font-bold tracking-widest" style={{ color: "#D9A441", fontFamily: SERIF_F, letterSpacing: "0.3em", opacity: 0.8 }}>{t('result.pillars')}</span>
           <div style={{ flex: 1, maxWidth: 60, height: 1, background: "rgba(217,164,65,0.2)" }} />
         </div>
         <div className="flex gap-5 justify-around">
           {[result.year, result.month, result.day, result.hour].map((p, i) => (
-            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={PILLAR_LABELS[i]} isDay={i === 2} shiShen={result.shiShen} dark />
+            <GanZhiCell key={i} gan={p.gan} zhi={p.zhi} label={pillarLabels[i]} isDay={i === 2} shiShen={result.shiShen} dark />
           ))}
         </div>
       </div>
@@ -2125,8 +2150,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>解锁完整命盘</p>
-              <p className="text-xs mt-1" style={{ color: MUTED_CLR }}>查看完整命理报告 · 大运流年 · 五行详细解读</p>
+              <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>{t('paywall.title')}</p>
+              <p className="text-xs mt-1" style={{ color: MUTED_CLR }}>{t('paywall.subtitle')}</p>
             </div>
 
             <div className="flex flex-col gap-2.5">
@@ -2134,8 +2159,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
-                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>OraSage 深度解读</p>
-                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>完整命理解读报告</p>
+                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
+                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.basic.desc')}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$9.9</p>
@@ -2147,10 +2172,10 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold" style={{ color: "#F0B354", fontFamily: SANS }}>定制专属能量手串</p>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
+                    <p className="text-sm font-bold" style={{ color: "#F0B354", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{t('plan.popular')}</span>
                   </div>
-                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>根据五行定制专属手串</p>
+                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>{t('plan.advanced.desc')}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$99</p>
@@ -2161,8 +2186,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
-                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>定制终极能量礼盒</p>
-                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>全套命理能量礼盒</p>
+                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.premium.name')}</p>
+                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.premium.desc')}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$299</p>
@@ -2193,7 +2218,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           {purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
               setPurchasedPlan("advanced");
-              toast.success("已升级为定制专属能量手串方案，请填写收货信息");
+              toast.success(t('upgrade.basic_to_advanced'));
             }} />
           )}
           {/* advanced/premium 用户：不再显示升级广告 */}
@@ -2202,19 +2227,19 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             <button type="button" onClick={onStartDouble}
               className="w-full py-3 rounded-2xl text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
               style={{ background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`, color: "#FFFFFF", fontFamily: SERIF_F, letterSpacing: "0.18em", boxShadow: `0 4px 16px rgba(217,164,65,0.35)` }}>
-              与TA合盘
+              {t('result.double')}
             </button>
           )}
           <button type="button" onClick={onBack}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
             style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            重新排盘
+            {t('result.back')}
           </button>
           <button type="button"
             onClick={() => captureRef.current && saveAsImage(captureRef.current, `命盘_${result.name}.png`)}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
             style={{ background: "transparent", color: MUTED_CLR, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            保存命盘图片
+            {t('result.save_image')}
           </button>
         </div>
       )}
@@ -2236,16 +2261,23 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
+  const { t, term } = useT();
   const [unlocked, setUnlocked] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
+  const planNameMap: Record<string, string> = {
+    basic: t('plan.couple.basic.name'),
+    advanced: t('plan.couple.advanced.name'),
+    premium: t('plan.couple.premium.name'),
+  };
+
   const handlePlanSelect = (plan: PlanType) => {
     setUnlocked(true);
     setPurchasedPlan(plan);
-    toast.success(`已选择 ${plan === "basic" ? "OraSage 深度解读" : plan === "advanced" ? "定制专属能量手串" : "定制终极能量礼盒"}，正在生成报告…`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   return (
@@ -2257,11 +2289,11 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="15 18 9 12 15 6"/>
         </svg>
-        重新排盘
+        {t('result.back')}
       </button>
       {/* 合盘综合评分 — 始终展示 */}
       <div className="rounded-xl px-5 py-5 text-center" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-        <p className="text-xs mb-2" style={{ color: BODY_CLR }}>双人合盘综合评分</p>
+        <p className="text-xs mb-2" style={{ color: BODY_CLR }}>{t('result.couple_score')}</p>
         <div className="text-5xl font-black mb-1" style={{ color: scoreColor, fontFamily: SERIF_F }}>
           {result.score}
         </div>
@@ -2273,7 +2305,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </div>
       </div>
       {/* 评分维度明细 — 始终展示 */}
-      <InfoCard title="合盘评分维度" icon={
+      <InfoCard title={t('result.couple_dimensions')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
         </svg>
@@ -2281,7 +2313,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         <ScoreDetailsPanel details={result.scoreDetails} />
       </InfoCard>
       {/* 五行互补对比 — 始终展示 */}
-      <InfoCard title="五行对比分析" icon={
+      <InfoCard title={t('result.couple_wuxing')} icon={
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
@@ -2344,18 +2376,16 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <div className="flex items-center gap-3 mb-2">
             <span className="text-lg">💞</span>
             <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
-              你们合盘的隐藏密码
+              {t('paywall.couple.hook_title', '你们合盘的隐藏密码')}
             </p>
           </div>
           <p className="text-xs leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.75 }}>
-            评分只显示了表面契合度，真正的缘分密码藏在五行气的微观互动中——
-            谁在关系中消耗能量、谁在滋养对方？你们的子女运、财富协同模式如何？
-            完整合盘报告将逐层剖析这些看不见但决定关系质量的关键因素。
+            {t('paywall.couple.hook')}
           </p>
           <div className="mt-3 flex items-center gap-2">
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(217,164,65,0.2))" }} />
             <span className="text-[10px]" style={{ color: MUTED_CLR, fontFamily: SANS, letterSpacing: "0.08em" }}>
-              解锁完整合盘 · 了解真正的缘分
+              {t('paywall.couple.hook_label')}
             </span>
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(217,164,65,0.2), transparent)" }} />
           </div>
@@ -2384,7 +2414,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           {purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
               setPurchasedPlan("advanced");
-              toast.success("已升级为定制双人能量手串方案，请填写收货信息");
+              toast.success(t('upgrade.basic_to_couple'));
             }} />
           )}
           {purchasedPlan && purchasedPlan !== "basic" && (
@@ -2393,7 +2423,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           <button type="button" onClick={onBack}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
             style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            重新排盘
+            {t('result.back')}
           </button>
           <button type="button"
             onClick={() => captureRef.current && saveAsImage(captureRef.current, `合盘_${result.person1.name}×${result.person2.name}.png`)}
@@ -2402,7 +2432,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            保存合盘图片
+            {t('result.save_couple_image')}
           </button>
         </>
       ) : (
@@ -2418,11 +2448,11 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
             <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>
-              解锁完整合盘
+              {t('paywall.couple.title')}
             </p>
           </div>
           <p className="text-xs mb-4" style={{ color: MUTED_CLR, lineHeight: 1.5, paddingLeft: "1.625rem" }}>
-            选择方案，立即查看完整合盘分析
+            {t('paywall.couple.subtitle')}
           </p>
 
         <div className="flex flex-col gap-2.5">
@@ -2439,7 +2469,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
                     {plan.name}
                   </p>
                   {plan.popular && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>推荐</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#FFF", fontFamily: SANS }}>{t('plan.popular')}</span>
                   )}
                 </div>
                 <p className="text-xs mt-0.5" style={{ color: plan.type === "advanced" ? "rgba(255,255,255,0.55)" : MUTED_CLR }}>
