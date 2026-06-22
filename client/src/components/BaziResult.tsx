@@ -1367,6 +1367,7 @@ function AIAnalysisPanel({
   const [open, setOpen] = useState(autoTrigger);
   const [hasTriggered, setHasTriggered] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
+  const locale = (new URLSearchParams(window.location.search).get("lang") || "zh-CN") as "zh-CN" | "zh-TW" | "en" | "pt-BR";
   const analyzeMutation = trpc.bazi.analyze.useMutation({
     onSuccess: () => { setLoadingStep(0); },
     onError: (err) => {
@@ -1391,7 +1392,7 @@ function AIAnalysisPanel({
     if (autoTrigger && !hasTriggered && !analyzeMutation.data && !analyzeMutation.isPending) {
       setHasTriggered(true);
       setOpen(true);
-      analyzeMutation.mutate({ type, resultData });
+      analyzeMutation.mutate({ type, lang: locale, resultData });
     }
   }, [autoTrigger, hasTriggered, analyzeMutation.data, analyzeMutation.isPending]);
 
@@ -1710,6 +1711,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
   }>(null);
   const [aiLoaded, setAiLoaded] = useState(false);
   const [aiError, setAiError] = useState(false);
+  const insightLocale = (new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("lang") || "zh-CN") as "zh-CN" | "zh-TW" | "en" | "pt-BR";
   const insightMutation = trpc.bazi.freeInsight.useMutation({
     onSuccess: (data: any) => {
       if (data && data.title) {
@@ -1727,7 +1729,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
   useEffect(() => {
     if (!aiLoaded && !insightMutation.isPending) {
       const timer = setTimeout(() => {
-        insightMutation.mutate({ resultData: result as unknown as Record<string, unknown> });
+        insightMutation.mutate({ lang: insightLocale, resultData: result as unknown as Record<string, unknown> });
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -1795,7 +1797,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
             <button type="button" onClick={() => {
               setAiError(false);
               setAiLoaded(false);
-              insightMutation.mutate({ resultData: result as unknown as Record<string, unknown> });
+              insightMutation.mutate({ lang: insightLocale, resultData: result as unknown as Record<string, unknown> });
             }}
               className="text-sm px-5 py-2 rounded-lg transition-colors"
               style={{ background: "rgba(217,164,65,0.1)", color: "#D9A441", border: "none", cursor: "pointer" }}>
