@@ -53,7 +53,7 @@ export const purchases = mysqlTable("purchases", {
   /** 排盘结果ID（可选，关联 bazi_records） */
   baziRecordId: int("baziRecordId"),
   /** 方案类型 */
-  planType: mysqlEnum("planType", ["report", "standard", "premium"]).notNull(),
+  planType: mysqlEnum("planType", ["basic", "advanced", "premium"]).notNull(),
   /** 支付金额（美元） */
   price: varchar("price", { length: 32 }).notNull(),
   /** Stripe PaymentIntent ID（待支付对接后使用） */

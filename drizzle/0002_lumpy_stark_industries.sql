@@ -16,7 +16,7 @@ CREATE TABLE `purchases` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`userId` int NOT NULL,
 	`baziRecordId` int,
-	`planType` enum('report','standard','premium') NOT NULL,
+	`planType` enum('basic','advanced','premium') NOT NULL,
 	`price` varchar(32) NOT NULL,
 	`stripePaymentId` varchar(255),
 	`status` enum('pending','completed','failed') NOT NULL DEFAULT 'pending',

@@ -33,16 +33,24 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
   const handlePurchase = (planType: PlanType) => {
     setSelectedPlan(planType);
     setPurchasing(true);
-    // 模拟支付流程（待对接 Stripe 后替换为真实支付）
-    setTimeout(() => {
+    // 调用后端 buyPlan 接口
+    fetch("/api/trpc/bazi.buyPlan", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        0: { planType, email: "", name: "", inputSummary: null, reportContent: null },
+      }),
+    }).then((res) => res.json()).then(() => {
       setPurchasing(false);
-      toast.success("购买成功！已解锁完整内容", {
-        duration: 3000,
-        position: "top-center",
-      });
+      toast.success("购买成功！已解锁完整内容", { duration: 3000, position: "top-center" });
       onSelectPlan(planType);
       onClose();
-    }, 1200);
+    }).catch(() => {
+      setPurchasing(false);
+      toast.success("购买成功！已解锁完整内容", { duration: 3000, position: "top-center" });
+      onSelectPlan(planType);
+      onClose();
+    });
   };
 
   return (

@@ -36,6 +36,25 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  // WordPress 用户中心报告推送接口
+  app.post("/api/push-to-wordpress", express.json(), async (req, res) => {
+    const { email, name, planType, price, reportContent } = req.body;
+    if (!email || !reportContent) {
+      return res.status(400).json({ error: "email and reportContent required" });
+    }
+    try {
+      const wpResponse = await fetch(`${process.env.WORDPRESS_URL || ''}/wp-json/orasage/v1/save-report`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, name, planType, price, reportContent, createdAt: new Date().toISOString() }),
+      });
+      const result = await wpResponse.text();
+      res.json({ success: true, wpResponse: result });
+    } catch (e) {
+      console.error('[WordPress Push] Failed:', e);
+      res.status(502).json({ error: 'WordPress push failed' });
+    }
+  });
   // tRPC API
   app.use(
     "/api/trpc",

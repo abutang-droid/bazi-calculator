@@ -407,28 +407,59 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    /** 购买方案（支付待对接，先预留接口） */
-    buyPlan: protectedProcedure
+    /** 购买方案 */
+    buyPlan: publicProcedure
       .input(z.object({
-        planType: z.enum(["report", "standard", "premium"]),
-        baziRecordId: z.number().optional(),
+        planType: z.enum(["basic", "advanced", "premium"]),
+        email: z.string().email().optional(),
         name: z.string().max(64).optional(),
         inputSummary: z.any().optional(),
+        reportContent: z.string().optional(),
+        sections: z.any().optional(),
+        shippingAddress: z.object({
+          name: z.string(),
+          phone: z.string(),
+          address: z.string(),
+          wristSize: z.string().optional(),
+        }).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) throw new Error("Database not available");
-        const priceMap = { report: "9.9", standard: "99", premium: "299" };
+        const priceMap = { basic: "9.9", advanced: "99", premium: "299" };
         await db.insert(purchases).values({
-          userId: ctx.user.id,
-          baziRecordId: input.baziRecordId ?? null,
+          userId: ctx.user?.id ?? 0,
+          baziRecordId: null,
           planType: input.planType,
           price: priceMap[input.planType],
           stripePaymentId: null,
           status: "completed",
           name: input.name ?? null,
           inputSummary: input.inputSummary ?? null,
+          shippingAddress: input.shippingAddress ?? null,
         });
+
+        // 如果有邮箱和报告内容，推送到 WordPress 用户中心
+        if (input.email && input.reportContent) {
+          try {
+            await fetch(`${ENV.wordpressUrl || ''}/wp-json/orasage/v1/save-report`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                email: input.email,
+                name: input.name || '',
+                planType: input.planType,
+                price: priceMap[input.planType],
+                reportContent: input.reportContent,
+                sections: input.sections,
+                createdAt: new Date().toISOString(),
+              }),
+            });
+          } catch (e) {
+            console.error('[WordPress] Failed to push report:', e);
+          }
+        }
+
         return { success: true, planType: input.planType };
       }),
 
