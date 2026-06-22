@@ -318,9 +318,9 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
   return (
     <div className={`flex flex-col items-center gap-1.5 flex-1 ${isDay ? "relative" : ""}`}>
       {isDay && (
-        <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[11px] px-2.5 py-0.5 rounded-full whitespace-nowrap"
-          style={{ background: dark ? "rgba(217,164,65,0.2)" : "rgba(217,164,65,0.18)", color: dark ? "#F0B354" : GOLD, border: `1px solid ${dark ? "rgba(217,164,65,0.3)" : GOLD_FAINT}` }}>
-          日主
+        <span className="text-xs font-bold mb-0.5 tracking-wider"
+          style={{ color: dark ? "#EAB854" : "#D9A441", letterSpacing: "0.1em" }}>
+          日  主
         </span>
       )}
       {/* 天干 */}
@@ -337,7 +337,7 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
         <span className="text-[9px]" style={{ color: dark ? "rgba(255,255,255,0.3)" : "rgba(93,89,115,0.4)" }}>藏</span>
         {cangGan.map((cg, i) => (
           <span key={i} className="text-[11px] px-1.5 py-0.5 rounded"
-            style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(217,164,65,0.08)", color: dark ? "rgba(255,255,255,0.6)" : "#716A82" }}>
+            style={{ background: dark ? "rgba(255,255,255,0.06)" : "#EFE9F5", color: dark ? "rgba(255,255,255,0.6)" : "#5D5973" }}>
             {cg}
           </span>
         ))}
