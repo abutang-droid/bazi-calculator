@@ -2336,7 +2336,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             autoTrigger
           />
 
-          {/* 付费后操作区：basic 显示手串广告 */}
+          {/* 付费后操作区 */}
           {purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
               setPurchasedPlan("advanced");
