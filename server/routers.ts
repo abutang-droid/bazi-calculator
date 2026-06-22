@@ -31,7 +31,7 @@ export function parseSections(markdown: string): Array<{ title: string; content:
     } else {
       // 跳过分隔线和免责声明行
       if (line.trim() === "---" || line.trim().startsWith("*注：")) continue;
-      currentLines.push(line);
+      currentLines.push(line.replace(/\*/g, ""));
     }
   }
   // 添加最后一节
