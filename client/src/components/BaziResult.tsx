@@ -1943,7 +1943,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 //  付费后组件：PDF邮件 / 收货表单 / 手串升级钩子 / 解锁内容
 // ════════════════════════════════════════════════════════════════════
 
-function BraceletUpsell() {
+function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
   return (
     <div className="rounded-xl p-5" style={{
       background: `linear-gradient(135deg, rgba(217,164,65,0.06) 0%, rgba(255,255,255,0.95) 100%)`,
@@ -1964,7 +1964,7 @@ function BraceletUpsell() {
           </span>
         ))}
       </div>
-      <button type="button"
+      <button type="button" onClick={onUpgrade}
         className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
         style={{
           background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
@@ -2286,9 +2286,16 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             <ShippingForm planType={purchasedPlan} />
           )}
 
-          {/* basic 用户：手串广告钩子 */}
+          {/* basic 用户：手串广告钩子 → 直接升级到 advanced */}
           {purchasedPlan === "basic" && (
-            <BraceletUpsell />
+            <BraceletUpsell onUpgrade={() => {
+              setPurchasedPlan("advanced");
+              toast.success("已升级为定制专属能量手串方案，请填写收货信息");
+            }} />
+          )}
+          {/* advanced/premium 用户：升级到更高方案 */}
+          {purchasedPlan === "advanced" && (
+            <BraceletUpsell onUpgrade={() => setShowPlans(true)} />
           )}
 
           {onStartDouble && (
