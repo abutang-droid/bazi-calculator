@@ -2,39 +2,47 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import { useState, useEffect } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import HistoryPage from "./pages/HistoryPage";
+import { LocaleContext, detectLocale, loadUi } from "./lib/i18n";
+import type { Locale, TranslationDict } from "./lib/i18n";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/history"} component={HistoryPage} />
       <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - Using light theme to match the OraSage lavender mist design style
-// - CSS variables in index.css are configured for light theme
-
 function App() {
+  const [locale, setLocale] = useState<Locale>("zh-CN");
+  const [ui, setUi] = useState<TranslationDict>({});
+
+  useEffect(() => {
+    const loc = detectLocale();
+    setLocale(loc);
+    loadUi(loc).then(setUi);
+  }, []);
+
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
-          <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-            <div style={{ flex: 1 }}>
-              <Router />
+          <LocaleContext.Provider value={{ locale, ui }}>
+            <Toaster />
+            <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+              <div style={{ flex: 1 }}>
+                <Router />
+              </div>
             </div>
-          </div>
+          </LocaleContext.Provider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
