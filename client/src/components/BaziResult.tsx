@@ -1909,17 +1909,17 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
           <>
             <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(217,164,65,0.06)", border: `1px solid rgba(217,164,65,0.12)` }}>
               <p className="text-xs font-bold mb-1" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu} · {aiProfile.title}</p>
-              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.traits}</p>
+              <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.matrix || aiProfile.traits}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
-                <div className="flex items-center gap-1 mb-1"><span className="text-xs">💼</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>适合职业</span></div>
-                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.career}</p>
-              </div>
               <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(96,165,250,0.06)", border: "1px solid rgba(96,165,250,0.15)" }}>
-                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🤝</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>合作匹配</span></div>
-                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.partner}</p>
+                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🏛</span><span className="text-[10px] font-bold" style={{ color: "#60a5fa" }}>格局</span></div>
+                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.pattern || ''}</p>
+              </div>
+              <div className="rounded-lg px-3 py-2.5" style={{ background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)" }}>
+                <div className="flex items-center gap-1 mb-1"><span className="text-xs">🧬</span><span className="text-[10px] font-bold" style={{ color: "#4ade80" }}>性格</span></div>
+                <p className="text-xs leading-relaxed" style={{ color: BODY_CLR }}>{aiProfile.personality || aiProfile.career || ''}</p>
               </div>
             </div>
 

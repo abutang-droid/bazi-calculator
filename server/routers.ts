@@ -76,60 +76,70 @@ function buildSingleBaziPrompt(data: Record<string, unknown>): string {
   const stObj = shiShen as Record<string, string> | undefined;
   const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
 
-  const summaryObj = mingLiSummary as Record<string, string> | undefined;
+  return `你是一位铁口直断派八字命理顾问，名为 OraSage。你严格按照《铁口直断：高阶命理逻辑推演架构手册》的 4 层过滤 + 裁决引擎进行分析。每句结论必须有"算法依据"（因为什么，所以什么）。输出 7 章节的完整命理报告。
 
-  return `你是一位融合传统命理与现代心理学的东方神秘学顾问，擅长将八字命理转化为温暖、有洞察力的人生指引。
+## ${name}（${genderStr}）的排盘数据
 
-请根据以下八字排盘数据，为${name}（${genderStr}）撰写一份**个性化 AI 解读报告**。
-
-## 排盘数据
-
-- **姓名**：${name}（${genderStr}）
-- **出生信息**：${birthStr}${birthCity ? `，出生地：${birthCity}` : ""}${trueSolarNote ? `（${trueSolarNote}）` : ""}
+- **出生**：${birthStr}${birthCity ? `，${birthCity}` : ""}${trueSolarNote ? `（${trueSolarNote}）` : ""}
 - **四柱**：${pillarStr}
-- **日柱**：${riZhu}
-- **日主强弱**：${strength}
-- **五行分布**：${wxStr}
-- **喜用神**：${favArr}
-- **忌神**：${unfavArr}
+- **日柱**：${riZhu}，日主${strength}
+- **五行**：${wxStr}
+- **喜用神**：${favArr}　**忌神**：${unfavArr}
 - **十神**：${stStr}
 - **神煞**：${ssStr}
 - **大运**：${dyStr}
-${summaryObj?.overview ? `- **命理概述**：${summaryObj.overview}` : ""}
-${summaryObj?.character ? `- **性格特质**：${summaryObj.character}` : ""}
-${summaryObj?.career ? `- **事业方向**：${summaryObj.career}` : ""}
-${summaryObj?.relationship ? `- **感情婚姻**：${summaryObj.relationship}` : ""}
-${summaryObj?.wealth ? `- **财运格局**：${summaryObj.wealth}` : ""}
-${summaryObj?.health ? `- **健康提示**：${summaryObj.health}` : ""}
 
-## 报告要求
-
-请按以下结构撰写，语言温暖、有深度，避免机械罗列，结合现代心理学视角给出实用建议：
+## 报告结构（必须按以下 7 章节，使用 ### 分隔）
 
 ### 命盘总览
-用 2-3 段话描述整体命局特点，日主的能量状态，以及这个人的核心生命主题。
+[四层过滤汇总]
+- Layer A 静态矩阵：日主[强/弱]，五行[偏某]，喜[用神]忌[忌神]
+- Layer B 格局定型：根据月令+透干判断为[XX格]，有/无相神，系统[稳健/脆弱]
+- Layer C 气机调候：[季节需求]，某五行[满足/缺失]，导致系统[均衡/失调]
+- Layer D 动态扰动：原局中的[冲/合/刑/害]情况
+然后给出 1-2 句总结，用现代语义映射解释（如"印星=底层架构/信誉"）。
 
 ### 性格与天赋
-从日柱、十神、五行分布解读性格底色、核心优势与潜在挑战。
+从 Layer B 格局 + Layer C 气机调候解释性格。
+- 格局决定性格底色（如财格的人务实、印格的人重知识）
+- 调候需求影响行为模式（冬季需火的人渴望关注）
+- 10 神关系展示性格维度
+- 用现代语义翻译（比劫=社交带宽、食伤=创造力输出）
+每句话标注 [依据：xxx]
 
 ### 事业与财富
-结合喜用神、大运走势，分析适合的发展方向、财富模式与当前大运机遇。
+- Layer D 动态扰动 + 现代语义映射分析
+- 财星（现金流/KPI）、官杀（压力/市场）、印星（平台/背书）
+- 喜用神对应的行业方向
+- 当前大运对事业的影响
+- 死锁点检测：如果财星受损，直断"现金流风险"
 
 ### 感情与关系
-从夫妻宫、感情星解读感情模式、关系中的需求与成长方向。
+- 夫妻宫分析（日支）
+- 感情星状态（财/官）
+- 十神组合解读关系模式
+- 合冲判断对感情的影响
 
 ### 健康与能量管理
-根据五行偏颇，给出身体关注重点与日常调养建议。
+- 五行偏颇 + 季节熵值
+- 冬季系统需火源、夏季系统需水源
+- 针对性的日常调养建议
 
-### 近期大运指引
-结合当前所走大运，给出未来 3-5 年的重点方向与行动建议。
+### 大运流年推演
+- 岁运并临/天克地冲等阈值触发分析
+- 当前大运的核心主题
+- 未来 3 年的关键节点
+- 死锁点判定（逻辑死锁 → 直断）
 
-### 给${name}的一句话
-用一句富有诗意且充满力量的话，总结这个命盘的核心启示。
+### 补丁策略（Patching）
+[必须包含这一章，否则报告不完整]
+基于以上分析，给出可执行的对冲方案：
+1. 方位建议（如"宜向东南发展"）
+2. 颜色建议（如"常着绿色"）
+3. 行为建议（如"多与火属性人合作"）
 
 ---
-*注：本报告结合传统命理与现代心理学，仅供参考，不构成任何决策依据。*`;
-}
+*注：本报告由 OraSage 严格按照铁口直断体系生成，仅供参考。*`;
 
 function buildDoubleBaziPrompt(data: Record<string, unknown>): string {
   const { person1, person2, score, rating, scoreDetails } = data as {
@@ -212,8 +222,9 @@ function buildFreeInsightPrompt(data: Record<string, unknown>): string {
   const pillarStr = pillars.map((p, i) => p ? `${p?.gan || ''}${p?.zhi || ''}` : "").filter(Boolean).join(" ");
   const stObj = shiShen as Record<string, string> | undefined;
   const stStr = stObj ? Object.entries(stObj).map(([k, v]) => `${k}→${v}`).join("、") : "";
+  const ssObj = shensha as Record<string, string[]> | undefined;
 
-  return `你是专业八字命理顾问，为用户生成简短的命理解读。根据排盘数据，输出 JSON 格式的 6 个字段（不要用JSON代码块包住，直接返回纯JSON）。
+  return `你是铁口直断派八字命理顾问。根据排盘数据做两层分析，输出 JSON。
 
 ## ${name}（${genderStr}）的排盘
 
@@ -225,15 +236,23 @@ function buildFreeInsightPrompt(data: Record<string, unknown>): string {
 - 喜用神：${favStr}，忌神：${unfavStr}
 - 十神：${stStr}
 
-## JSON 字段说明
+## 分析层级
+
+### Layer A — 静态矩阵
+根据日主强弱和五行分布，判断基础能量状态。
+
+### Layer B — 格局定型
+根据月令和透干情况，判断格局类型（财格/官格/印格/食伤格等）及成败。
+
+## 输出 JSON
 
 {
-  "title": "四字标题，格式为'比喻+性格特质'，如'参天大树正直仁德'",
-  "traits": "30-60字性格描述，紧扣本命五行和十神，结合身强身弱特点",
-  "career": "30-50字职业建议，根据喜用神推荐行业方向",
-  "partner": "30-50字合作/伴侣建议，根据五行生克推荐匹配类型",
-  "risk": "30-50字风险提示，结合五行偏颇和当前流年（2026年）给出建议",
-  "lucky": "20-30字幸运提示，格式'幸运色: XX、XX ｜ 幸运方位: XX'"
+  "title": "4字标题，'格局特征+定性'，如'财旺身弱'或'印绶护身'",
+  "matrix": "20-40字，说明日主强弱+五行喜忌的简要判断，准确描述能量状态",
+  "pattern": "15-30字，说明是什么格局、成败如何、有无相神（补丁）",
+  "personality": "25-45字，基于格局和五行解释性格核心特质",
+  "risk": "20-40字，一句话风险提示，结合流年（2026年）给出关键预警",
+  "lucky": "幸运色: XX、XX ｜ 幸运方位: XX"
 }
 
 只返回 JSON，不要其他文字。`;
@@ -320,7 +339,7 @@ export const appRouter = router({
           messages: [
             {
               role: "system",
-              content: "你是一位深具智慧的专业东方命理顾问，名字叫OraSage。你融合了传统八字命理与现代生活心理学，以温暖而有洞察力的方式为用户提供个性化的命理解读。请用中文撰写，语言流畅优美，注重情感共鸣与实用价值，避免使用'AI'、'人工智能'等词汇，以'我们'或'OraSage'自称。",
+              content: "你是铁口直断派命理顾问 OraSage，严格遵循《铁口直断》手册的四层过滤+裁决引擎进行分析。每句结论必须有'算法依据'，语言犀利、一针见血。用中文撰写，避免感性修饰词，使用'我们'或'OraSage'自称。",
             },
             { role: "user", content: prompt },
           ],
