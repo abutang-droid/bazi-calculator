@@ -2293,10 +2293,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               toast.success("已升级为定制专属能量手串方案，请填写收货信息");
             }} />
           )}
-          {/* advanced/premium 用户：升级到更高方案 */}
-          {purchasedPlan === "advanced" && (
-            <BraceletUpsell onUpgrade={() => setShowPlans(true)} />
-          )}
+          {/* advanced/premium 用户：不再显示升级广告 */}
 
           {onStartDouble && (
             <button type="button" onClick={onStartDouble}
