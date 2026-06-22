@@ -168,6 +168,10 @@ const ui: TranslationDict = {
   "footer.legal.privacy": "隱私政策",
   "footer.support_desc": "支援多種安全支付方式，資料加密保護您的隱私。",
   "footer.copyright": "保留所有權利。",
+
+  "city.longitude_east": "東經",
+  "city.longitude_west": "西經",
+  "city.timezone": "時區",
 };
 
 export default ui;

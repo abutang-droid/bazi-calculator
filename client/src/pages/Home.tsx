@@ -255,8 +255,8 @@ function CitySearchInput({ value, onChange }: {
       </div>
       {value.lng !== undefined && (
         <div style={{ fontSize: '0.6875rem', color: MUTED_CLR, marginTop: '0.25rem', paddingLeft: '0.25rem' }}>
-          经度 {value.lng > 0 ? `东经${value.lng.toFixed(1)}°` : `西经${Math.abs(value.lng).toFixed(1)}°`}
-          {' · '}时区 UTC{value.timezone || '+8'}
+          {value.lng > 0 ? t('city.longitude_east', '东经') + value.lng.toFixed(1) + '°' : t('city.longitude_west', '西经') + Math.abs(value.lng).toFixed(1) + '°'}
+          {' · '}{t('city.timezone', '时区')} UTC{value.timezone || '+8'}
         </div>
       )}
       {open && suggestions.length > 0 && (
@@ -284,7 +284,7 @@ function CitySearchInput({ value, onChange }: {
               </div>
               {city.lng !== undefined && (
                 <div style={{ fontSize: '0.65rem', color: MUTED_CLR, marginTop: '2px' }}>
-                  {city.lng > 0 ? `东经 ${city.lng.toFixed(2)}°` : `西经 ${Math.abs(city.lng).toFixed(2)}°`}
+                  {city.lng > 0 ? t('city.longitude_east', '东经') + ' ' + city.lng.toFixed(2) + '°' : t('city.longitude_west', '西经') + ' ' + Math.abs(city.lng).toFixed(2) + '°'}
                   {city.timezone && <span> · UTC{city.timezone}</span>}
                 </div>
               )}
@@ -427,7 +427,7 @@ function PersonFormPanel({ form, onChange }: {
                 border: "none", lineHeight: 1,
               }}
             >
-              {g === "male" ? "男" : "女"}
+              {g === "male" ? (t('form.gender.male') || "男") : (t('form.gender.female') || "女")}
             </button>
           ))}
         </div>
@@ -447,7 +447,7 @@ function PersonFormPanel({ form, onChange }: {
                 border: "none", lineHeight: 1,
               }}
             >
-              {c === "solar" ? "公" : "农"}
+              {c === "solar" ? (t('form.calendar.solar') || "公") : (t('form.calendar.lunar') || "农")}
             </button>
           ))}
         </div>
@@ -474,7 +474,7 @@ function PersonFormPanel({ form, onChange }: {
             options={isLunar ? lunarMonths : MONTHS}
             value={form.month}
             onChange={(v) => onChange({ month: v })}
-            formatLabel={(v) => v.startsWith("L") ? `闰${parseInt(v.slice(1))}` : v}
+            formatLabel={(v) => v.startsWith("L") ? (t('form.calendar.lunar_hint', '闰') || '闰') + parseInt(v.slice(1)) : v}
           />
           <DatePicker label="日" options={dynamicDayOptions} value={form.day} onChange={(v) => onChange({ day: v })} />
           <DatePicker label="时" options={HOURS} value={form.hour} onChange={(v) => onChange({ hour: v })} />

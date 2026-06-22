@@ -168,6 +168,10 @@ const ui: TranslationDict = {
   "footer.legal.privacy": "Política de Privacidade",
   "footer.support_desc": "Múltiplos métodos de pagamento seguros. Seus dados são criptografados e protegidos.",
   "footer.copyright": "Todos os direitos reservados.",
+
+  "city.longitude_east": "L",
+  "city.longitude_west": "O",
+  "city.timezone": "Fuso Horário",
 };
 
 export default ui;

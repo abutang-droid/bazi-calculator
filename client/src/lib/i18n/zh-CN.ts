@@ -171,6 +171,11 @@ const ui: TranslationDict = {
   /* ── 加载 ── */
   "loading.calculating": "正在排盘...",
 
+  /* ── 城市地理 ── */
+  "city.longitude_east": "东经",
+  "city.longitude_west": "西经",
+  "city.timezone": "时区",
+
   /* ── 页脚 ── */
   "footer.tagline.line1": "融合千年命理智慧与现代科技，",
   "footer.tagline.line2": "为你提供专业的八字命理服务。",
