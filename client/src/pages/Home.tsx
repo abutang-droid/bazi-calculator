@@ -655,11 +655,11 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen w-full" style={{ background: BG_PAGE }}>
-      <div className="w-full mx-auto min-h-screen flex flex-col" style={{ maxWidth: "480px", background: BG_PAGE }}>
+    <div className="w-full" style={{ background: "transparent" }}>
+      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: "480px", background: "transparent" }}>
 
         {/* ── 内容 ── */}
-        <div className="flex-1 px-5 pt-8 pb-12">
+        <div className="flex-1 px-4">
 
           {view === "loading" && <LoadingView />}
 

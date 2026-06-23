@@ -126,7 +126,7 @@
   }
 
   body {
-    background-color: var(--bg-page);
+    background-color: transparent;
     color: var(--body);
     font-family: var(--font-sans);
     line-height: 1.65;
