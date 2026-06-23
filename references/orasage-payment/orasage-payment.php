@@ -10,6 +10,10 @@
 // 防止直接访问
 defined('ABSPATH') or die('No direct access');
 
+// ── 调试：确认插件是否加载 ──
+// 在 wp_footer 输出标记，打开页面底部查看是否有 "ORASAGE_LOADED"
+add_action('wp_footer', function () { echo '<!-- ORASAGE_LOADED -->'; });
+
 // ============================================================
 // 配置：如果你的计算器 iframe id 不是 orasage-calculator，请修改此处
 // ============================================================
