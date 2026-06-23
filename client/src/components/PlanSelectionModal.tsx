@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import type { PlanType } from "@shared/types";
 import { PLAN_OPTIONS } from "@shared/types";
@@ -30,29 +30,56 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
   const [selectedPlan, setSelectedPlan] = useState<PlanType | null>(null);
   const [purchasing, setPurchasing] = useState(false);
 
+  const WP_HOST_DOMAIN = "https://www.c2.pub";
+  const productIdMap: Record<string, number> = {
+    basic: 342,
+    advanced: 486,
+    premium: 488,
+  };
+  const coupleProductIdMap: Record<string, number> = {
+    basic: 342,
+    advanced: 2226,
+    premium: 3591,
+  };
+
+  // 监听来自父页面的支付成功信号
+  useEffect(() => {
+    const handler = (event: MessageEvent) => {
+      if (event.origin !== WP_HOST_DOMAIN) return;
+      if (event.data.action === "WP_PAYMENT_SUCCESS") {
+        const orderId = event.data.orderId;
+        // 先调用后端验证订单
+        fetch(`/api/trpc/bazi.verifyOrder?input=${encodeURIComponent(JSON.stringify({ orderId, planType: selectedPlan }))}`)
+          .then(res => res.json())
+          .then((data: any) => {
+            const result = data?.result?.data ?? data;
+            if (result?.verified) {
+              setPurchasing(false);
+              toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
+              if (selectedPlan) onSelectPlan(selectedPlan);
+              onClose();
+            } else {
+              setPurchasing(false);
+              toast.error("支付验证失败：" + (result?.error || ""), { duration: 5000 });
+            }
+          })
+          .catch(() => {
+            setPurchasing(false);
+            toast.error("网络错误，请稍后重试");
+          });
+      }
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, [selectedPlan, onSelectPlan, onClose, t]);
+
   if (!open) return null;
 
   const handlePurchase = (planType: PlanType) => {
     setSelectedPlan(planType);
     setPurchasing(true);
-    // 调用后端 buyPlan 接口
-    fetch("/api/trpc/bazi.buyPlan", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        0: { planType, email: "", name: "", inputSummary: null, reportContent: null },
-      }),
-    }).then((res) => res.json()).then(() => {
-      setPurchasing(false);
-      toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
-      onSelectPlan(planType);
-      onClose();
-    }).catch(() => {
-      setPurchasing(false);
-      toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
-      onSelectPlan(planType);
-      onClose();
-    });
+    const id = (productIdMap[planType] || 342).toString();
+    window.parent.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, WP_HOST_DOMAIN);
   };
 
   return (
