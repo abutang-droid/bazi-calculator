@@ -50,7 +50,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
       if (event.data.action === "WP_PAYMENT_SUCCESS") {
         const orderId = event.data.orderId;
         // 先调用后端验证订单
-        fetch(`/api/trpc/verifyOrder?input=${encodeURIComponent(JSON.stringify({ orderId, planType: selectedPlan }))}`)
+        fetch(`/api/trpc/verifyWooOrder?input=${encodeURIComponent(JSON.stringify({ orderId, planType: selectedPlan }))}`)
           .then(res => res.json())
           .then((data: any) => {
             const result = data?.result?.data ?? data;
