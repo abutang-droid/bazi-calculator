@@ -298,8 +298,48 @@ function buildFreeInsightPrompt(data: Record<string, unknown>, lang = "zh-CN"): 
     + `}\n\n只返回 JSON，不要其他文字。`;
 }
 
+export const verifyWooOrderProc = publicProcedure
+  .input(z.object({
+    orderId: z.union([z.string(), z.number()]),
+    planType: z.enum(["basic", "advanced", "premium"]).optional(),
+  }))
+  .query(async ({ input }) => {
+    const wpUrl = ENV.wordpressUrl;
+    const ck = ENV.wpWooKey;
+    const cs = ENV.wpWooSecret;
+    if (!wpUrl || !ck || !cs) {
+      return { verified: false, error: "WooCommerce API not configured" };
+    }
+    try {
+      const auth = Buffer.from(ck + ":" + cs).toString("base64");
+      const res = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.orderId}`, {
+        headers: { authorization: "Basic " + auth },
+      });
+      if (!res.ok) return { verified: false, error: "Order not found" };
+      const order = await res.json();
+
+      const validStatuses = ["completed", "processing"];
+      if (!validStatuses.includes(order.status)) {
+        return { verified: false, error: "Order not paid" };
+      }
+
+      const productIds = (order.line_items || []).map((i: any) => i.product_id);
+      const planProductMap: Record<string, number[]> = {
+        basic: [342],
+        advanced: [486, 2226],
+        premium: [488, 3591],
+      };
+      const allowed = input.planType ? (planProductMap[input.planType] || []) : [342, 486, 488, 2226, 3591];
+      const matched = productIds.some((pid: number) => allowed.includes(pid));
+
+      return { verified: matched, orderId: input.orderId, status: order.status, total: order.total, productIds, matched };
+    } catch (e: any) {
+      return { verified: false, error: e.message };
+    }
+  });
+
 export const appRouter = router({
-  system: systemRouter,
+  verifyWooOrder: verifyWooOrderProc,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -574,46 +614,5 @@ export const appRouter = router({
       }),
   }),
 });
-
-/** 验证 WooCommerce 订单 */
-export const verifyOrderProc = publicProcedure
-  .input(z.object({
-    orderId: z.union([z.string(), z.number()]),
-    planType: z.enum(["basic", "advanced", "premium"]).optional(),
-  }))
-  .query(async ({ input }) => {
-        const wpUrl = ENV.wordpressUrl;
-        const ck = ENV.wpWooKey;
-        const cs = ENV.wpWooSecret;
-        if (!wpUrl || !ck || !cs) {
-          return { verified: false, error: "WooCommerce API not configured" };
-        }
-        try {
-          const auth = Buffer.from(ck + ":" + cs).toString("base64");
-          const res = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.orderId}`, {
-            headers: { authorization: "Basic " + auth },
-          });
-          if (!res.ok) return { verified: false, error: "Order not found" };
-          const order = await res.json();
-
-          const validStatuses = ["completed", "processing"];
-          if (!validStatuses.includes(order.status)) {
-            return { verified: false, error: "Order not paid" };
-          }
-
-          const productIds = (order.line_items || []).map((i: any) => i.product_id);
-          const planProductMap: Record<string, number[]> = {
-            basic: [342],
-            advanced: [486, 2226],
-            premium: [488, 3591],
-          };
-          const allowed = input.planType ? (planProductMap[input.planType] || []) : [342, 486, 488, 2226, 3591];
-          const matched = productIds.some((pid: number) => allowed.includes(pid));
-
-          return { verified: matched, orderId: input.orderId, status: order.status, total: order.total, productIds, matched };
-        } catch (e: any) {
-          return { verified: false, error: e.message };
-        }
-      });
 
 export type AppRouter = typeof appRouter;
