@@ -31,6 +31,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
   const [purchasing, setPurchasing] = useState(false);
 
   const WP_HOST_DOMAIN = "https://www.c2.pub";
+  const WP_HOST_DOMAINS = ["https://www.c2.pub", "https://c2.pub", "http://www.c2.pub"];
   const productIdMap: Record<string, number> = {
     basic: 342,
     advanced: 486,
@@ -45,7 +46,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
   // 监听来自父页面的支付成功信号
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (event.origin !== WP_HOST_DOMAIN) return;
+      if (!WP_HOST_DOMAINS.includes(event.origin)) return;
       if (event.data.action === "WP_PAYMENT_SUCCESS") {
         const orderId = event.data.orderId;
         // 先调用后端验证订单
@@ -79,7 +80,8 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
     setSelectedPlan(planType);
     setPurchasing(true);
     const id = (productIdMap[planType] || 342).toString();
-    window.parent.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, WP_HOST_DOMAIN);
+    // 使用 * 作为 targetOrigin，在 iframe 嵌套环境中兼容
+    window.parent.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, "*");
   };
 
   return (
