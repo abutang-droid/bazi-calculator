@@ -32,6 +32,22 @@ add_action('wp_footer', function () {
 }, 1);
 
 // ════════════════════════════════════════════════════════════════
+// 0. custom_mode=app 标记持久化（Cookie）
+//    WooCommerce add-to-cart 会重定向丢失 URL 参数，用 Cookie 保持标记
+// ════════════════════════════════════════════════════════════════
+add_action('init', function () {
+    if (isset($_GET['custom_mode']) && $_GET['custom_mode'] === 'app') {
+        setcookie('orasage_app_order', '1', [
+            'expires'  => time() + 7200,
+            'path'     => '/',
+            'secure'   => is_ssl(),
+            'httponly' => false,
+            'samesite' => 'Lax',
+        ]);
+    }
+});
+
+// ════════════════════════════════════════════════════════════════
 // 1. REST API — 报告推送 + 健康检查 + 订单验证
 // ════════════════════════════════════════════════════════════════
 add_action('rest_api_init', function () {
@@ -532,10 +548,18 @@ function orasage_inject_payment_modal() {
 add_action('woocommerce_thankyou', 'orasage_handle_payment_success', 10, 1);
 
 function orasage_handle_payment_success($order_id) {
-    // 仅当带有 custom_mode=app 标记时触发
-    if (!isset($_GET['custom_mode']) || $_GET['custom_mode'] !== 'app') {
+    // 检查 Cookie 标记（而非易丢失的 URL 参数）
+    if (!isset($_COOKIE['orasage_app_order']) || $_COOKIE['orasage_app_order'] !== '1') {
         return;
     }
+    // 立即清理 Cookie，避免后续普通订单误触发
+    setcookie('orasage_app_order', '', [
+        'expires'  => time() - 3600,
+        'path'     => '/',
+        'secure'   => is_ssl(),
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ]);
 
     $app_iframe_id   = esc_js(ORASAGE_APP_IFRAME_ID);
     $modal_id        = esc_js(ORASAGE_MODAL_CONTAINER_ID);
@@ -587,7 +611,7 @@ function orasage_handle_payment_success($order_id) {
                     if (checkoutFrame) { checkoutFrame.src = ''; console.log('[OraSage] Cleared checkout iframe'); }
                 } catch(e) {}
             }
-        }, 500);
+        }, 100);
 
         console.log('[OraSage] Payment success for order #' + ORDER_ID);
     })();
