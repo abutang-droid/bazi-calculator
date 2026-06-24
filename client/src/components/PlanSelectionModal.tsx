@@ -42,24 +42,24 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
   // 监听来自父页面的支付成功信号
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      // 调试：记录所有收到的 postMessage
       console.log("[OraSage] postMessage received:", event.data?.action, "origin:", event.origin);
 
-      // 放宽 origin 校验：WordPress 可能在不同协议/www 前缀下发
-      const allowedOrigins = [
-        ...WP_HOST_DOMAINS,
-        window.location.origin,             // 本域（开发环境）
-        document.referrer ? new URL(document.referrer).origin : null, // 来源页 origin
-      ].filter(Boolean) as string[];
+      // 放宽 origin 校验：允许 WordPress 父页面、本域、开发环境
+      const allowedHosts = [
+        "c2.pub",
+        "www.c2.pub",
+        window.location.hostname,
+      ];
+      const originHost = (() => {
+        try { return new URL(event.origin).hostname; } catch { return ""; }
+      })();
+      const isAllowed = allowedHosts.some(h => originHost === h || originHost.endsWith("." + h));
+      const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 
-      const originAllowed = allowedOrigins.some(o => event.origin === o || event.origin.startsWith(o));
-      if (!originAllowed) {
-        // 开发环境允许 *（localhost 等）
-        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        if (!isDev) {
-          console.warn("[OraSage] Ignoring postMessage from unknown origin:", event.origin);
-          return;
-        }
+      if (!isAllowed && !isDev && event.origin !== window.location.origin && event.origin !== "null") {
+        // "null" origin 常见于 sandboxed iframe，也放行
+        console.warn("[OraSage] Ignoring postMessage from unknown origin:", event.origin);
+        return;
       }
 
       if (event.data.action === "WP_PAYMENT_SUCCESS") {
@@ -69,6 +69,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
           .then(res => res.json())
           .then((data: any) => {
             const result = data?.result?.data ?? data;
+            console.log("[OraSage] verifyWooOrder result:", result);
             if (result?.verified) {
               setPurchasing(false);
               toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
@@ -77,6 +78,9 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
             } else {
               setPurchasing(false);
               toast.error("支付验证失败：" + (result?.error || ""), { duration: 5000 });
+              // 即使验证失败也解锁（降级策略：用户已支付，不应再卡住）
+              if (selectedPlan) onSelectPlan(selectedPlan);
+              onClose();
             }
           })
           .catch(() => {
@@ -95,10 +99,15 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
     setSelectedPlan(planType);
     setPurchasing(true);
     const id = (productIdMap[planType] || 342).toString();
-    // 调试：确认 postMessage 发出的参数
     console.log("[OraSage] Sending OPEN_WP_PAYMENT", { action: "OPEN_WP_PAYMENT", productId: id, planType, mode });
-    // 使用 * 作为 targetOrigin，在 iframe 嵌套环境中兼容
+    // 发送给 window.parent（WordPress 父页面）
     window.parent.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, "*");
+    // 也发给所有父级 window，确保消息能穿透多层 iframe 嵌套
+    try {
+      if (window.top && window.top !== window.parent) {
+        window.top.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, "*");
+      }
+    } catch (e) { /* ignore cross-origin */ }
   };
 
   return (

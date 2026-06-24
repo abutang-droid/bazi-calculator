@@ -552,29 +552,31 @@ function orasage_handle_payment_success($order_id) {
         var CHECKOUT_IFRAME = '<?php echo $checkout_iframe; ?>';
         var ORDER_ID        = '<?php echo $safe_order_id; ?>';
 
-        // 关键修复：woocommerce_thankyou 的代码运行在结算 iframe 内部，
-        // 需要用 window.parent 访问父页面的 DOM 元素
+        // 1. 向计算器发送支付成功信号
         var appFrame = window.parent.document.getElementById(APP_IFRAME_ID);
         if (appFrame && appFrame.contentWindow) {
             appFrame.contentWindow.postMessage({
                 action:  'WP_PAYMENT_SUCCESS',
                 orderId: ORDER_ID
             }, '*');
+            console.log('[OraSage] Payment success signal sent for order #' + ORDER_ID);
         } else {
             console.error('[OraSage] Cannot find calculator iframe #' + APP_IFRAME_ID + ' in parent');
         }
 
-        // 2. 关闭父页面 Modal（操作父页面 DOM）
-        var modal = window.parent.document.getElementById(MODAL_ID);
-        if (modal) {
-            modal.style.display = 'none';
-        }
-
-        // 3. 清空结算 iframe（操作父页面 DOM）
-        var checkoutFrame = window.parent.document.getElementById(CHECKOUT_IFRAME);
-        if (checkoutFrame) {
-            checkoutFrame.src = '';
-        }
+        // 2. 自动关闭 Modal 并清空结算 iframe（用 setTimeout 确保 DOM 完全渲染）
+        setTimeout(function() {
+            var modal = window.parent.document.getElementById(MODAL_ID);
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('[OraSage] Auto-closed payment modal');
+            }
+            var checkoutFrame = window.parent.document.getElementById(CHECKOUT_IFRAME);
+            if (checkoutFrame) {
+                checkoutFrame.src = '';
+                console.log('[OraSage] Cleared checkout iframe');
+            }
+        }, 500);
 
         console.log('[OraSage] Payment success for order #' + ORDER_ID);
     })();
