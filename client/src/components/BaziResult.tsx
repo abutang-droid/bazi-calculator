@@ -2165,7 +2165,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                   <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.basic.desc')}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$9.9</p>
+                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
                 </div>
               </button>
 
@@ -2180,7 +2180,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                   <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>{t('plan.advanced.desc')}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$99</p>
+                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
                 </div>
               </button>
 
@@ -2192,7 +2192,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                   <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.premium.desc')}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>$299</p>
+                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥1999</p>
                 </div>
               </button>
             </div>
@@ -2211,7 +2211,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           {/* PDF 邮箱输入 */}
           <EmailPDFForm resultName={result.name} />
 
-          {/* 高级方案收货信息（$99 / $299） */}
+          {/* 高级方案收货信息（¥699 / ¥1999） */}
           {purchasedPlan && purchasedPlan !== "basic" && (
             <ShippingForm planType={purchasedPlan} persons={1} />
           )}

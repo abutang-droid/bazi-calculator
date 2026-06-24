@@ -545,7 +545,7 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) throw new Error("Database not available");
-        const priceMap = { basic: "9.9", advanced: "99", premium: "299" };
+        const priceMap = { basic: "69", advanced: "699", premium: "1999" };
         await db.insert(purchases).values({
           userId: ctx.user?.id ?? 0,
           baziRecordId: null,

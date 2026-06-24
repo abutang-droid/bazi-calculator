@@ -653,7 +653,7 @@ function orasage_my_reports_shortcode(): string {
         $html .= '</div>';
 
         if ($price) {
-            $html .= '<p style="font-size:0.875rem; color:#5D5973; margin-bottom:0.75rem;">价格：<strong>$' . esc_html($price) . '</strong></p>';
+            $html .= '<p style="font-size:0.875rem; color:#5D5973; margin-bottom:0.75rem;">价格：<strong>¥' . esc_html($price) . '</strong></p>';
         }
 
         $html .= '<a href="javascript:void(0)" onclick="orasageViewReport(\'' . esc_js($reportId) . '\')" ' .
