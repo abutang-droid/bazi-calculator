@@ -567,19 +567,30 @@ export default function Home() {
       if (!f1.month || parseInt(f1.month) < 1 || parseInt(f1.month) > 12) { toast.error(t('form.error.month_second')); return; }
       if (!f1.day || parseInt(f1.day) < 1 || parseInt(f1.day) > 31) { toast.error(t('form.error.day_second')); return; }
     }
-    // 自动填充默认值
-    if (!f0.name) updateForm(0, { name: "访客" });
-    if (mode === "couple" && !forms[1].name) updateForm(1, { name: "访客" });
-    // 默认填充小时和分钟
-    if (!f0.hour) updateForm(0, { hour: "08" });
-    if (!f0.minute) updateForm(0, { minute: "00" });
+
+    // 自动填充默认值并同步到 state
+    const resolvedF0 = { ...f0 };
+    if (!resolvedF0.name) resolvedF0.name = "访客";
+    if (!resolvedF0.hour) resolvedF0.hour = "08";
+    if (!resolvedF0.minute) resolvedF0.minute = "00";
+    if (!resolvedF0.birthplace.city) resolvedF0.birthplace = { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" };
+
+    let resolvedF1: PersonForm | undefined;
     if (mode === "couple") {
-      if (!forms[1].hour) updateForm(1, { hour: "08" });
-      if (!forms[1].minute) updateForm(1, { minute: "00" });
+      const f1 = forms[1];
+      resolvedF1 = { ...f1 };
+      if (!resolvedF1.name) resolvedF1.name = "访客";
+      if (!resolvedF1.hour) resolvedF1.hour = "08";
+      if (!resolvedF1.minute) resolvedF1.minute = "00";
+      if (!resolvedF1.birthplace.city) resolvedF1.birthplace = { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" };
     }
-    // 默认填充出生地（北京）
-    if (!f0.birthplace.city) updateForm(0, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
-    if (mode === "couple" && !forms[1].birthplace.city) updateForm(1, { birthplace: { city: "北京", country: "中国", lng: 116.4074, timezone: "+8" } });
+
+    // 同步 state（用于显示），但不依赖其值做计算
+    updateForm(0, { name: resolvedF0.name, hour: resolvedF0.hour, minute: resolvedF0.minute, birthplace: resolvedF0.birthplace });
+    if (mode === "couple" && resolvedF1) {
+      updateForm(1, { name: resolvedF1.name, hour: resolvedF1.hour, minute: resolvedF1.minute, birthplace: resolvedF1.birthplace });
+    }
+
     setView("loading");
 
     setTimeout(async () => {
@@ -609,22 +620,22 @@ export default function Home() {
         };
 
         if (mode === "single") {
-          const input0 = await toInput(f0);
+          const input0 = await toInput(resolvedF0);
           const data = await calcSingleBazi(input0);
           setResult({ type: "single", data });
           if (isAuthenticated) {
             saveRecord.mutate({
-              type: "single", name1: f0.name, inputData: input0,
+              type: "single", name1: resolvedF0.name, inputData: input0,
               resultSummary: { riZhu: data.riZhu, strength: data.strength, wuXing: data.wuXing, favorable: data.favorable, unfavorable: data.unfavorable },
             });
           }
         } else {
-          const [input0, input1] = await Promise.all([toInput(f0), toInput(forms[1])]);
+          const [input0, input1] = await Promise.all([toInput(resolvedF0), toInput(resolvedF1!)]);
           const data = await calcDoubleBazi(input0, input1);
           setResult({ type: "double", data });
           if (isAuthenticated) {
             saveRecord.mutate({
-              type: "couple", name1: f0.name, name2: forms[1].name,
+              type: "couple", name1: resolvedF0.name, name2: resolvedF1!.name,
               inputData: { person1: input0, person2: input1 },
               resultSummary: { score: data.score, rating: data.rating },
             });

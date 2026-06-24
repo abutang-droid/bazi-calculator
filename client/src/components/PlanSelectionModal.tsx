@@ -23,9 +23,10 @@ interface PlanSelectionModalProps {
   open: boolean;
   onClose: () => void;
   onSelectPlan: (planType: PlanType) => void;
+  mode?: "single" | "couple";
 }
 
-export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectionModalProps) {
+export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single" }: PlanSelectionModalProps) {
   const { t } = useT();
   const [selectedPlan, setSelectedPlan] = useState<PlanType | null>(null);
   const [purchasing, setPurchasing] = useState(false);
@@ -34,13 +35,8 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan }: PlanSelectio
   const WP_HOST_DOMAINS = ["https://www.c2.pub", "https://c2.pub", "http://www.c2.pub"];
   const productIdMap: Record<string, number> = {
     basic: 342,
-    advanced: 486,
-    premium: 488,
-  };
-  const coupleProductIdMap: Record<string, number> = {
-    basic: 342,
-    advanced: 2226,
-    premium: 3591,
+    advanced: mode === "single" ? 486 : 2226,
+    premium: mode === "single" ? 488 : 3591,
   };
 
   // 监听来自父页面的支付成功信号

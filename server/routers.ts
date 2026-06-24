@@ -339,6 +339,7 @@ export const verifyWooOrderProc = publicProcedure
   });
 
 export const appRouter = router({
+  system: systemRouter,
   verifyWooOrder: verifyWooOrderProc,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),

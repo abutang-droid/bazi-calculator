@@ -88,7 +88,7 @@ async function saveAsImage(el: HTMLElement, filename: string) {
 
     // 副标题
     ctx.font = `400 ${10 * scale}px 'Arial', sans-serif`;
-    ctx.fillStyle = '#78718B)';
+    ctx.fillStyle = '#78718B';
     ctx.fillText('orasage.com  ·  八字命盘 · 合盘分析', textX, centerY + 10 * scale);
 
     // 右侧真实二维码（qrcode 库生成）
@@ -282,7 +282,7 @@ function ScoreDetailsPanel({ details }: { details: ScoreDimension[] }) {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px]" style={{ color: '#78718B)' }}>{d.detail}</span>
+                <span className="text-[10px]" style={{ color: '#78718B' }}>{d.detail}</span>
                 <span className="text-xs font-bold tabular-nums" style={{ color, minWidth: 28, textAlign: 'right' }}>{pct}</span>
               </div>
             </div>
@@ -395,7 +395,7 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
               {result.gender === "male" ? term('男命') : term('女命')} · {result.birthStr}
             </p>
             {result.birthCity && result.birthLng !== undefined && (
-              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "#78718B)", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
+              <p className="text-xs mt-1 flex items-center gap-1.5" style={{ color: "#78718B", fontSize: "0.67rem", letterSpacing: "0.05em" }}>
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                 </svg>
@@ -440,19 +440,19 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('pillar.day_master')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('pillar.day_master')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.strength', '强弱')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('result.strength', '强弱')}</span>
             <span className="text-base font-bold" style={{ color: result.strength === "身强" ? "#4ade80" : result.strength === "身弱" ? "#f87171" : GOLD }}>
               {result.strength === "身强" ? term('身强') : result.strength === "身弱" ? term('身弱') : result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.shensha', '神煞')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('result.shensha', '神煞')}</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}${t('result.items', '项')}` : t('result.none', '无')}</span>
           </div>
         </div>
@@ -533,7 +533,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
         <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
           {t('paywall.title_overlay', '完整命盘待解锁')}
         </p>
-        <p className="text-xs text-center mb-5" style={{ color: "#6F6880)", lineHeight: 1.7 }}>
+        <p className="text-xs text-center mb-5" style={{ color: "#6F6880", lineHeight: 1.7 }}>
           {t('paywall.subtitle_overlay', '大运排列、神煞分析、命理小结属于深度解读内容')}
           <br />{t('paywall.unlock_hint', '解锁后可查看完整命盘分析')}
         </p>
@@ -586,7 +586,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
               {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
                 <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
                   style={{ background: "rgba(217,164,65,0.08)", border: `1px solid rgba(217,164,65,0.2)` }}>
-                  <span className="text-[10px]" style={{ color: "#6F6880)" }}>{t('result.da_yun_label', '{n}运').replace('{n}', String(i+1))}</span>
+                  <span className="text-[10px]" style={{ color: "#6F6880" }}>{t('result.da_yun_label', '{n}运').replace('{n}', String(i+1))}</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
                   <span className="text-base font-bold" style={{ color: GOLD }}>{s[1]}</span>
                 </div>
@@ -597,7 +597,7 @@ function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => v
           <div className="rounded-xl px-4 py-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
             <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>{t('result.summary', '命理小结')}</h3>
             <div className="space-y-2">
-              <p className="text-xs" style={{ color: "#78718B)", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
+              <p className="text-xs" style={{ color: "#78718B", lineHeight: 1.8 }}>{result.mingLiSummary.overview}</p>
               <p className="text-xs" style={{ color: "#6F6880", lineHeight: 1.8 }}>✨ {result.mingLiSummary.personality.slice(0, 40)}……</p>
             </div>
           </div>
@@ -624,7 +624,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.name}</h2>
-              <p className="text-xs mt-0.5" style={{ color: "#6F6880)" }}>
+              <p className="text-xs mt-0.5" style={{ color: "#6F6880" }}>
                 {result.gender === "male" ? term('男命') : term('女命')} · {result.birthStr}
               </p>
               {result.birthCity && result.birthLng !== undefined && (
@@ -674,19 +674,19 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
         <div className="grid grid-cols-3 gap-2">
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('pillar.day_master')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('pillar.day_master')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{result.riZhu}</span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.strength', '强弱')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('result.strength', '强弱')}</span>
             <span className="text-base font-bold" style={{ color: result.strength === '身强' ? '#4ade80' : result.strength === '身弱' ? '#f87171' : GOLD }}>
               {result.strength === "身强" ? term('身强') : result.strength === "身弱" ? term('身弱') : result.strength}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1 rounded-lg py-2.5"
             style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${GOLD_FAINT}` }}>
-            <span className="text-[10px]" style={{ color: "#78718B)" }}>{t('result.shensha', '神煞')}</span>
+            <span className="text-[10px]" style={{ color: "#78718B" }}>{t('result.shensha', '神煞')}</span>
             <span className="text-base font-bold" style={{ color: GOLD }}>{shenshaCnt > 0 ? `${shenshaCnt}${t('result.items', '项')}` : t('result.none', '无')}</span>
           </div>
         </div>
@@ -762,7 +762,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
           {result.daYun.map((dy, i) => (
             <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
               style={{ background: i === 0 ? "rgba(217,164,65,0.1)" : "rgba(46,41,91,0.03)", border: `1px solid ${i === 0 ? "rgba(217,164,65,0.35)" : "rgba(217,164,65,0.1)"}` }}>
-              <span className="text-[10px]" style={{ color: "#6F6880)" }}>{dy.label}</span>
+              <span className="text-[10px]" style={{ color: "#6F6880" }}>{dy.label}</span>
               <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.gan}</span>
               <span className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{dy.zhi}</span>
             </div>
@@ -801,7 +801,7 @@ function SingleResultBody({ result, compact }: { result: SingleBaziResult; compa
               <span className="text-[10px]">★</span>
               <span className="text-[11px] font-semibold tracking-widest" style={{ color: 'rgba(217,164,65,0.8)' }}>{t('report.fortune_tip', '运势提示')}</span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: '#78718B)' }}>{result.mingLiSummary.fortune}</p>
+            <p className="text-xs leading-relaxed" style={{ color: '#78718B' }}>{result.mingLiSummary.fortune}</p>
           </div>
           <p className="text-[10px] pt-0.5" style={{ color: 'rgba(93,89,115,0.45)' }}>
             {t('report.disclaimer', '※ 以上分析仅供参考，命理之道博大精深，如需深度解读请咨询专业命理师。')}
@@ -838,7 +838,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
         <div className="flex items-center justify-between">
           <span className="text-xs" style={{ color: BODY_CLR }}>{fortune.date}</span>
           <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: '#6F6880)' }}>{t('result.today_pillar', '今日日柱')}</span>
+            <span className="text-xs" style={{ color: '#6F6880' }}>{t('result.today_pillar', '今日日柱')}</span>
             <span className="text-lg font-bold" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: '0.1em' }}>
               {fortune.todayGan}{fortune.todayZhi}
             </span>
@@ -866,7 +866,7 @@ function DailyFortuneCard({ fortune }: { fortune: DailyFortune }) {
                 <div className="rounded-full overflow-hidden" style={{ height: 3, background: 'rgba(217,164,65,0.1)' }}>
                   <div className="h-full rounded-full transition-all" style={{ width: `${dim.score}%`, background: dc }} />
                 </div>
-                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: '#78718B)' }}>{dim.tip}</p>
+                <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: '#78718B' }}>{dim.tip}</p>
               </div>
             );
           })}
@@ -2157,7 +2157,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <button type="button" onClick={() => handlePlanSelect("basic")}
+              <button type="button" onClick={() => { setPurchasedPlan("basic"); setShowPlans(true); }}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2169,7 +2169,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => handlePlanSelect("advanced")}
+              <button type="button" onClick={() => { setPurchasedPlan("advanced"); setShowPlans(true); }}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
                 <div>
@@ -2184,7 +2184,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => handlePlanSelect("premium")}
+              <button type="button" onClick={() => { setPurchasedPlan("premium"); setShowPlans(true); }}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2250,9 +2250,10 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       <PlanSelectionModal
         open={showPlans}
         onClose={() => setShowPlans(false)}
+        mode="single"
         onSelectPlan={(plan) => {
+
           setUnlocked(true);
-          setPurchasedPlan(plan);
           setShowPlans(false);
         }}
       />
@@ -2300,7 +2301,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           {result.score}
         </div>
         <div className="text-lg font-bold" style={{ color: GOLD }}>{result.rating}</div>
-        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "#6F6880)" }}>
+        <div className="mt-3 flex justify-center gap-2 text-xs" style={{ color: "#6F6880" }}>
           <span>{result.person1.name} · {result.person1.riZhu}</span>
           <span>×</span>
           <span>{result.person2.name} · {result.person2.riZhu}</span>
@@ -2459,7 +2460,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
 
         <div className="flex flex-col gap-2.5">
           {COUPLE_PLAN_OPTIONS.map((plan) => (
-            <button key={plan.type} type="button" onClick={() => handlePlanSelect(plan.type)}
+            <button key={plan.type} type="button" onClick={() => { setPurchasedPlan(plan.type); setShowPlans(true); }}
               className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
               style={{
                 background: plan.type === "advanced" ? "#1C1940" : BG_CARD,
@@ -2490,6 +2491,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       <PlanSelectionModal
         open={showPlans}
         onClose={() => setShowPlans(false)}
+        mode="couple"
         onSelectPlan={(plan) => {
           setUnlocked(true);
         }}

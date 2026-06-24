@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, baziRecords, InsertBaziRecord, purchases, baziReports, InsertPurchase, InsertBaziReport } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -109,7 +109,7 @@ export async function deleteBaziRecord(recordId: number, userId: number) {
   if (!db) return;
   await db
     .delete(baziRecords)
-    .where(eq(baziRecords.id, recordId));
+    .where(and(eq(baziRecords.id, recordId), eq(baziRecords.userId, userId)));
 }
 
 
