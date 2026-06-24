@@ -2157,7 +2157,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <button type="button" onClick={() => { setPurchasedPlan("basic"); setShowPlans(true); }}
+              <button type="button" onClick={() => setShowPlans(true)}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2169,7 +2169,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => { setPurchasedPlan("advanced"); setShowPlans(true); }}
+              <button type="button" onClick={() => setShowPlans(true)}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
                 <div>
@@ -2184,7 +2184,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => { setPurchasedPlan("premium"); setShowPlans(true); }}
+              <button type="button" onClick={() => setShowPlans(true)}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2252,8 +2252,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         onClose={() => setShowPlans(false)}
         mode="single"
         onSelectPlan={(plan) => {
-
           setUnlocked(true);
+          setPurchasedPlan(plan);
           setShowPlans(false);
         }}
       />
@@ -2460,7 +2460,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
 
         <div className="flex flex-col gap-2.5">
           {COUPLE_PLAN_OPTIONS.map((plan) => (
-            <button key={plan.type} type="button" onClick={() => { setPurchasedPlan(plan.type); setShowPlans(true); }}
+            <button key={plan.type} type="button" onClick={() => setShowPlans(true)}
               className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
               style={{
                 background: plan.type === "advanced" ? "#1C1940" : BG_CARD,
@@ -2494,6 +2494,8 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         mode="couple"
         onSelectPlan={(plan) => {
           setUnlocked(true);
+          setPurchasedPlan(plan);
+          setShowPlans(false);
         }}
       />
       <div className="h-4" />
