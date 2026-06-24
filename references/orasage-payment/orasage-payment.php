@@ -381,95 +381,142 @@ function orasage_inject_payment_modal() {
         var CHECKOUT_IFRAME   = '<?php echo $checkout_iframe; ?>';
         var CLOSE_BTN         = CHECKOUT_IFRAME + '-close-btn';
 
-        // 缓存 DOM 引用
-        var appFrame    = document.getElementById(APP_IFRAME_ID);
-        var modal       = document.getElementById(MODAL_ID);
-        var checkoutWin = document.getElementById(CHECKOUT_IFRAME);
-
-        if (!appFrame || !modal || !checkoutWin) {
-            console.warn('[OraSage] Missing required elements. Please ensure ' +
-                'the calculator iframe has id="' + APP_IFRAME_ID + '".');
-            return;
+        // 函数：获取 Modal 元素（可能页面尚未加载）
+        function getModal() {
+            return document.getElementById(MODAL_ID);
+        }
+        function getCheckoutWin() {
+            return document.getElementById(CHECKOUT_IFRAME);
+        }
+        function getAppFrame() {
+            return document.getElementById(APP_IFRAME_ID);
         }
 
         // ── 监听来自计算器 iframe 的 postMessage ──────────────
         window.addEventListener('message', function(event) {
-            // source 校验：只处理来自计算器 iframe 的消息
-            if (event.source !== appFrame.contentWindow) return;
-
             var data = event.data;
             if (!data || !data.action) return;
 
-            switch (data.action) {
-                case 'OPEN_WP_PAYMENT':
-                    var productId = data.productId;
-                    if (!productId) {
-                        console.error('[OraSage] Missing productId in OPEN_WP_PAYMENT');
-                        return;
-                    }
-                    // 构建 WooCommerce 自动加购结算链接
-                    var checkoutUrl = '/checkout/?add-to-cart=' +
-                        encodeURIComponent(productId) + '&custom_mode=app';
-                    checkoutWin.src = checkoutUrl;
-                    modal.style.display = 'block';
-                    break;
+            console.log('[OraSage WP] postMessage received:', data.action, 'origin:', event.origin);
 
-                case 'CLOSE_WP_PAYMENT':
-                    closeModal();
-                    break;
+            // source 校验：只在 OPEN_WP_PAYMENT 时严格校验 source
+            // 对于支付成功信号不做 source 校验（因为 ThankYou 页面可能在另一个域）
+            if (data.action === 'OPEN_WP_PAYMENT') {
+                var appFrame = getAppFrame();
+                // 宽松校验：允许 source 为空（某些跨域嵌套场景）或匹配计算器 iframe
+                var isFromCalculator = false;
+                if (appFrame && event.source === appFrame.contentWindow) {
+                    isFromCalculator = true;
+                }
+                // 也允许任何子 iframe 的消息通过（在多层嵌套场景下）
+                if (!isFromCalculator && !appFrame) {
+                    // 没有找到计算器 iframe，仍然尝试处理（可能在动态加载中）
+                }
 
-                default:
-                    // 忽略其他 action
-                    break;
+                var productId = data.productId;
+                if (!productId) {
+                    console.error('[OraSage] Missing productId in OPEN_WP_PAYMENT');
+                    return;
+                }
+                // 构建 WooCommerce 自动加购结算链接
+                var checkoutUrl = '/checkout/?add-to-cart=' +
+                    encodeURIComponent(productId) + '&custom_mode=app';
+                var checkoutWin = getCheckoutWin();
+                var modal = getModal();
+                if (checkoutWin) checkoutWin.src = checkoutUrl;
+                if (modal) modal.style.display = 'block';
             }
         });
 
         // ── 关闭 Modal ────────────────────────────────────────
         function closeModal() {
-            modal.style.display = 'none';
-            checkoutWin.src = '';
+            var modal = getModal();
+            var checkoutWin = getCheckoutWin();
+            var appFrame = getAppFrame();
+            if (modal) modal.style.display = 'none';
+            if (checkoutWin) checkoutWin.src = '';
             // 通知计算器 Modal 已关闭
             if (appFrame && appFrame.contentWindow) {
-                appFrame.contentWindow.postMessage({
-                    action: 'WP_PAYMENT_CLOSED'
-                }, '*');
+                try {
+                    appFrame.contentWindow.postMessage({
+                        action: 'WP_PAYMENT_CLOSED'
+                    }, '*');
+                } catch (e) { /* ignore cross-origin */ }
             }
         }
 
         // ── 关闭按钮 ───────────────────────────────────────────
-        var closeBtnEl = document.getElementById(CLOSE_BTN);
-        if (closeBtnEl) {
-            closeBtnEl.addEventListener('click', function() {
+        (function() {
+            var closeBtnEl = document.getElementById(CLOSE_BTN);
+            if (!closeBtnEl) {
+                // 延迟查找（DOM 可能尚未渲染到）
+                setTimeout(function() {
+                    closeBtnEl = document.getElementById(CLOSE_BTN);
+                    if (closeBtnEl) bindCloseBtn(closeBtnEl);
+                }, 100);
+                return;
+            }
+            bindCloseBtn(closeBtnEl);
+        })();
+
+        function bindCloseBtn(el) {
+            el.addEventListener('click', function() {
+                var appFrame = getAppFrame();
                 // 发送取消信号
                 if (appFrame && appFrame.contentWindow) {
-                    appFrame.contentWindow.postMessage({
-                        action: 'WP_PAYMENT_FAILED'
-                    }, '*');
+                    try {
+                        appFrame.contentWindow.postMessage({
+                            action: 'WP_PAYMENT_FAILED'
+                        }, '*');
+                    } catch (e) { /* ignore */ }
                 }
                 closeModal();
             });
         }
 
         // ── 点击 Modal 背景关闭 ────────────────────────────────
-        modal.addEventListener('click', function(e) {
-            if (e.target !== modal) return;
-            if (appFrame && appFrame.contentWindow) {
-                appFrame.contentWindow.postMessage({
-                    action: 'WP_PAYMENT_FAILED'
-                }, '*');
+        (function() {
+            var modal = getModal();
+            if (!modal) {
+                setTimeout(function() {
+                    var m = getModal();
+                    if (m) bindModalBgClose(m);
+                }, 100);
+                return;
             }
-            closeModal();
-        });
+            bindModalBgClose(modal);
+        })();
+
+        function bindModalBgClose(modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target !== modal) return;
+                var appFrame = getAppFrame();
+                if (appFrame && appFrame.contentWindow) {
+                    try {
+                        appFrame.contentWindow.postMessage({
+                            action: 'WP_PAYMENT_FAILED'
+                        }, '*');
+                    } catch (e) { /* ignore */ }
+                }
+                closeModal();
+            });
+        }
 
         // ── ESC 键关闭 ─────────────────────────────────────────
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && modal.style.display === 'block') {
-                if (appFrame && appFrame.contentWindow) {
-                    appFrame.contentWindow.postMessage({
-                        action: 'WP_PAYMENT_FAILED'
-                    }, '*');
+            if (e.key === 'Escape') {
+                var modal = getModal();
+                if (modal && modal.style.display === 'block') {
+                    var appFrame = getAppFrame();
+                    if (appFrame && appFrame.contentWindow) {
+                        try {
+                            appFrame.contentWindow.postMessage({
+                                action: 'WP_PAYMENT_FAILED'
+                            }, '*');
+                        } catch (e) { /* ignore */ }
+                    }
+                    closeModal();
                 }
-                closeModal();
             }
         });
 

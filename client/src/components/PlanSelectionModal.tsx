@@ -42,7 +42,26 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
   // 监听来自父页面的支付成功信号
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (!WP_HOST_DOMAINS.includes(event.origin)) return;
+      // 调试：记录所有收到的 postMessage
+      console.log("[OraSage] postMessage received:", event.data?.action, "origin:", event.origin);
+
+      // 放宽 origin 校验：WordPress 可能在不同协议/www 前缀下发
+      const allowedOrigins = [
+        ...WP_HOST_DOMAINS,
+        window.location.origin,             // 本域（开发环境）
+        document.referrer ? new URL(document.referrer).origin : null, // 来源页 origin
+      ].filter(Boolean) as string[];
+
+      const originAllowed = allowedOrigins.some(o => event.origin === o || event.origin.startsWith(o));
+      if (!originAllowed) {
+        // 开发环境允许 *（localhost 等）
+        const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (!isDev) {
+          console.warn("[OraSage] Ignoring postMessage from unknown origin:", event.origin);
+          return;
+        }
+      }
+
       if (event.data.action === "WP_PAYMENT_SUCCESS") {
         const orderId = event.data.orderId;
         // 先调用后端验证订单
@@ -76,6 +95,8 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
     setSelectedPlan(planType);
     setPurchasing(true);
     const id = (productIdMap[planType] || 342).toString();
+    // 调试：确认 postMessage 发出的参数
+    console.log("[OraSage] Sending OPEN_WP_PAYMENT", { action: "OPEN_WP_PAYMENT", productId: id, planType, mode });
     // 使用 * 作为 targetOrigin，在 iframe 嵌套环境中兼容
     window.parent.postMessage({ action: "OPEN_WP_PAYMENT", productId: id }, "*");
   };
