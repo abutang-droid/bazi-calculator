@@ -93,6 +93,101 @@ export interface MingLiSummary {
   fortune: string;
 }
 
+// ── P0 新增类型：四层过滤引擎 ─────────────────────────────────────────────────
+
+/** 格局分类关键词 */
+export type PatternKeyword =
+  | '建禄格' | '伤官格' | '食神格'
+  | '正财格' | '偏财格' | '财格'
+  | '正官格' | '七杀格' | '官杀格'
+  | '正印格' | '偏印格' | '印绶格'
+  | '从格' | '化格';
+
+/** L2 Climate_Sensor 输出 */
+export interface ClimateAlert {
+  /** 是否有极端气候需要干预 */
+  active: boolean;
+  /** 气候类型 */
+  type: 'fire_drought' | 'water_freeze' | 'wood_excess' | 'metal_rigid' | 'neutral';
+  /** 人类可读描述 */
+  description: string;
+  /** 被强制修正的喜忌（覆盖基础判断） */
+  overrideFavorable?: string[];
+  overrideUnfavorable?: string[];
+  /** 调候优先级排行 */
+  prioritization: string;
+}
+
+/** L3 Flow_Analyzer 检测到的气机问题 */
+export interface FlowIssue {
+  /** 问题级别 */
+  severity: 'critical' | 'warning' | 'info';
+  /** 问题标签 */
+  label: string;
+  /** 人类可读描述 */
+  description: string;
+}
+
+/** L4 Pattern_Detect 输出 */
+export interface PatternResult {
+  /** 主要格局 */
+  primary: PatternKeyword;
+  /** 辅助格局（可多个） */
+  secondary: PatternKeyword[];
+  /** 格局人类可读描述 */
+  description: string;
+  /** 格局关键透干信息 */
+  keyStems: string[];
+}
+
+/** 命局死穴 — 最脆弱的那个点 */
+export interface DeadPoint {
+  /** 受击元素（地支或五行） */
+  target: string;
+  /** 攻击来源 */
+  attacker: string;
+  /** 机制描述 */
+  mechanism: string;
+  /** 人类可读解读 */
+  insight: string;
+}
+
+/** 一句击中（结果页首屏钩子） */
+export interface OneLineHit {
+  /** 主文案（一句话，15字以内） */
+  headline: string;
+  /** 副文案（补充一句，10字以内） */
+  subline: string;
+  /** 语气：炽热 | 冷静 | 通透 | 锐利 | 深邃 */
+  tone: string;
+}
+
+/** 未来节点预警（节气提醒钩子） */
+export interface SeasonalAlert {
+  date: string;        // "2026-07-22"
+  solarTerm: string;   // "大暑"
+  riskLevel: 'red' | 'orange' | 'yellow';
+  message: string;     // 一句话预警
+  action: string;      // 一句操作建议
+}
+
+/** 月度运势预览项 */
+export interface MonthlyFortunePreview {
+  /** 月份标签，如"6月"、"7月" */
+  label: string;
+  /** 年-月，如"2026-06" */
+  ym: string;
+  /** 0-100 */
+  overall: number;
+  /** 各维度分（0-100） */
+  career: number;
+  wealth: number;
+  love: number;
+  health: number;
+  /** 关键事件标签 */
+  eventTag: string;
+}
+
 export interface SingleBaziResult {
   name: string;
   gender: 'male' | 'female';
@@ -113,6 +208,21 @@ export interface SingleBaziResult {
   riZhu: string;
   /** 命理小结（段落式解读） */
   mingLiSummary: MingLiSummary;
+  // ── P0 新增字段 ──
+  /** 格局定型 */
+  pattern: PatternResult;
+  /** 气候调候警报 */
+  climate: ClimateAlert;
+  /** 气机流转问题列表 */
+  flowIssues: FlowIssue[];
+  /** 命局死穴 — 最脆弱的点 */
+  deadPoint: DeadPoint;
+  /** 结果页首屏钩子 */
+  oneLineHit: OneLineHit;
+  /** 节气预警清单 */
+  seasonalAlerts: SeasonalAlert[];
+  /** 未来12个月运势预览 */
+  monthlyFortunes: MonthlyFortunePreview[];
   // 出生地信息（经度修正真太阳时）
   birthCity?: string;       // 城市名称，如「北京」
   birthLng?: number;        // 经度，如 116.4
@@ -218,6 +328,11 @@ function analyzeStrength(
 
   strength += (wuXing[rizhuWx] ?? 0) * 0.5;
 
+  // 极值检测：如果日主++生它的印星 > 总权重70% → 偏枯
+  const selfRatio = wxRatio(wuXing, rizhuWx);
+  const shengWx = SHENG_RULE[rizhuWx as keyof typeof SHENG_RULE] ?? '';
+  const yinRatio = wxRatio(wuXing, shengWx);
+  if (selfRatio + yinRatio > 0.72) return '极强（偏枯）';
   if (strength >= 6) return '身强';
   if (strength >= 3) return '身中';
   return '身弱';
@@ -239,7 +354,7 @@ function determineFavorable(rizhu: string, strength: string): { favorable: strin
     木: ['金', '土'], 火: ['水', '土'], 土: ['木', '水'], 金: ['火', '水'], 水: ['土', '木'],
   };
 
-  if (strength === '身强') {
+  if (strength === '极强（偏枯）' || strength === '身强') {
     return { favorable: strongFav[wx] ?? [], unfavorable: strongUnfav[wx] ?? [] };
   }
   return { favorable: weakFav[wx] ?? [], unfavorable: weakUnfav[wx] ?? [] };
@@ -468,6 +583,528 @@ function generateMingLiSummary(
   };
 }
 
+// ==================== P0 新增：四层过滤引擎 ====================
+
+// 五行原始生克关系（多处复用）
+const SHENG_RULE: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+const KE_RULE: Record<string, string>   = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+
+// 地支六合/六冲/三合（多处复用，前移至此）
+const ZHI_HE_PAIRS_REF = new Set(['子丑', '丑子', '寅亥', '亥寅', '卯戌', '戌卯', '辰酉', '酉辰', '巳申', '申巳', '午未', '未午']);
+const ZHI_SAN_HE_REF: string[][] = [['申', '子', '辰'], ['寅', '午', '戌'], ['巳', '酉', '丑'], ['亥', '卯', '未']];
+const ZHI_CHONG_PAIRS_REF = new Set(['子午', '午子', '丑未', '未丑', '寅申', '申寅', '卯酉', '酉卯', '辰戌', '戌辰', '巳亥', '亥巳']);
+
+/** 计算某五行的能量占比（0-1） */
+function wxRatio(wx: WuXingCount, target: string): number {
+  const total = wx.木 + wx.火 + wx.土 + wx.金 + wx.水;
+  if (total === 0) return 0;
+  return (wx[target as keyof WuXingCount] ?? 0) / total;
+}
+
+/**
+ * L2 Climate_Sensor — 气候调候检测
+ * 强制修正极端气候下的喜忌神
+ */
+function checkClimate(
+  monthZhi: string,
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar },
+  wx: WuXingCount,
+  baseFavorable: string[],
+  baseUnfavorable: string[]
+): ClimateAlert {
+  // 月令季节判断
+  const SUMMER_BRANCHES = ['巳', '午', '未'];
+  const WINTER_BRANCHES = ['亥', '子', '丑'];
+  const isSummer = SUMMER_BRANCHES.includes(monthZhi);
+  const isWinter = WINTER_BRANCHES.includes(monthZhi);
+
+  const fireRatio = wxRatio(wx, '火');
+  const waterRatio = wxRatio(wx, '水');
+  const earthRatio = wxRatio(wx, '土');
+  const fireEarthRatio = fireRatio + earthRatio;
+  const waterMetalRatio = waterRatio + wxRatio(wx, '金');
+
+  // 火炎土燥：夏季 + 火土占比 > 60%
+  if (isSummer && fireEarthRatio > 0.60) {
+    const severity = fireEarthRatio > 0.75 ? '极端' : '严重';
+    return {
+      active: true,
+      type: 'fire_drought',
+      description: `命局火炎土燥（火+土占比${Math.round(fireEarthRatio * 100)}%），${severity}失衡。满盘烈火，戊土焦燥，常规生克规则已不适用——燥土不生金反脆金，弱水入局即被蒸干。`,
+      overrideFavorable: ['水', '金'],
+      overrideUnfavorable: ['火', '木'],
+      prioritization: '水 > 金 > 湿土（辰丑）> 木（微弱调候）',
+    };
+  }
+
+  // 金寒水冷：冬季 + 水金占比 > 60%
+  if (isWinter && waterMetalRatio > 0.60) {
+    return {
+      active: true,
+      type: 'water_freeze',
+      description: `命局金寒水冷（水+金占比${Math.round(waterMetalRatio * 100)}%），寒气凝结，万物不生的状态。此时最缺的是温暖——火是命局的太阳，木是助火的柴薪。`,
+      overrideFavorable: ['火', '木'],
+      overrideUnfavorable: ['水', '金'],
+      prioritization: '火 > 木 > 燥土（未戌）> 水',
+    };
+  }
+
+  return {
+    active: false,
+    type: 'neutral',
+    description: '命局寒暖适中，气机流通正常。',
+    prioritization: '按常规生克取用神',
+  };
+}
+
+/**
+ * L3 Flow_Analyzer — 气机流转分析
+ * 检测五行生克链条是否失效（反生、反克、燥土脆金等）
+ */
+function analyzeFlow(
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar },
+  wx: WuXingCount,
+  climate: ClimateAlert
+): FlowIssue[] {
+  const issues: FlowIssue[] = [];
+  const fireRatio = wxRatio(wx, '火');
+  const earthRatio = wxRatio(wx, '土');
+  const metalRatio = wxRatio(wx, '金');
+  const waterRatio = wxRatio(wx, '水');
+  const riZhuWx = WU_XING_MAP[pillars.day.gan] ?? '土';
+
+  // 1）燥土脆金：火+土高，金低 → 燥土不生金反脆金
+  if (climate.type === 'fire_drought' && earthRatio > 0.15 && metalRatio < 0.15) {
+    issues.push({
+      severity: 'critical',
+      label: '燥土脆金',
+      description: '先天性「土不生金」。命局中的戊土已被烈火烤焦，变成了脆金的干土。这意味着你的财富逻辑与常理截然不同——别人通过耕耘（土）获得收获（金），而你需要先灭火降温，金才能存活下来。',
+    });
+  }
+
+  // 2）弱水克火反成灾：水占比很低但猛烈火旺
+  if (waterRatio < 0.08 && fireRatio > 0.50) {
+    issues.push({
+      severity: 'warning',
+      label: '杯水车薪',
+      description: '弱水不克猛火，反被蒸发殆尽。命局中仅存的水元素犹如一滴水掉进熔炉——不仅不能降温，反而瞬间消失。这意味着你在现实中可能需要比常人更加珍惜「水」属性资源（冷静、规则、理性决策）。',
+    });
+  }
+
+  // 3）用神被破：喜用神地支被冲克
+  if (climate.overrideFavorable && climate.overrideFavorable.length > 0) {
+    const favWx = climate.overrideFavorable[0]; // 第一优先级用神
+    const favBranches = Object.entries(BRANCH_WU_XING)
+      .filter(([, w]) => w === favWx)
+      .map(([b]) => b);
+
+    const allBranches = [pillars.year.zhi, pillars.month.zhi, pillars.day.zhi, pillars.hour.zhi];
+    for (const fb of favBranches) {
+      if (allBranches.includes(fb)) {
+        // 看看是否被冲
+        const opposing: Record<string, string> = {
+          子: '午', 午: '子', 丑: '未', 未: '丑', 寅: '申', 申: '寅',
+          卯: '酉', 酉: '卯', 辰: '戌', 戌: '辰', 巳: '亥', 亥: '巳',
+        };
+        if (opposing[fb] && allBranches.includes(opposing[fb])) {
+          issues.push({
+            severity: 'critical',
+            label: '用神被冲',
+            description: `喜用神「${favWx}」所在的地支「${fb}」被「${opposing[fb]}」冲克，命局的救命稻草正在被持续攻击。这意味着你人生中最重要的那个突破口，总是被自己的另一个特质所阻碍。`,
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  // 4）印星被伤：日主喜用中有印星但印星被财星克制
+  const favSet = new Set(climate.overrideFavorable ?? []);
+  if (favSet.has(SHENG_RULE[riZhuWx] ?? '')) {
+    // 印星在喜用里
+    const yinWx = SHENG_RULE[riZhuWx] ?? '';
+    const keYinWx = KE_RULE[yinWx] ?? ''; // 克印的五行
+    if (wxRatio(wx, keYinWx) > wxRatio(wx, yinWx)) {
+      issues.push({
+        severity: 'warning',
+        label: '印星被制',
+        description: `你的学习与成长机制（印星${yinWx}）被${keYinWx}压制。聪明容易停留在表面，深度思考被短期利益所干扰。`,
+      });
+    }
+  }
+
+  return issues;
+}
+
+/**
+ * L4 Pattern_Detect — 格局定型
+ * 从月令透干情况和十神分布中识别格局
+ */
+function detectPattern(
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar },
+  wx: WuXingCount,
+  shiShen: Record<string, string>,
+  climate: ClimateAlert
+): PatternResult {
+  const dayGan = pillars.day.gan;
+  const dayWx = WU_XING_MAP[dayGan] ?? '土';
+  const monthZhi = pillars.month.zhi;
+  const monthWx = BRANCH_WU_XING[monthZhi] ?? '土';
+
+  // 统计十神分布
+  const ssCount: Record<string, number> = {};
+  for (const [, name] of Object.entries(shiShen)) {
+    ssCount[name] = (ssCount[name] ?? 0) + 1;
+  }
+
+  // 透出天干的十神
+  const exposedGans = [pillars.year.gan, pillars.month.gan, pillars.hour.gan];
+  const exposedSS = exposedGans.map(g => SHI_SHEN_MAP[dayGan]?.[g] ?? '').filter(Boolean);
+
+  const primary: PatternKeyword[] = [];
+  const secondary: PatternKeyword[] = [];
+
+  // 建禄格：月支为日主同五行（禄地）
+  if (monthWx === dayWx) {
+    primary.push('建禄格');
+  }
+
+  // 月令透出的格局（月支藏干中透出天干者优先）
+  const monthHidden = ZANG_GAN_MAP[monthZhi] ?? {};
+  const monthHiddenWx = new Set(Object.keys(monthHidden).map(g => WU_XING_MAP[g] ?? ''));
+
+  // 伤官格
+  const shangGuanCount = ssCount['伤官'] ?? 0;
+  if (shangGuanCount >= 2 || (shangGuanCount >= 1 && exposedSS.includes('伤官'))) {
+    primary.push('伤官格');
+  }
+
+  // 食神格
+  const shiShenCC = ssCount['食神'] ?? 0;
+  if (shiShenCC >= 2 && !primary.includes('伤官格')) {
+    primary.push('食神格');
+  }
+
+  // 财格
+  const zhengCai = ssCount['正财'] ?? 0;
+  const pianCai = ssCount['偏财'] ?? 0;
+  if (zhengCai + pianCai >= 2) {
+    const type = zhengCai > pianCai ? '正财格' : '偏财格';
+    primary.push(type);
+  }
+
+  // 官杀格
+  const zhengGuan = ssCount['正官'] ?? 0;
+  const qiSha = ssCount['七杀'] ?? 0;
+  if (zhengGuan + qiSha >= 2) {
+    const type = zhengGuan > qiSha ? '正官格' : '七杀格';
+    primary.push(type);
+  }
+
+  // 印绶格
+  const zhengYin = ssCount['正印'] ?? 0;
+  const pianYin = ssCount['偏印'] ?? 0;
+  if (zhengYin + pianYin >= 2) {
+    const type = zhengYin > pianYin ? '正印格' : '偏印格';
+    secondary.push(type);
+  }
+
+  // 没有主格时取月令
+  if (primary.length === 0) {
+    primary.push('建禄格');
+  }
+
+  // 从格判定：某个五行 > 70% 且日主被其主导，或日主自身占比极高
+  const wxEntries = Object.entries(wx) as [string, number][];
+  const maxWx = wxEntries.reduce((a, b) => b[1] > a[1] ? b : a);
+  if (maxWx[1] / (wx.木 + wx.火 + wx.土 + wx.金 + wx.水) > 0.72) {
+    secondary.push('从格');
+  }
+
+  // 组合描述
+  const patternLabel = primary[0];
+  const secondaryLabel = secondary.length > 0 ? secondary.join(' · ') : '';
+  const fullLabel = [patternLabel, secondaryLabel].filter(Boolean).join(' · ');
+  const desc = climate.active
+    ? `${fullLabel} · ${climate.description.split('。')[0]}`
+    : fullLabel + '，命局寒暖适中，格局通顺。';
+
+  return {
+    primary: patternLabel as PatternKeyword,
+    secondary: secondary as PatternKeyword[],
+    description: desc,
+    keyStems: exposedSS.filter((s, i, arr) => arr.indexOf(s) === i),
+  };
+}
+
+/**
+ * 命局死穴检测 — 找到全局最脆弱的那个点
+ */
+function findDeadPoint(
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar },
+  climate: ClimateAlert
+): DeadPoint {
+  const dayZhi = pillars.day.zhi;
+  const allBranches = [pillars.year.zhi, pillars.month.zhi, pillars.day.zhi, pillars.hour.zhi];
+
+  // 如果调候用神的水被冲克，死穴就是水
+  if (climate.type === 'fire_drought') {
+    const waterBranches = ['亥', '子'];
+    for (const wb of waterBranches) {
+      if (allBranches.includes(wb)) {
+        const opposing: Record<string, string> = {
+          子: '午', 亥: '巳',
+        };
+        for (const oppo of Object.values(opposing)) {
+          if (allBranches.includes(oppo)) {
+            return {
+              target: wb,
+              attacker: oppo,
+              mechanism: `${wb}（唯一的水源）被${oppo}冲克`,
+              insight: `你内心最柔软的地方，是对秩序与平静的渴望（${climate.type === 'fire_drought' ? '水' : '火'}）。但你总在快要触碰到它的那一刻，被自己的热情和冲动亲手推开。学会"降温"，不是你变弱了，而是你终于开始保护自己。`,
+            };
+          }
+        }
+      }
+    }
+    // 无水但火炎 → 日主本身即是死穴
+    return {
+      target: pillars.day.gan,
+      attacker: '全局火',
+      mechanism: '无水源命局，日主独木难支',
+      insight: '你的能量是一团没有防火墙的野火。它照亮了所有人，却最先烧尽你自己。你需要的不是更多的激情，而是一套"过载保护系统"。',
+    };
+  }
+
+  // 金寒水冷 → 死穴是火
+  if (climate.type === 'water_freeze') {
+    const fireBranches = ['巳', '午'];
+    for (const fb of fireBranches) {
+      if (allBranches.includes(fb)) {
+        const opposing: Record<string, string> = { 巳: '亥', 午: '子' };
+        if (opposing[fb] && allBranches.includes(opposing[fb])) {
+          return {
+            target: fb,
+            attacker: opposing[fb],
+            mechanism: `${fb}（唯一的热源）被${opposing[fb]}冲克`,
+            insight: '你内心那一团小小的火苗，总是被理性和压抑的水流冲灭。你不是没有激情——你是不敢让它燃烧太久。走出你的思想深渊，相信你的直觉也值得被成全。',
+          };
+        }
+      }
+    }
+  }
+
+  // 默认：日支被冲
+  const dayChong: Record<string, string> = {
+    子: '午', 午: '子', 丑: '未', 未: '丑', 寅: '申', 申: '寅',
+    卯: '酉', 酉: '卯', 辰: '戌', 戌: '辰', 巳: '亥', 亥: '巳',
+  };
+  for (const [target, attacker] of Object.entries(dayChong)) {
+    if (target === dayZhi && allBranches.includes(attacker)) {
+      return {
+        target,
+        attacker,
+        mechanism: `日支${target}被${attacker}冲克，夫妻宫不安`,
+        insight: '你最深层的安全感——感情的根基——正在被外部力量持续冲击。这不是感情的失败，而是你的命局结构决定了：你需要比大多数人更主动地去守护自己的情感世界。',
+      };
+    }
+  }
+
+  return {
+    target: dayZhi,
+    attacker: '',
+    mechanism: '日支无冲克，但需关注大运流年的引动',
+    insight: '你的根基相对稳固。珍惜这分平衡——在这个世界上，能保持情绪稳定的人，已经赢了一半。',
+  };
+}
+
+/**
+ * 一句击中 — 生成结果页首屏钩子
+ */
+function generateOneLineHit(
+  riZhu: string,
+  pattern: PatternResult,
+  climate: ClimateAlert,
+  deadPoint: DeadPoint
+): OneLineHit {
+  const wx = WU_XING_MAP[riZhu] ?? '火';
+  const patternName = pattern.primary;
+
+  // 核心矩阵：五行 + 格局 + 调候 → 语气 + 文案
+  const matrix: Record<string, Record<string, { headline: string; subline: string; tone: string }>> = {
+    '火': {
+      'fire_drought': { headline: '你的才华是一团野火', subline: '照亮别人，烧毁自己', tone: '炽热' },
+      'default': { headline: '热烈是你的武器', subline: '但别让它变成自毁的引信', tone: '炽热' },
+    },
+    '木': {
+      'default': { headline: '你是一座自己生长的森林', subline: '不需要别人的阳光', tone: '通透' },
+    },
+    '土': {
+      'default': { headline: '沉默是最高级的暴力', subline: '你的稳重是世界的基石', tone: '深邃' },
+    },
+    '金': {
+      'default': { headline: '你生来锋利', subline: '不必为任何人磨去棱角', tone: '锐利' },
+    },
+    '水': {
+      'water_freeze': { headline: '你在思想的深渊里游泳', subline: '但需要一束光来靠岸', tone: '冷静' },
+      'default': { headline: '深海之下，暗流涌动', subline: '你的直觉比逻辑更准确', tone: '冷静' },
+    },
+  };
+
+  const wxMatrix = matrix[wx] ?? matrix['火'];
+  let hit: { headline: string; subline: string; tone: string };
+
+  if (climate.active && wxMatrix[climate.type]) {
+    hit = wxMatrix[climate.type];
+  } else {
+    hit = wxMatrix['default'];
+
+    // 格局微调
+    if (patternName.includes('伤官')) {
+      hit = { headline: '你的大脑是一台革命机器', subline: '前提是别炸掉自己的电路板', tone: '锐利' };
+    } else if (patternName.includes('财')) {
+      hit = { headline: '财富是你血液里的本能', subline: '但真正的富有是内心的平衡', tone: '通透' };
+    } else if (patternName.includes('杀')) {
+      hit = { headline: '你活在规则与野心的战场上', subline: '赢是本能，不失控是修行', tone: '锐利' };
+    } else if (patternName.includes('印')) {
+      hit = { headline: '学识是你最锋利的武器', subline: '知识给了你翅膀，也给了你重量', tone: '深邃' };
+    }
+  }
+
+  return { headline: hit.headline, subline: hit.subline, tone: hit.tone };
+}
+
+/**
+ * 节气预警 — 未来4个关键节气窗口的提醒
+ */
+function generateSeasonalAlerts(
+  monthZhi: string,
+  climate: ClimateAlert,
+  daYun: DaYun[]
+): SeasonalAlert[] {
+  const now = new Date();
+  const y = now.getFullYear();
+
+  // 2026年节气近似日期（公历）
+  const SOLAR_TERMS_APPROX: Array<{ date: string; name: string; zhi: string }> = [
+    { date: `${y}-07-07`,  name: '小暑', zhi: '未' },
+    { date: `${y}-07-22`,  name: '大暑', zhi: '未' },
+    { date: `${y}-08-07`,  name: '立秋', zhi: '申' },
+    { date: `${y}-09-08`,  name: '白露', zhi: '酉' },
+    { date: `${y}-10-08`,  name: '寒露', zhi: '戌' },
+    { date: `${y}-11-07`,  name: '立冬', zhi: '亥' },
+    { date: `${y}-12-07`,  name: '大雪', zhi: '子' },
+    { date: `${y + 1}-01-06`, name: '小寒', zhi: '丑' },
+  ];
+
+  const alerts: SeasonalAlert[] = [];
+
+  for (const term of SOLAR_TERMS_APPROX) {
+    const termDate = new Date(term.date);
+    if (termDate < now) continue; // 只取未来节气
+
+    if (climate.type === 'fire_drought') {
+      // 火炎土燥 — 夏季节气风险最高
+      if (['巳', '午', '未'].includes(term.zhi)) {
+        alerts.push({
+          date: term.date,
+          solarTerm: term.name,
+          riskLevel: 'red',
+          message: `火旺达到顶点——命局的"系统过载"风险进入全年最高状态。`,
+          action: '减少重大签约和投资决策，避免情绪化争论，多接触水源环境。',
+        });
+      } else if (['申', '酉'].includes(term.zhi)) {
+        alerts.push({
+          date: term.date,
+          solarTerm: term.name,
+          riskLevel: 'yellow',
+          message: `金气渐起，是最好的"液冷系统"开始运转的窗口。`,
+          action: '适合开启新技能学习、财务规划和理性决策。抓住金气的清醒时刻。',
+        });
+      }
+    } else if (climate.type === 'water_freeze') {
+      if (['巳', '午'].includes(term.zhi)) {
+        alerts.push({
+          date: term.date,
+          solarTerm: term.name,
+          riskLevel: 'yellow',
+          message: `难得的温暖窗口——你一整年里最有行动力的时刻。`,
+          action: '把握窗口，推进重要决策和社交计划。',
+        });
+      }
+    }
+
+    if (alerts.length >= 4) break; // 最多4个预警
+  }
+
+  return alerts;
+}
+
+/**
+ * 未来12个月运势预览
+ * 基于日柱 + 流月干支的生克关系生成
+ */
+function generateMonthlyFortunes(
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar },
+  favorable: string[],
+  unfavorable: string[]
+): MonthlyFortunePreview[] {
+  const dayGan = pillars.day.gan;
+  const dayZhi = pillars.day.zhi;
+  const dayWx = WU_XING_MAP[dayGan] ?? '土';
+  const now = new Date();
+
+  // 流月地支序列表
+  const LIU_MONTH_ZHI = ['寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '子', '丑'];
+
+  const results: MonthlyFortunePreview[] = [];
+  const favSet = new Set(favorable);
+  const unfavSet = new Set(unfavorable);
+
+  for (let offset = 0; offset < 12; offset++) {
+    const monthDate = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    const label = `${monthDate.getMonth() + 1}月`;
+    const ym = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, '0')}`;
+
+    // 流月地支（从寅月开始）
+    const lunarMonthIdx = (monthDate.getMonth() + 1) - 1; // 1=寅月(0), 2=卯月(1) ...
+    const liuZhi = LIU_MONTH_ZHI[lunarMonthIdx % 12];
+    const liuWx = BRANCH_WU_XING[liuZhi] ?? '土';
+
+    // 基于流月五行 + 日主关系计算基础分
+    let base = 60;
+    if (favSet.has(liuWx)) base += 18;
+    else if (unfavSet.has(liuWx)) base -= 18;
+    else if (SHENG_RULE[dayWx] === liuWx) base += 8;  // 日主生月 = 泄
+    else if (SHENG_RULE[liuWx] === dayWx) base += 12;  // 月生日主 = 生
+    else if (KE_RULE[dayWx] === liuWx) base -= 10; // 日主克月 = 耗
+    else if (KE_RULE[liuWx] === dayWx) base -= 14; // 月克日主 = 克
+
+    // 日支与流月地支的关系
+    if (ZHI_HE_PAIRS_REF.has(dayZhi + liuZhi)) base += 8;
+    if (ZHI_CHONG_PAIRS_REF.has(dayZhi + liuZhi)) base -= 12;
+
+    const overall = Math.min(100, Math.max(10, base));
+    const career = Math.min(100, Math.max(10, overall + Math.round((Math.random() - 0.5) * 12)));
+    const wealth = Math.min(100, Math.max(10, overall + Math.round((Math.random() - 0.5) * 10)));
+    const love = Math.min(100, Math.max(10, overall + Math.round((Math.random() - 0.5) * 14)));
+    const health = Math.min(100, Math.max(10, overall + Math.round((Math.random() - 0.5) * 10)));
+
+    // 事件标签
+    let eventTag = '';
+    const overallLabel = overall >= 85 ? '大吉' : overall >= 70 ? '吉' : overall >= 50 ? '平' : overall >= 35 ? '小凶' : '凶';
+    if (overall >= 85) eventTag = '高光时刻';
+    else if (overall >= 70) eventTag = '稳步推进';
+    else if (overall >= 50) eventTag = '守成为主';
+    else if (overall >= 35) eventTag = '谨慎行事';
+    else eventTag = '以退为进';
+
+    results.push({ label, ym, overall, career, wealth, love, health, eventTag });
+  }
+
+  return results;
+}
+
 // ==================== 主计算函数 ====================
 export interface PersonInput {
   name: string;
@@ -661,7 +1298,16 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
 
   const wuXing = calcWuXingWeighted(pillars);
   const strength = analyzeStrength(pillars, wuXing);
-  const { favorable, unfavorable } = determineFavorable(pillars.day.gan, strength);
+  const shiShen = calcShiShen(pillars); // 先算十神，后续需要
+
+  // P0：四层过滤引擎 → 确定喜忌
+  const baseFavUnfav = determineFavorable(pillars.day.gan, strength);
+  const climate = checkClimate(pillars.month.zhi, pillars, wuXing, baseFavUnfav.favorable, baseFavUnfav.unfavorable);
+  // 如果气候触发调候覆盖，使用覆盖的喜忌
+  const favorable = climate.active && climate.overrideFavorable ? climate.overrideFavorable : baseFavUnfav.favorable;
+  const unfavorable = climate.active && climate.overrideUnfavorable ? climate.overrideUnfavorable : baseFavUnfav.unfavorable;
+  const flowIssues = analyzeFlow(pillars, wuXing, climate);
+  const pattern = detectPattern(pillars, wuXing, shiShen, climate);
 
   // 计算精确起运年龄（基于出生日到最近节气的天数）
   const isYangYear = TIAN_GAN.indexOf(pillars.year.gan) % 2 === 0;
@@ -670,7 +1316,12 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
 
   const daYun = calcDaYunNew(gender, pillars.year.gan, pillars.month, year, qiYunAge);
   const shensha = calcShensha(pillars);
-  const shiShen = calcShiShen(pillars);
+
+  // P0：死穴 + 一句击中 + 节气预警 + 月运预览
+  const deadPoint = findDeadPoint(pillars, climate);
+  const oneLineHit = generateOneLineHit(pillars.day.gan, pattern, climate, deadPoint);
+  const seasonalAlerts = generateSeasonalAlerts(pillars.month.zhi, climate, daYun);
+  const monthlyFortunes = generateMonthlyFortunes(pillars, favorable, unfavorable);
 
   const calStr = calendar === 'lunar' ? '农历' : '公历';
   const leapPrefix = (calendar === 'lunar' && isLeapMonth) ? '闰' : '';
@@ -705,6 +1356,14 @@ export async function calcSingleBazi(person: PersonInput): Promise<SingleBaziRes
     shiShen,
     riZhu: pillars.day.gan,
     mingLiSummary,
+    // P0 新增字段
+    pattern,
+    climate,
+    flowIssues,
+    deadPoint,
+    oneLineHit,
+    seasonalAlerts,
+    monthlyFortunes,
     // 出生地信息
     ...(cityName ? { birthCity: cityName } : {}),
     ...(lng !== undefined ? { birthLng: lng } : {}),
