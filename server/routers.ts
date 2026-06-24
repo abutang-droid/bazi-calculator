@@ -532,15 +532,11 @@ export const appRouter = router({
         planType: z.enum(["basic", "advanced", "premium"]),
         email: z.string().email().optional(),
         name: z.string().max(64).optional(),
+        /** WooCommerce 订单号 — 用于从订单中提取 email */
+        wooOrderId: z.union([z.string(), z.number()]).optional(),
         inputSummary: z.any().optional(),
         reportContent: z.string().optional(),
         sections: z.any().optional(),
-        shippingAddress: z.object({
-          name: z.string(),
-          phone: z.string(),
-          address: z.string(),
-          wristSize: z.string().optional(),
-        }).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
@@ -557,24 +553,53 @@ export const appRouter = router({
           inputSummary: input.inputSummary ?? null,
         });
 
-        // 如果有邮箱和报告内容，推送到 WordPress 用户中心
-        if (input.email && input.reportContent) {
-          try {
-            await fetch(`${ENV.wordpressUrl || ''}/wp-json/orasage/v1/save-report`, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({
-                email: input.email,
-                name: input.name || '',
-                planType: input.planType,
-                price: priceMap[input.planType],
-                reportContent: input.reportContent,
-                sections: input.sections,
-                createdAt: new Date().toISOString(),
-              }),
-            });
-          } catch (e) {
-            console.error('[WordPress] Failed to push report:', e);
+        // 推送报告到 WordPress 用户中心 — 从 WooCommerce 订单中获取邮箱
+        if (input.reportContent) {
+          let email = input.email;
+          let buyerName = input.name || '';
+
+          // 如果有 wooOrderId，从 WooCommerce API 查订单获取邮箱
+          if (!email && input.wooOrderId) {
+            try {
+              const wpUrl = ENV.wordpressUrl;
+              const ck = ENV.wpWooKey;
+              const cs = ENV.wpWooSecret;
+              if (wpUrl && ck && cs) {
+                const auth = Buffer.from(ck + ":" + cs).toString("base64");
+                const orderRes = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.wooOrderId}`, {
+                  headers: { authorization: "Basic " + auth },
+                });
+                if (orderRes.ok) {
+                  const order = await orderRes.json() as any;
+                  email = order?.billing?.email || '';
+                  const firstName = order?.billing?.first_name || '';
+                  const lastName = order?.billing?.last_name || '';
+                  buyerName = buyerName || [firstName, lastName].filter(Boolean).join(' ');
+                }
+              }
+            } catch (e) {
+              console.error('[buyPlan] Failed to fetch WooCommerce order email:', e);
+            }
+          }
+
+          if (email) {
+            try {
+              await fetch(`${ENV.wordpressUrl || ''}/wp-json/orasage/v1/save-report`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                  email,
+                  name: buyerName,
+                  planType: input.planType,
+                  price: priceMap[input.planType],
+                  reportContent: input.reportContent,
+                  sections: input.sections,
+                  createdAt: new Date().toISOString(),
+                }),
+              });
+            } catch (e) {
+              console.error('[WordPress] Failed to push report:', e);
+            }
           }
         }
 

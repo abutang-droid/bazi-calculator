@@ -1358,10 +1358,13 @@ function AIAnalysisPanel({
   resultData,
   type,
   autoTrigger = false,
+  onReportReady,
 }: {
   resultData: Record<string, unknown>;
   type: "single" | "couple";
   autoTrigger?: boolean;
+  /** 报告生成完毕后的回调，传入 reportContent 和 sections */
+  onReportReady?: (reportContent: string, sections: Array<{ title: string; content: string }>) => void;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(autoTrigger);
@@ -1369,7 +1372,13 @@ function AIAnalysisPanel({
   const [loadingStep, setLoadingStep] = useState(0);
   const locale = (new URLSearchParams(window.location.search).get("lang") || "zh-CN") as "zh-CN" | "zh-TW" | "en" | "pt-BR";
   const analyzeMutation = trpc.bazi.analyze.useMutation({
-    onSuccess: () => { setLoadingStep(0); },
+    onSuccess: (data) => {
+      setLoadingStep(0);
+      // 报告生成完毕 → 通知父组件（用于推送到用户中心）
+      if (onReportReady && data?.report) {
+        onReportReady(data.report, data.sections ?? []);
+      }
+    },
     onError: (err) => {
       toast.error(t('report.error_prefix', '解读报告生成失败：') + err.message);
       setLoadingStep(0);
@@ -1880,15 +1889,16 @@ function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
   );
 }
 
-function UnlockedContent({ result, purchasedPlan, braceletRec, captureRef }: {
+function UnlockedContent({ result, purchasedPlan, braceletRec, captureRef, onReportReady }: {
   result: SingleBaziResult;
   purchasedPlan: PlanType | null;
   braceletRec: any;
   captureRef: React.RefObject<HTMLDivElement | null>;
+  onReportReady?: (reportContent: string, sections: Array<{ title: string; content: string }>) => void;
 }) {
   return (
     <div ref={captureRef as any} className="flex flex-col gap-3">
-      <AIAnalysisPanel resultData={result as unknown as Record<string, unknown>} type="single" autoTrigger />
+      <AIAnalysisPanel resultData={result as unknown as Record<string, unknown>} type="single" autoTrigger onReportReady={onReportReady} />
       {purchasedPlan && purchasedPlan !== "basic" && braceletRec && (
         <BraceletRecommendCard recommendation={braceletRec} planType={purchasedPlan} />
       )}
@@ -1905,6 +1915,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const [unlocked, setUnlocked] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
+  const [wooOrderId, setWooOrderId] = useState<string | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
@@ -1915,11 +1926,35 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     premium: t('plan.premium.name'),
   };
 
-  const handlePlanSelect = (plan: PlanType) => {
+  const handlePlanSelect = (plan: PlanType, orderId?: string) => {
     setUnlocked(true);
     setPurchasedPlan(plan);
+    if (orderId) setWooOrderId(orderId);
     toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
+
+  // 报告生成完毕 → 推送到 WordPress 用户中心
+  const buyPlanMutation = trpc.bazi.buyPlan.useMutation({
+    onSuccess: () => {
+      console.log("[OraSage] Report pushed to WordPress user center ✅");
+    },
+    onError: (err) => {
+      console.error("[OraSage] Failed to push report to WordPress:", err.message);
+    },
+  });
+
+  const handleReportReady = (reportContent: string, sections: Array<{ title: string; content: string }>) => {
+    if (purchasedPlan && wooOrderId) {
+      buyPlanMutation.mutate({
+        planType: purchasedPlan,
+        wooOrderId,
+        reportContent,
+        sections,
+        name: result.name,
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部操作栏 */}
@@ -2059,7 +2094,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
       {/* 已解锁内容 */}
       {unlocked && (
-        <UnlockedContent result={result} purchasedPlan={purchasedPlan} braceletRec={braceletRec} captureRef={captureRef} />
+        <UnlockedContent result={result} purchasedPlan={purchasedPlan} braceletRec={braceletRec} captureRef={captureRef} onReportReady={handleReportReady} />
       )}
 
       {/* 付费后操作区 */}
@@ -2072,19 +2107,6 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               toast.success(t('upgrade.basic_to_advanced'));
             }} />
           )}
-
-          {/* 升级按钮：任何方案都可点击进入付费方案选择 */}
-          {purchasedPlan && purchasedPlan !== "premium" && (
-            <button type="button" onClick={() => setShowPlans(true)}
-              className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-95"
-              style={{
-                background: "transparent", color: GOLD, fontFamily: SERIF_F,
-                border: `1px solid ${GOLD}`, letterSpacing: "0.12em",
-              }}>
-              {t('plan.upgrade')}
-            </button>
-          )}
-
           {onStartDouble && (
             <button type="button" onClick={onStartDouble}
               className="w-full py-3 rounded-2xl text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
@@ -2111,9 +2133,10 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         open={showPlans}
         onClose={() => setShowPlans(false)}
         mode="single"
-        onSelectPlan={(plan) => {
+        onSelectPlan={(plan, orderId) => {
           setUnlocked(true);
           setPurchasedPlan(plan);
+          if (orderId) setWooOrderId(orderId);
           setShowPlans(false);
         }}
       />
@@ -2128,6 +2151,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const [unlocked, setUnlocked] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
+  const [wooOrderId, setWooOrderId] = useState<string | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
@@ -2137,9 +2161,10 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
     premium: t('plan.couple.premium.name'),
   };
 
-  const handlePlanSelect = (plan: PlanType) => {
+  const handlePlanSelect = (plan: PlanType, orderId?: string) => {
     setUnlocked(true);
     setPurchasedPlan(plan);
+    if (orderId) setWooOrderId(orderId);
     toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
@@ -2360,9 +2385,10 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         open={showPlans}
         onClose={() => setShowPlans(false)}
         mode="couple"
-        onSelectPlan={(plan) => {
+        onSelectPlan={(plan, orderId) => {
           setUnlocked(true);
           setPurchasedPlan(plan);
+          if (orderId) setWooOrderId(orderId);
           setShowPlans(false);
         }}
       />

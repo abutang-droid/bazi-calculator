@@ -22,7 +22,7 @@ const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
 interface PlanSelectionModalProps {
   open: boolean;
   onClose: () => void;
-  onSelectPlan: (planType: PlanType) => void;
+  onSelectPlan: (planType: PlanType, orderId?: string) => void;
   mode?: "single" | "couple";
 }
 
@@ -77,8 +77,8 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
             } else {
               toast.error("订单状态：" + (result?.error || "未知"), { duration: 3000 });
             }
-            // 无论验证结果如何，用户已支付，解锁内容并关闭弹窗
-            if (selectedPlan) onSelectPlan(selectedPlan);
+            // 把 orderId 传给父组件，用于后续推送报告
+            if (selectedPlan) onSelectPlan(selectedPlan, String(orderId));
             onClose();
           })
           .catch((err) => {
@@ -86,7 +86,14 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
             setPurchasing(false);
             // 网络错误也不阻塞用户——已支付就应该解锁
             toast.error("订单验证网络异常，但内容已解锁", { duration: 3000 });
-            if (selectedPlan) onSelectPlan(selectedPlan);
+            if (selectedPlan) onSelectPlan(selectedPlan, String(orderId));
+          })
+          .catch((err) => {
+            console.error("[OraSage] verifyWooOrder fetch failed:", err);
+            setPurchasing(false);
+            // 网络错误也不阻塞用户——已支付就应该解锁
+            toast.error("订单验证网络异常，但内容已解锁", { duration: 3000 });
+            if (selectedPlan) onSelectPlan(selectedPlan, String(orderId));
             onClose();
           });
       }
