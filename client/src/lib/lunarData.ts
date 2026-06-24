@@ -4,6 +4,15 @@
  * 策略：按年代按需 fetch，内存缓存，O(1) 查表
  */
 
+export interface SolarTermInfo {
+  /** 节气名称，如"小暑"、"大寒" */
+  name: string;
+  /** 是否为"节"（月令分界点，如立春、惊蛰、清明等） */
+  jie: boolean;
+  /** 是否为"气"（月中点，如雨水、春分、谷雨等） */
+  qi: boolean;
+}
+
 export interface LunarRecord {
   date: string;
   lunar_year: number;
@@ -13,7 +22,8 @@ export interface LunarRecord {
   year_ganzhi: string;
   month_ganzhi: string;
   day_ganzhi: string;
-  solar_term: string | null;
+  /** 节气信息（仅节气日有值） */
+  solar_term: SolarTermInfo | null;
   weekday: number;
 }
 
@@ -69,12 +79,22 @@ async function loadDecade(year: number): Promise<LunarRecord[]> {
     return [];
   }
   const promise = fetch(url)
-    .then(r => r.json() as Promise<LunarRecord[]>)
+    .then(r => r.json() as Promise<any[]>)
     .then(records => {
       for (const rec of records) {
-        memoryIndex.set(rec.date, rec);
+        // 数据规范化：solar_term 的 _p 包装解包
+        if (rec.solar_term && typeof rec.solar_term === 'object') {
+          const raw = rec.solar_term;
+          const inner = raw._p ?? raw;
+          rec.solar_term = {
+            name: (inner.name as string) ?? '',
+            jie: (inner.jie as boolean) ?? false,
+            qi: (inner.qi as boolean) ?? false,
+          };
+        }
+        memoryIndex.set(rec.date, rec as LunarRecord);
       }
-      return records;
+      return records as LunarRecord[];
     })
     .catch(err => {
       console.error(`lunarData: 加载 ${key} 失败`, err);

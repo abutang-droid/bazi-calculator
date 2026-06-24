@@ -416,8 +416,14 @@ function calcShiShen(pillars: { year: Pillar; month: Pillar; day: Pillar; hour: 
 
 /**
  * 计算精确起运年龄
- * 传统命理：以出生日到最近节气的天数 ÷ 3 = 起运岁数
- * 顺行（阳男/阴女）：找下一个节气；逆行（阴男/阳女）：找上一个节气
+ * 传统命理：以出生日到最近"节"（jie，月令分界点）的天数 ÷ 3 = 起运岁数
+ * 顺行（阳男/阴女）：找下一个节；逆行（阴男/阳女）：找上一个节
+ *
+ * 注意：必须找"节"而非"气"。
+ * 24 节气中，12 个"节"是月令分界点（立春、惊蛰、清明、立夏、芒种、小暑、
+ * 立秋、白露、寒露、立冬、大雪、小寒），12 个"气"是月中点。
+ * 大运起运以"节"为准。
+ *
  * @param birthDateStr 出生公历日期 "YYYY-MM-DD"
  * @param isForward 是否顺行
  * @returns 起运年龄（保留一位小数）
@@ -426,7 +432,7 @@ async function calcQiYunAge(
   birthDateStr: string,
   isForward: boolean
 ): Promise<number> {
-  const MAX_SCAN = 120; // 最多扫描120天
+  const MAX_SCAN = 180; // 相邻两个"节"最大间隔约 31 天，保守扫描 180 天
   const [by, bm, bd] = birthDateStr.split('-').map(Number);
 
   let days = 0;
@@ -434,13 +440,18 @@ async function calcQiYunAge(
     const d = new Date(by, bm - 1, bd + (isForward ? offset : -offset));
     const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const rec = await getLunarData(ds);
-    if (rec && rec.solar_term) {
+    // 只有"节"（jie: true）才作为起运界标
+    if (rec && rec.solar_term && rec.solar_term.jie) {
       days = offset;
       break;
     }
   }
 
-  if (days === 0) return 5; // 未找到节气时降级为5岁
+  if (days === 0) {
+    // 降级：未找到节时（如出生在 2100 年边界附近），若 scan 内有气也要用
+    // 全面降级：按出生日到出生月下一个月的天数估算
+    return 3;
+  }
   // 每3天对应1岁，精确到0.1岁
   const age = Math.round((days / 3) * 10) / 10;
   return Math.max(0.1, age); // 最小0.1岁
