@@ -1842,7 +1842,7 @@ function FreeBaziInsight({ result }: { result: SingleBaziResult }) {
 }
 
 // ════════════════════════════════════════════════════════════════════
-//  付费后组件：PDF邮件 / 收货表单 / 手串升级钩子 / 解锁内容
+//  付费后组件：手串升级钩子 / 解锁内容
 // ════════════════════════════════════════════════════════════════════
 
 function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
@@ -1876,149 +1876,6 @@ function BraceletUpsell({ onUpgrade }: { onUpgrade: () => void }) {
         }}>
         {t('bracelet.upgrade')}
       </button>
-    </div>
-  );
-}
-
-function EmailPDFForm({ resultName }: { resultName: string }) {
-  const { t } = useT();
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const handleSend = () => {
-    if (!email.includes("@")) { toast.error(t('pdf.error')); return; }
-    setSent(true);
-    toast.success(t('pdf.sent'));
-  };
-  return (
-    <div className="rounded-xl p-4" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-      <div className="flex items-center gap-2 mb-2">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-        </svg>
-        <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('pdf.title')}</p>
-      </div>
-      <p className="text-xs mb-3" style={{ color: MUTED_CLR }}>{t('pdf.desc')}</p>
-      {sent ? (
-        <div className="rounded-lg px-3 py-2.5 text-center" style={{ background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.2)" }}>
-          <p className="text-xs" style={{ color: "#4ade80" }}>{t('pdf.sent')}</p>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('pdf.placeholder')} className="flex-1 px-3 py-2 rounded-lg text-sm"
-            style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-            onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-          <button type="button" onClick={handleSend}
-            className="px-4 py-2 rounded-lg text-sm font-bold transition-all active:scale-95"
-            style={{ background: GOLD, color: "#FFF", fontFamily: SANS, border: "none" }}>{t('pdf.send')}</button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ShippingForm({ planType, persons = 1 }: { planType: PlanType; persons?: number }) {
-  const { t } = useT();
-  const [p1, setP1] = useState({ name: "", phone: "", address: "", wristSize: "" });
-  const [p2, setP2] = useState({ name: "", phone: "", address: "", wristSize: "" });
-  const [submitted, setSubmitted] = useState(false);
-
-  const isCouple = persons === 2;
-  const current = isCouple ? [p1, p2] : [p1];
-  const setter = isCouple ? [setP1, setP2] : [setP1];
-
-  const validatePerson = (p: typeof p1, label: string) => {
-    if (!p.name) { toast.error(label + t('shipping.error.name')); return false; }
-    if (!p.phone) { toast.error(label + t('shipping.error.phone')); return false; }
-    if (!p.address) { toast.error(label + t('shipping.error.address')); return false; }
-    if (!p.wristSize) { toast.error(label + t('shipping.error.wrist')); return false; }
-    return true;
-  };
-
-  const handleSubmit = () => {
-    if (!validatePerson(p1, "")) return;
-    if (isCouple && !validatePerson(p2, t('shipping.second_label'))) return;
-    setSubmitted(true);
-    toast.success(t('shipping.success'));
-  };
-
-  const inputStyle = (val: string, set: (v: string) => void, placeholder: string) => (
-    <input type="text" value={val} onChange={(e) => set(e.target.value)}
-      placeholder={placeholder} className="w-full px-3 py-2.5 rounded-lg text-sm"
-      style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-      onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-  );
-
-  const personCard = (data: typeof p1, set: typeof setP1, label: string) => (
-    <div className="flex flex-col gap-2.5">
-      {isCouple && (
-        <p className="text-xs font-bold" style={{ color: GOLD, fontFamily: SANS, letterSpacing: "0.08em" }}>{label}</p>
-      )}
-      <div className="flex gap-2">
-        {inputStyle(data.name, (v) => set(prev => ({ ...prev, name: v })), t('shipping.name'))}
-        {inputStyle(data.phone, (v) => set(prev => ({ ...prev, phone: v })), t('shipping.phone'))}
-      </div>
-      {inputStyle(data.address, (v) => set(prev => ({ ...prev, address: v })), t('shipping.address'))}
-      <div className="flex gap-2 items-end">
-        <div className="flex-1">
-          <label className="text-xs mb-1 block" style={{ color: BODY_CLR, fontFamily: SANS }}>{t('shipping.wrist')}</label>
-          <input type="number" value={data.wristSize} onChange={(e) => set(prev => ({ ...prev, wristSize: e.target.value }))}
-            placeholder="16.5" min={10} max={25} step={0.1}
-            className="w-full px-3 py-2.5 rounded-lg text-sm"
-            style={{ background: BG_PAGE, border: `1px solid ${BORDER_CLR}`, color: HEADING_CLR, fontFamily: SANS, outline: "none" }}
-            onFocus={(e) => e.target.style.borderColor = GOLD} onBlur={(e) => e.target.style.borderColor = BORDER_CLR} />
-        </div>
-        <span className="text-xs pb-2.5" style={{ color: MUTED_CLR }}>{t('shipping.cm')}</span>
-      </div>
-    </div>
-  );
-
-  if (submitted) {
-    const personsToShow = isCouple ? [p1, p2] : [p1];
-    return (
-      <div className="rounded-xl p-4" style={{ background: "rgba(74,222,128,0.05)", border: "1px solid rgba(74,222,128,0.15)" }}>
-        <div className="flex items-center gap-2 mb-2">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          <p className="text-sm font-bold" style={{ color: "#4ade80", fontFamily: SANS }}>{t('shipping.saved')}</p>
-        </div>
-        {personsToShow.map((p, idx) => (
-          <div key={idx} className="grid grid-cols-2 gap-x-4 gap-y-1 ml-6 mt-2">
-            <p className="text-xs" style={{ color: MUTED_CLR }}>{isCouple ? `${idx + 1}. ${t('shipping.saved_detail')}` : t('shipping.saved_detail')}</p>
-            <p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.name}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.phone')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.phone}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.address')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.address}</p>
-            <p className="text-xs" style={{ color: MUTED_CLR }}>{t('shipping.wrist')}</p><p className="text-xs font-medium" style={{ color: HEADING_CLR }}>{p.wristSize} cm</p>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  const title = planType === "premium"
-    ? (isCouple ? t('shipping.title.couple_premium') : t('shipping.title.premium'))
-    : (isCouple ? t('shipping.title.couple_basic') : t('shipping.title.basic'));
-
-  return (
-    <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${GOLD_FAINT}`, background: "rgba(255,255,255,0.7)" }}>
-      <div className="px-4 py-3 flex items-center gap-2" style={{ background: "linear-gradient(135deg, rgba(217,164,65,0.06) 0%, rgba(255,255,255,0.9) 100%)", borderBottom: `1px solid ${GOLD_FAINT}` }}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 8l-8 5-8-5V6l8 5 8-5z"/>
-        </svg>
-        <div>
-          <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{title}</p>
-          <p className="text-[10px]" style={{ color: MUTED_CLR }}>{t('shipping.delivery')}</p>
-        </div>
-      </div>
-      <div className="px-4 py-3 flex flex-col gap-3">
-        {personCard(p1, setP1, t('shipping.person_label'))}
-        {isCouple && <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)` }} />}
-        {isCouple && personCard(p2, setP2, t('shipping.second_label'))}
-        <button type="button" onClick={handleSubmit}
-          className="w-full py-2.5 rounded-lg text-sm font-bold tracking-widest transition-all active:scale-[0.98]"
-          style={{ background: GOLD, color: "#FFF", fontFamily: SERIF_F, border: "none", letterSpacing: "0.12em" }}>
-          {t('shipping.submit')}
-        </button>
-      </div>
     </div>
   );
 }
@@ -2208,14 +2065,6 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       {/* 付费后操作区 */}
       {unlocked && (
         <div className="flex flex-col gap-3 pt-2">
-          {/* PDF 邮箱输入 */}
-          <EmailPDFForm resultName={result.name} />
-
-          {/* 高级方案收货信息（¥699 / ¥1999） */}
-          {purchasedPlan && purchasedPlan !== "basic" && (
-            <ShippingForm planType={purchasedPlan} persons={1} />
-          )}
-
           {/* basic 用户：手串广告钩子 → 直接升级到 advanced */}
           {purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
@@ -2223,7 +2072,18 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
               toast.success(t('upgrade.basic_to_advanced'));
             }} />
           )}
-          {/* advanced/premium 用户：不再显示升级广告 */}
+
+          {/* 升级按钮：任何方案都可点击进入付费方案选择 */}
+          {purchasedPlan && purchasedPlan !== "premium" && (
+            <button type="button" onClick={() => setShowPlans(true)}
+              className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-95"
+              style={{
+                background: "transparent", color: GOLD, fontFamily: SERIF_F,
+                border: `1px solid ${GOLD}`, letterSpacing: "0.12em",
+              }}>
+              {t('plan.upgrade')}
+            </button>
+          )}
 
           {onStartDouble && (
             <button type="button" onClick={onStartDouble}
@@ -2420,8 +2280,16 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
               toast.success(t('upgrade.basic_to_couple'));
             }} />
           )}
-          {purchasedPlan && purchasedPlan !== "basic" && (
-            <ShippingForm planType={purchasedPlan} persons={2} />
+          {/* 升级按钮 */}
+          {purchasedPlan && purchasedPlan !== "premium" && (
+            <button type="button" onClick={() => setShowPlans(true)}
+              className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-95"
+              style={{
+                background: "transparent", color: GOLD, fontFamily: SERIF_F,
+                border: `1px solid ${GOLD}`, letterSpacing: "0.12em",
+              }}>
+              {t('plan.upgrade')}
+            </button>
           )}
           <button type="button" onClick={onBack}
             className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
