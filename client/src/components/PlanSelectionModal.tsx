@@ -64,28 +64,30 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
 
       if (event.data.action === "WP_PAYMENT_SUCCESS") {
         const orderId = event.data.orderId;
+        console.log("[OraSage] WP_PAYMENT_SUCCESS received, orderId:", orderId, "selectedPlan:", selectedPlan, "origin:", event.origin);
         // 先调用后端验证订单
         fetch(`/api/trpc/verifyWooOrder?input=${encodeURIComponent(JSON.stringify({ orderId, planType: selectedPlan }))}`)
           .then(res => res.json())
           .then((data: any) => {
             const result = data?.result?.data ?? data;
             console.log("[OraSage] verifyWooOrder result:", result);
-            if (result?.verified) {
-              setPurchasing(false);
-              toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
-              if (selectedPlan) onSelectPlan(selectedPlan);
-              onClose();
-            } else {
-              setPurchasing(false);
-              toast.error("支付验证失败：" + (result?.error || ""), { duration: 5000 });
-              // 即使验证失败也解锁（降级策略：用户已支付，不应再卡住）
-              if (selectedPlan) onSelectPlan(selectedPlan);
-              onClose();
-            }
-          })
-          .catch(() => {
             setPurchasing(false);
-            toast.error("网络错误，请稍后重试");
+            if (result?.verified) {
+              toast.success(t('plan.success'), { duration: 3000, position: "top-center" });
+            } else {
+              toast.error("订单状态：" + (result?.error || "未知"), { duration: 3000 });
+            }
+            // 无论验证结果如何，用户已支付，解锁内容并关闭弹窗
+            if (selectedPlan) onSelectPlan(selectedPlan);
+            onClose();
+          })
+          .catch((err) => {
+            console.error("[OraSage] verifyWooOrder fetch failed:", err);
+            setPurchasing(false);
+            // 网络错误也不阻塞用户——已支付就应该解锁
+            toast.error("订单验证网络异常，但内容已解锁", { duration: 3000 });
+            if (selectedPlan) onSelectPlan(selectedPlan);
+            onClose();
           });
       }
     };
