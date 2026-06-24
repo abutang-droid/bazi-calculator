@@ -795,7 +795,7 @@ export default function Home() {
       </div>
       {/* 版本号 */}
       <div style={{ textAlign: "center", padding: "0.75rem 0 0.25rem", fontSize: "0.6rem", color: "rgba(93,89,115,0.25)", fontFamily: "'Noto Sans SC', sans-serif" }}>
-        OraSage v1.0.1
+        OraSage v1.0.2
       </div>
     </div>
   );

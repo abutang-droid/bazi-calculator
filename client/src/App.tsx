@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -24,11 +24,40 @@ function Router() {
 function App() {
   const [locale, setLocale] = useState<Locale>("zh-CN");
   const [ui, setUi] = useState<TranslationDict>({});
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loc = detectLocale();
     setLocale(loc);
     loadUi(loc).then(setUi);
+  }, []);
+
+  // ── iframe 高度自适应：内容变化时通知父页面调整高度 ──
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const sendHeight = () => {
+      const h = el.scrollHeight;
+      if (h > 0 && window.parent !== window) {
+        window.parent.postMessage({ action: "SET_IFRAME_HEIGHT", height: h }, "*");
+      }
+    };
+
+    // 初始发送
+    sendHeight();
+
+    // MutationObserver 监听 DOM 变化
+    const observer = new MutationObserver(() => sendHeight());
+    observer.observe(el, { childList: true, subtree: true, attributes: true });
+
+    // 定时兜底（AI 报告异步加载后、图片加载后等）
+    const timer = setInterval(sendHeight, 2000);
+
+    return () => {
+      observer.disconnect();
+      clearInterval(timer);
+    };
   }, []);
 
   return (
@@ -37,10 +66,8 @@ function App() {
         <TooltipProvider>
           <LocaleContext.Provider value={{ locale, ui }}>
             <Toaster />
-            <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-              <div style={{ flex: 1 }}>
-                <Router />
-              </div>
+            <div ref={containerRef} style={{ display: "flex", flexDirection: "column" }}>
+              <Router />
             </div>
           </LocaleContext.Provider>
         </TooltipProvider>

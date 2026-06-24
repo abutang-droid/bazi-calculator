@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.0.0');
+define('ORASAGE_VERSION', '2.0.1');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
@@ -414,6 +414,18 @@ function orasage_inject_payment_modal() {
             if (!data || !data.action) return;
 
             console.log('[OraSage WP] postMessage received:', data.action, 'origin:', event.origin);
+
+            // ── iframe 高度自适应 ───────────────────────────────
+            if (data.action === 'SET_IFRAME_HEIGHT') {
+                var appFrame = getAppFrame();
+                if (appFrame && data.height) {
+                    // 加 40px 余量避免底部截断
+                    appFrame.style.height = (data.height + 40) + 'px';
+                    // 移除之前可能设置的固定高度
+                    appFrame.style.minHeight = 'auto';
+                }
+                return;
+            }
 
             // source 校验：只在 OPEN_WP_PAYMENT 时严格校验 source
             // 对于支付成功信号不做 source 校验（因为 ThankYou 页面可能在另一个域）
