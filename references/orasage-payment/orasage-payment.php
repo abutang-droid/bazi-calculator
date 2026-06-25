@@ -70,10 +70,6 @@ add_action('rest_api_init', function () {
         'methods'             => 'POST',
         'callback'            => 'orasage_save_report',
         'permission_callback' => '__return_true',
-        'args'                => [
-            'email'         => ['required' => true, 'type' => 'string'],
-            'reportContent' => ['required' => true, 'type' => 'string'],
-        ],
     ]);
 
     // ── 获取用户报告列表（需登录） ────────────────────────────
