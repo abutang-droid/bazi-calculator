@@ -539,6 +539,7 @@ export const appRouter = router({
         sections: z.any().optional(),
       }))
       .query(async ({ ctx, input }) => {
+        try {
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
         // DB 写入允许降级：数据库不可用时依然要继续执行报告推送
@@ -605,7 +606,7 @@ export const appRouter = router({
               const wpUrl = ENV.wordpressUrl;
               if (!wpUrl) {
                 console.error('[WordPress] WORDPRESS_URL not configured');
-                return;
+                return { success: false, error: 'WORDPRESS_URL not configured', planType: input.planType };
               }
               const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
               console.log('[WordPress] Pushing report to:', apiUrl, 'email:', email);
@@ -636,6 +637,10 @@ export const appRouter = router({
         }
 
         return { success: true, planType: input.planType };
+        } catch (e: any) {
+          console.error('[buyPlan] Unhandled error:', e?.message || e, e?.stack?.substring(0, 500));
+          return { success: false, error: e?.message || 'Unknown error', planType: input.planType };
+        }
       }),
 
     /** 获取用户已购报告列表（需登录） */
