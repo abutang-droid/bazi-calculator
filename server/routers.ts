@@ -526,16 +526,16 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    /** 购买方案 */
+    /** 购买方案（查询订单邮箱 + 推送报告到用户中心） */
+    /** 该接口同时支持 batch=1 POST 和直接 POST body */
     buyPlan: publicProcedure
       .input(z.object({
         planType: z.enum(["basic", "advanced", "premium"]),
-        email: z.string().optional(),
-        name: z.string().optional(),
-        /** WooCommerce 订单号 — 用于从订单中提取 email */
+        email: z.string().optional().default(''),
+        name: z.string().optional().default(''),
         wooOrderId: z.union([z.string(), z.number()]).optional(),
         inputSummary: z.any().optional(),
-        reportContent: z.string().optional(),
+        reportContent: z.string().optional().default(''),
         sections: z.any().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
