@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import HistoryPage from "./pages/HistoryPage";
+import ReportsPage from "./pages/ReportsPage";
 import { LocaleContext, detectLocale, loadUi } from "./lib/i18n";
 import type { Locale, TranslationDict } from "./lib/i18n";
 
@@ -15,6 +16,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/history"} component={HistoryPage} />
+      <Route path={"/reports"} component={ReportsPage} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

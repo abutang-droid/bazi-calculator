@@ -562,12 +562,18 @@ export const appRouter = router({
           console.warn('[buyPlan] Database not available — skipping purchase record, still pushing report');
         }
 
-        // 推送报告到 WordPress 用户中心 — 从 WooCommerce 订单中获取邮箱
+        // 推送报告到 WordPress 用户中心
+        // 优先级：已登录用户 ctx.user.email → 前端传入 email → WC API 查订单
         if (input.reportContent) {
-          let email = input.email;
-          let buyerName = input.name || '';
+          let email = ctx.user?.email || '';       // 已登录：自动取 email
+          let buyerName = input.name || ctx.user?.name || '';
 
-          // 如果有 wooOrderId，从 WooCommerce API 查订单获取邮箱
+          // 未登录用户：用前端传入的 email
+          if (!email && input.email) {
+            email = input.email;
+          }
+
+          // 兜底：从 WooCommerce API 查订单获取邮箱
           if (!email && input.wooOrderId) {
             try {
               const wpUrl = ENV.wordpressUrl;
@@ -686,6 +692,43 @@ export const appRouter = router({
           throw new Error("PDF not yet generated");
         }
         return { pdfUrl: report[0].pdfUrl };
+      }),
+
+    /** 用户中心：通过 email+token 获取报告列表（无需登录） */
+    getReportsByEmail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        token: z.string(),
+      }))
+      .query(async ({ input }) => {
+        const wpUrl = ENV.wordpressUrl;
+        if (!wpUrl) throw new Error("WORDPRESS_URL not configured");
+        const res = await fetch(`${wpUrl}/wp-json/orasage/v1/reports-by-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: input.email, token: input.token }),
+        });
+        if (!res.ok) return { total: 0, reports: [] };
+        const data = await res.json() as any;
+        return { total: data?.total ?? 0, reports: data?.reports ?? [] };
+      }),
+
+    /** 用户中心：通过 email+token 获取单份报告详情（无需登录） */
+    getReportDetail: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        token: z.string(),
+        reportId: z.string(),
+      }))
+      .query(async ({ input }) => {
+        const wpUrl = ENV.wordpressUrl;
+        if (!wpUrl) throw new Error("WORDPRESS_URL not configured");
+        const params = new URLSearchParams({ email: input.email, token: input.token, report_id: input.reportId });
+        const res = await fetch(`${wpUrl}/wp-json/orasage/v1/report-detail?${params.toString()}`);
+        if (!res.ok) throw new Error("Report not found");
+        const data = await res.json() as any;
+        if (!data?.report) throw new Error("Report not found");
+        return data.report;
       }),
   }),
 });
