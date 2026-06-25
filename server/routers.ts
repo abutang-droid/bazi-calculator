@@ -318,7 +318,7 @@ export const verifyWooOrderProc = publicProcedure
       if (!res.ok) return { verified: false, error: "Order not found" };
       const order = await res.json();
 
-      const validStatuses = ["completed", "processing"];
+      const validStatuses = ["completed", "processing", "on-hold"];
       if (!validStatuses.includes(order.status)) {
         return { verified: false, error: "Order not paid" };
       }
@@ -540,18 +540,26 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
-        if (!db) throw new Error("Database not available");
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
-        await db.insert(purchases).values({
-          userId: ctx.user?.id ?? 0,
-          baziRecordId: null,
-          planType: input.planType,
-          price: priceMap[input.planType],
-          stripePaymentId: null,
-          status: "completed",
-          name: input.name ?? null,
-          inputSummary: input.inputSummary ?? null,
-        });
+        // DB 写入允许降级：数据库不可用时依然要继续执行报告推送
+        if (db) {
+          try {
+            await db.insert(purchases).values({
+              userId: ctx.user?.id ?? 0,
+              baziRecordId: null,
+              planType: input.planType,
+              price: priceMap[input.planType],
+              stripePaymentId: null,
+              status: "completed",
+              name: input.name ?? null,
+              inputSummary: input.inputSummary ?? null,
+            });
+          } catch (e) {
+            console.error('[buyPlan] Failed to insert purchase record:', e);
+          }
+        } else {
+          console.warn('[buyPlan] Database not available — skipping purchase record, still pushing report');
+        }
 
         // 推送报告到 WordPress 用户中心 — 从 WooCommerce 订单中获取邮箱
         if (input.reportContent) {
