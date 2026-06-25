@@ -1916,6 +1916,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
   const [wooOrderId, setWooOrderId] = useState<string | null>(null);
+  const [pushReport, setPushReport] = useState<{ planType: PlanType; wooOrderId: string; reportContent: string; sections: any; name: string } | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
@@ -1933,19 +1934,10 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
-  // 报告生成完毕 → 推送到 WordPress 用户中心
-  const buyPlanMutation = trpc.bazi.buyPlan.useMutation({
-    onSuccess: () => {
-      console.log("[OraSage] Report pushed to WordPress user center ✅");
-    },
-    onError: (err) => {
-      console.error("[OraSage] Failed to push report to WordPress:", err.message);
-    },
-  });
-
+  // 报告生成完毕 → 推送到 WordPress 用户中心（用 useEffect + fetch 替代 useMutation/useQuery，避开 tRPC batch GET/POST 不匹配）
   const handleReportReady = (reportContent: string, sections: Array<{ title: string; content: string }>) => {
     if (purchasedPlan && wooOrderId) {
-      buyPlanMutation.mutate({
+      setPushReport({
         planType: purchasedPlan,
         wooOrderId,
         reportContent,
@@ -1954,6 +1946,33 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       });
     }
   };
+
+  useEffect(() => {
+    if (!pushReport) return;
+    const doPush = async () => {
+      try {
+        const params = new URLSearchParams();
+        params.set('input', JSON.stringify({
+          planType: pushReport.planType,
+          wooOrderId: pushReport.wooOrderId,
+          reportContent: pushReport.reportContent,
+          sections: pushReport.sections,
+          name: pushReport.name,
+        }));
+        const res = await fetch(`/api/trpc/bazi.buyPlan?${params.toString()}`);
+        if (res.ok) {
+          console.log("[OraSage] Report pushed to WordPress user center ✅");
+        } else {
+          console.error("[OraSage] Report push failed:", res.status);
+        }
+      } catch (e: any) {
+        console.error("[OraSage] Report push failed:", e?.message || e);
+      } finally {
+        setPushReport(null);
+      }
+    };
+    doPush();
+  }, [pushReport]);
 
   return (
     <div className="flex flex-col gap-4 animate-fade-in-up">

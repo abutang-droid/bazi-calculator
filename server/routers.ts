@@ -526,7 +526,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    /** 购买方案 */
+    /** 购买方案（query 而非 mutation，避免 tRPC batch 链路中 GET/POST 不匹配导致 405） */
     buyPlan: publicProcedure
       .input(z.object({
         planType: z.enum(["basic", "advanced", "premium"]),
@@ -538,7 +538,7 @@ export const appRouter = router({
         reportContent: z.string().optional(),
         sections: z.any().optional(),
       }))
-      .mutation(async ({ ctx, input }) => {
+      .query(async ({ ctx, input }) => {
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
         // DB 写入允许降级：数据库不可用时依然要继续执行报告推送
