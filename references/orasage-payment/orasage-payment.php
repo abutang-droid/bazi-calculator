@@ -583,7 +583,8 @@ function orasage_inject_payment_modal() {
             // ── iframe 高度自适应 ───────────────────────────────
             if (data.action === 'SET_IFRAME_HEIGHT') {
                 var appFrame = getAppFrame();
-                if (appFrame && data.height) {
+                // 只处理来自计算器 iframe 的消息，不处理用户中心 reports iframe
+                if (appFrame && data.height && e.source === appFrame.contentWindow) {
                     // 加 40px 余量避免底部截断
                     appFrame.style.height = (data.height + 40) + 'px';
                     // 移除之前可能设置的固定高度
