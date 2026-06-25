@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.4.0');
+define('ORASAGE_VERSION', '2.4.1');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
