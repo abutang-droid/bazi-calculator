@@ -618,7 +618,7 @@ export const appRouter = router({
               // 与 serveStatic distPath 对齐：production = server/_core/public, dev = dist/public
               const reportsDir = path.resolve(import.meta.dirname, '_core', 'public', 'reports');
               fs.mkdirSync(reportsDir, { recursive: true });
-              console.log('[StaticReport] reportsDir:', reportsDir);
+              console.log('[StaticReport] reportsDir:', reportsDir, 'exists:', fs.existsSync(reportsDir));
 
               const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
               const planLabel = planLabelMap[input.planType] || input.planType;
@@ -677,7 +677,7 @@ body{font-family:"Noto Serif SC",serif;background:#F7F4FA;color:#3D3852;line-hei
 
               // report_url: 计算器域名下的公开路径
               reportUrl = `https://api1.lilyfunnlove.com/reports/${fileName}`;
-              console.log('[StaticReport] Saved to:', filePath, 'URL:', reportUrl);
+              console.log('[StaticReport] Saved to:', filePath, 'size:', fs.statSync(filePath).size, 'URL:', reportUrl);
 
               // ② 推送 report_url + 标题摘要到 WordPress 用户中心
               const wpUrl = ENV.wordpressUrl;
@@ -687,7 +687,7 @@ body{font-family:"Noto Serif SC",serif;background:#F7F4FA;color:#3D3852;line-hei
                 const excerpt = (input.reportContent || '').slice(0, 200).replace(/[*#]/g, '').trim();
 
                 const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
-                console.log('[WordPress] Pushing report URL to:', apiUrl, 'email:', email);
+                console.log('[WordPress] Pushing report URL to:', apiUrl, 'email:', email, 'reportContent length:', input.reportContent.length);
                 const res = await fetch(apiUrl, {
                   method: 'POST',
                   headers: { 'content-type': 'application/json' },

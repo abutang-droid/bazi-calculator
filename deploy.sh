@@ -10,6 +10,8 @@ echo ""
 # 1. 构建前端 + 后端
 echo "📦 构建计算器..."
 pnpm run build
+# 确保 reports 目录存在（即使构建前为空，运行时动态创建）
+mkdir -p dist/public/reports 2>/dev/null || true
 
 # 2. 打包计算器
 echo "📦 打包计算器..."
