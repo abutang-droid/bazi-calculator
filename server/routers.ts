@@ -513,7 +513,7 @@ export const appRouter = router({
     /** 获取用户历史排盘记录（需登录） */
     getRecords: protectedProcedure
       .input(z.object({ limit: z.number().min(1).max(50).default(20) }).optional())
-      .mutation(async ({ ctx, input }) => {
+      .query(async ({ ctx, input }) => {
         const records = await getUserBaziRecords(ctx.user.id, input?.limit ?? 20);
         return records;
       }),

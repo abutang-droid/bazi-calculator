@@ -533,7 +533,7 @@ export default function Home() {
   const isAuthenticated = false;
   const utils = trpc.useUtils();
   const saveRecord = trpc.bazi.saveRecord.useMutation({
-    onSuccess: () => { utils.bazi.getRecords.invalidate(); },
+    onSuccess: () => { utils.bazi.getRecords.refetch(); },
     onError: (err) => {
       console.error("[保存排盘记录失败]", err);
       toast.error(t('toast.save_error'));
