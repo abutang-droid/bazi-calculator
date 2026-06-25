@@ -725,9 +725,25 @@ function orasage_get_product_id_mapping(): array {
 // 9. 注册「我的报告」作为 WooCommerce My Account 独立导航标签
 // ════════════════════════════════════════════════════════════════
 
-// 注册自定义 endpoint
+// 注册自定义 endpoint（每次 init 时注册，不依赖 flush_rewrite_rules）
 add_action('init', function () {
     add_rewrite_endpoint('orasage-reports', EP_ROOT | EP_PAGES);
+});
+
+// 强制立即生效：插件激活/更新时如果 rewrite 未包含该 endpoint 就刷新
+add_action('wp_loaded', function () {
+    $rules = get_option('rewrite_rules');
+    if (!$rules || !is_array($rules)) return;
+    $hasEndpoint = false;
+    foreach ($rules as $pattern => $query) {
+        if (strpos($pattern, 'orasage-reports') !== false) {
+            $hasEndpoint = true;
+            break;
+        }
+    }
+    if (!$hasEndpoint) {
+        flush_rewrite_rules();
+    }
 });
 
 // 将 endpoint 加入 WooCommerce 导航菜单
