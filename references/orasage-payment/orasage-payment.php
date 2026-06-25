@@ -203,8 +203,6 @@ function orasage_save_report($request) {
         'message'    => 'Report saved successfully',
     ];
 }
-    ];
-}
 
 // ════════════════════════════════════════════════════════════════
 // 2b. 通过 token 查看报告（无需登录，公开页面）
