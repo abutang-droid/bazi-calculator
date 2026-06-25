@@ -1935,6 +1935,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       premium: 488,
     };
     const pid = (productIdMap[plan] || 342).toString();
+    // 设置 selectedPlan 供 WP_PAYMENT_SUCCESS 回来时使用
+    setPurchasedPlan(plan);
     window.parent.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
     try {
       if (window.top && window.top !== window.parent) {
@@ -1949,6 +1951,21 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     if (orderId) setWooOrderId(orderId);
     toast.success(`${t('plan.selected_prefix', '已选择')} ${buttonLabelMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
+
+  // ── 监听支付成功信号（WP_PAYMENT_SUCCESS）解除内容锁定 ──
+  useEffect(() => {
+    const handler = (event: MessageEvent) => {
+      if (event.data?.action !== "WP_PAYMENT_SUCCESS") return;
+      const incomingOrderId = event.data?.orderId || event.data?.order_id;
+      console.log("[OraSage] WP_PAYMENT_SUCCESS received, orderId:", incomingOrderId);
+      if (incomingOrderId) {
+        setWooOrderId(String(incomingOrderId));
+        setUnlocked(true);
+      }
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, []);
 
   // 报告生成完毕 → 推送到 WordPress 用户中心（用 useEffect + fetch 替代 useMutation/useQuery，避开 tRPC batch GET/POST 不匹配）
   const handleReportReady = (reportContent: string, sections: Array<{ title: string; content: string }>) => {
