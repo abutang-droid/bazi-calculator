@@ -1947,6 +1947,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     }
   };
 
+  const [reportViewUrl, setReportViewUrl] = useState<string | null>(null);
+
   useEffect(() => {
     if (!pushReport) return;
     const doPush = async () => {
@@ -1963,7 +1965,14 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           }}),
         });
         if (res.ok) {
-          console.log("[OraSage] Report pushed to WordPress user center ✅");
+          const data = await res.json();
+          const result = Array.isArray(data) ? data[0]?.result?.data : data?.result?.data;
+          const viewUrl = result?.view_url || result?.json?.view_url;
+          if (viewUrl) {
+            setReportViewUrl(viewUrl);
+            console.log("[OraSage] Report link:", viewUrl);
+          }
+          console.log("[OraSage] Report pushed to WordPress ✅");
         } else {
           console.error("[OraSage] Report push failed:", res.status);
         }
@@ -2121,6 +2130,22 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       {/* 付费后操作区 */}
       {unlocked && (
         <div className="flex flex-col gap-3 pt-2">
+          {/* 报告链接 */}
+          {reportViewUrl && (
+            <a href={reportViewUrl} target="_blank" rel="noopener noreferrer"
+              className="w-full py-3 rounded-2xl text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
+              style={{
+                background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
+                color: "#FFFFFF", fontFamily: SERIF_F, letterSpacing: "0.12em",
+                boxShadow: `0 4px 16px rgba(217,164,65,0.35)`,
+                textDecoration: "none",
+              }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              {t('report.view_full')}
+            </a>
+          )}
           {/* basic 用户：手串广告钩子 → 直接升级到 advanced */}
           {purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {

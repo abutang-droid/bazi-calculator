@@ -602,6 +602,7 @@ export const appRouter = router({
           }
 
           if (email) {
+            let viewUrl = '';
             try {
               const wpUrl = ENV.wordpressUrl;
               if (!wpUrl) {
@@ -621,16 +622,27 @@ export const appRouter = router({
                   reportContent: input.reportContent,
                   sections: input.sections,
                   createdAt: new Date().toISOString(),
+                  order_id: input.wooOrderId || undefined,
                 }),
               });
               const text = await res.text();
-              console.log('[WordPress] Push response:', res.status, text.substring(0, 200));
-              if (!res.ok) {
+              console.log('[WordPress] Push response:', res.status, text.substring(0, 300));
+              if (res.ok) {
+                try {
+                  const result = JSON.parse(text);
+                  viewUrl = result?.view_url || '';
+                  if (viewUrl) {
+                    console.log('[WordPress] Report view URL:', viewUrl);
+                  }
+                } catch {}
+              } else {
                 console.error('[WordPress] Push failed with status', res.status, ':', text.substring(0, 500));
               }
             } catch (e) {
               console.error('[WordPress] Failed to push report:', e);
             }
+
+            return { success: true, planType: input.planType, view_url: viewUrl || undefined };
           } else {
             console.warn('[WordPress] Cannot push report: no email available. wooOrderId:', input.wooOrderId);
           }
