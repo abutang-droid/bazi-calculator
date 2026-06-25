@@ -722,21 +722,39 @@ function orasage_get_product_id_mapping(): array {
 }
 
 // ════════════════════════════════════════════════════════════════
-// 9. 用户中心短代码 [orasage_my_reports]
-//    在任意页面插入 <?php echo do_shortcode('[orasage_my_reports]'); ? > 显示用户报告列表
-//    或者更简单的方法：在古腾堡编辑器中添加「短代码」区块，粘贴 [orasage_my_reports]
+// 9. 注册「我的报告」作为 WooCommerce My Account 独立导航标签
 // ════════════════════════════════════════════════════════════════
-add_shortcode('orasage_my_reports', 'orasage_my_reports_shortcode');
 
-// 自动把报告列表注入到 WooCommerce 的 My Account 页面（下载栏目下方）
-add_action('woocommerce_account_downloads_endpoint', 'orasage_inject_to_wc_dashboard');
-add_action('woocommerce_account_dashboard', 'orasage_inject_to_wc_dashboard');
+// 注册自定义 endpoint
+add_action('init', function () {
+    add_rewrite_endpoint('orasage-reports', EP_ROOT | EP_PAGES);
+});
 
-function orasage_inject_to_wc_dashboard() {
-    echo '<div style="margin-top:2rem;">';
+// 将 endpoint 加入 WooCommerce 导航菜单
+add_filter('woocommerce_account_menu_items', function ($items) {
+    // 在「下载」后面插入「我的报告」
+    $new = [];
+    foreach ($items as $key => $label) {
+        $new[$key] = $label;
+        if ($key === 'downloads') {
+            $new['orasage-reports'] = '我的 AI 报告';
+        }
+    }
+    return $new;
+});
+
+// 渲染「我的报告」页面内容
+add_action('woocommerce_account_orasage-reports_endpoint', function () {
     echo do_shortcode('[orasage_my_reports]');
-    echo '</div>';
-}
+});
+
+// 刷新 rewrite（插件激活时）
+add_action('orasage_flush_rewrite', function () {
+    flush_rewrite_rules();
+});
+
+// ─── 短代码 ───
+add_shortcode('orasage_my_reports', 'orasage_my_reports_shortcode');
 
 function orasage_my_reports_shortcode(): string {
     if (!is_user_logged_in()) {
