@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.0.1');
+define('ORASAGE_VERSION', '2.1.0');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
@@ -81,13 +81,11 @@ add_action('rest_api_init', function () {
         },
     ]);
 
-    // ── 获取单份报告详情（需登录，属主校验） ──────────────────
-    register_rest_route('orasage/v1', '/report/(?P<id>\d+)', [
+    // ── 通过 token 获取报告（无需登录，公开访问） ──────────
+    register_rest_route('orasage/v1', '/report-view/(?P<token>[a-f0-9]{40})', [
         'methods'             => 'GET',
-        'callback'            => 'orasage_get_report',
-        'permission_callback' => function () {
-            return is_user_logged_in();
-        },
+        'callback'            => 'orasage_view_report_by_token',
+        'permission_callback' => '__return_true',
     ]);
 
     // ── 验证 WooCommerce 订单（供计算器后端调用） ────────────
@@ -150,18 +148,34 @@ function orasage_save_report($request) {
     // 保存报告到用户 meta
     $reports   = get_user_meta($user_id, 'orasage_reports', true) ?: [];
     $timestamp = $createdAt ?: current_time('mysql');
+    $reportId  = wp_rand(10000, 99999) . '_' . time();
+    $token     = sha1($email . $reportId . wp_rand());
     $reports[] = [
-        'id'           => wp_rand(10000, 99999) . '_' . time(),
+        'id'           => $reportId,
+        'token'        => $token,
         'plan_type'    => $planType,
         'price'        => $price,
         'report'       => $reportContent,
         'sections'     => $sections,
         'created_at'   => $timestamp,
-        'download_url' => '',
     ];
     update_user_meta($user_id, 'orasage_reports', $reports);
 
-    // 发送邮件通知
+    // 构建公开访问链接
+    $viewUrl = home_url('/wp-json/orasage/v1/report-view/' . $token);
+
+    // 同时写入 WooCommerce 虚拟下载项（通过订单关联）
+    $orderId = intval($params['order_id'] ?? 0);
+    if ($orderId) {
+        $order = wc_get_order($orderId);
+        if ($order) {
+            $order->update_meta_data('_orasage_report_token', $token);
+            $order->update_meta_data('_orasage_report_url', $viewUrl);
+            $order->save();
+        }
+    }
+
+    // 发送邮件通知（带上链接）
     $plan_labels = [
         'basic'    => '深度解读',
         'advanced' => '能量手串',
@@ -173,8 +187,8 @@ function orasage_save_report($request) {
         $email,
         '您的 OraSage 命理报告已就绪',
         "您好" . ($name ? " $name" : "") . "，\n\n" .
-        "您购买的「{$planLabel}」方案命理报告已完成，请登录 OraSage 用户中心查看。\n\n" .
-        "登录地址：" . home_url('/my-account/') . "\n\n" .
+        "您购买的「{$planLabel}」方案命理报告已完成。\n\n" .
+        "查看报告：" . $viewUrl . "\n\n" .
         "感谢您的信任与支持！\n" .
         "OraSage 团队\n" .
         home_url()
@@ -183,7 +197,174 @@ function orasage_save_report($request) {
     return [
         'success'    => true,
         'user_id'    => $user_id,
-        'report_idx' => count($reports) - 1,
+        'report_id'  => $reportId,
+        'token'      => $token,
+        'view_url'   => $viewUrl,
+        'message'    => 'Report saved successfully',
+    ];
+}
+
+// ════════════════════════════════════════════════════════════════
+// 2b. 通过 token 查看报告（无需登录，公开页面）
+// ════════════════════════════════════════════════════════════════
+function orasage_view_report_by_token($request) {
+    $token = $request->get_param('token');
+
+    global $wpdb;
+    $results = $wpdb->get_results($wpdb->prepare(
+        "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = 'orasage_reports'"
+    ));
+
+    $found = null;
+    foreach ($results as $row) {
+        $reports = maybe_unserialize($row->meta_value);
+        if (!is_array($reports)) continue;
+        foreach ($reports as $r) {
+            if (($r['token'] ?? '') === $token) {
+                $found = $r;
+                break 2;
+            }
+        }
+    }
+
+    if (!$found) {
+        status_header(404);
+        echo '<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>报告未找到 - OraSage</title>';
+        echo '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">';
+        echo '<style>body{font-family:"Noto Sans SC",sans-serif;background:#F7F4FA;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}</style>';
+        echo '</head><body><div style="text-align:center;background:#FFF;padding:3rem;border-radius:16px;box-shadow:0 4px 24px rgba(46,41,91,0.08);max-width:400px"><p style="font-size:1.2rem;color:#2E295B;margin:0 0 0.5rem">📭 报告未找到</p><p style="color:#7B7488;font-size:0.875rem;margin:0">此链接可能已过期或不存在。</p></div></body></html>';
+        exit;
+    }
+
+    $plan_labels = ['basic' => '深度解读', 'advanced' => '能量手串', 'premium' => '终极能量礼盒'];
+    $planLabel = $plan_labels[$found['plan_type'] ?? ''] ?? '命理报告';
+    $date = $found['created_at'] ?? '';
+    $content = wpautop($found['report'] ?? '');
+
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html($planLabel) . ' - OraSage</title>';
+    echo '<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">';
+    echo '<style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Noto Serif SC",serif;background:#F7F4FA;color:#3D3852;line-height:1.8}
+    .container{max-width:720px;margin:2rem auto;padding:0 1rem}
+    .card{background:#FFF;border-radius:16px;padding:2.5rem;box-shadow:0 4px 24px rgba(46,41,91,0.06);border:1px solid #E7E1EE;margin-bottom:1.5rem}
+    .header{text-align:center;padding:2.5rem 1rem 1.5rem}
+    .header h1{font-family:"Noto Serif SC",serif;font-size:1.6rem;color:#2E295B;margin-bottom:0.25rem}
+    .header .meta{font-size:0.8rem;color:#7B7488}
+    .header .badge{display:inline-block;background:rgba(217,164,65,0.1);color:#D9A441;padding:0.2rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;margin-bottom:0.5rem}
+    .report-content h2{font-family:"Noto Serif SC",serif;font-size:1.15rem;color:#2E295B;margin:1.75rem 0 0.75rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(217,164,65,0.15)}
+    .report-content h3{font-family:"Noto Serif SC",serif;font-size:1.05rem;color:#2E295B;margin:1.25rem 0 0.5rem}
+    .report-content p{margin-bottom:0.75rem}
+    .report-content ul,.report-content ol{padding-left:1.5rem;margin-bottom:0.75rem}
+    .report-content li{margin-bottom:0.25rem}
+    .footer{text-align:center;padding:1.5rem;font-size:0.7rem;color:#7B7488;font-family:"Noto Sans SC",sans-serif}
+    .footer a{color:#D9A441;text-decoration:none}
+    @media(max-width:640px){.card{padding:1.5rem}.container{margin:1rem auto}}
+    </style>';
+    echo '</head><body>';
+    echo '<div class="header"><div class="badge">' . esc_html($planLabel) . '</div><h1>OraSage 命理报告</h1>';
+    if ($date) echo '<p class="meta">生成于 ' . esc_html($date) . '</p>';
+    echo '</div>';
+    echo '<div class="container"><div class="card"><div class="report-content">' . $content . '</div></div></div>';
+    echo '<div class="footer"><p>由 <a href="' . esc_url(home_url()) . '">OraSage</a> 生成 · 仅供参考</p></div>';
+    echo '</body></html>';
+    exit;
+}
+
+// ════════════════════════════════════════════════════════════════
+// 2c. 旧的 save-report 逻辑（已废弃，见上方重构版本）
+// ════════════════════════════════════════════════════════════════
+function orasage_save_report_old($request) {
+    $params = $request->get_json_params();
+
+    $email         = sanitize_email($params['email'] ?? '');
+    $name          = sanitize_text_field($params['name'] ?? '');
+    $planType      = sanitize_text_field($params['planType'] ?? '');
+    $price         = sanitize_text_field($params['price'] ?? '');
+    $reportContent = wp_kses_post($params['reportContent'] ?? '');
+    $sections      = $params['sections'] ?? [];
+    $createdAt     = sanitize_text_field($params['createdAt'] ?? '');
+
+    if (empty($email) || empty($reportContent)) {
+        return new WP_Error(
+            'missing_fields',
+            'Email and reportContent are required',
+            ['status' => 400]
+        );
+    }
+
+    // 查找或创建用户（以邮箱为用户名）
+    $user = get_user_by('email', $email);
+    if (!$user) {
+        $username = sanitize_user(strstr($email, '@', true), true);
+        // 确保用户名唯一
+        if (username_exists($username)) {
+            $username = $username . '_' . wp_rand(100, 999);
+        }
+        $user_id = wp_create_user($username, wp_generate_password(), $email);
+        if (is_wp_error($user_id)) {
+            return new WP_Error(
+                'user_create_failed',
+                'Failed to create user: ' . $user_id->get_error_message(),
+                ['status' => 500]
+            );
+        }
+        wp_update_user([
+            'ID'           => $user_id,
+            'display_name' => $name ?: $username,
+        ]);
+
+        // 新用户发送欢迎+密码邮件
+        wp_new_user_notification($user_id, null, 'both');
+    } else {
+        $user_id = $user->ID;
+    }
+
+    // 保存报告到用户 meta
+    $reports   = get_user_meta($user_id, 'orasage_reports', true) ?: [];
+    $timestamp = $createdAt ?: current_time('mysql');
+    $reportId  = wp_rand(10000, 99999) . '_' . time();
+    $token     = sha1($email . $reportId . wp_rand());
+    $reports[] = [
+        'id'           => $reportId,
+        'token'        => $token,
+        'plan_type'    => $planType,
+        'price'        => $price,
+        'report'       => $reportContent,
+        'sections'     => $sections,
+        'created_at'   => $timestamp,
+    ];
+    update_user_meta($user_id, 'orasage_reports', $reports);
+
+    // 构建公开访问链接
+    $viewUrl = home_url('/wp-json/orasage/v1/report-view/' . $token);
+
+    // 发送邮件通知（带上链接）
+    $plan_labels = [
+        'basic'    => '深度解读',
+        'advanced' => '能量手串',
+        'premium'  => '终极能量礼盒',
+    ];
+    $planLabel = $plan_labels[$planType] ?? $planType;
+
+    wp_mail(
+        $email,
+        '您的 OraSage 命理报告已就绪',
+        "您好" . ($name ? " $name" : "") . "，\n\n" .
+        "您购买的「{$planLabel}」方案命理报告已完成。\n\n" .
+        "查看报告：" . $viewUrl . "\n\n" .
+        "感谢您的信任与支持！\n" .
+        "OraSage 团队\n" .
+        home_url()
+    );
+
+    return [
+        'success'    => true,
+        'user_id'    => $user_id,
+        'report_id'  => $reportId,
+        'token'      => $token,
+        'view_url'   => $viewUrl,
         'message'    => 'Report saved successfully',
     ];
 }
