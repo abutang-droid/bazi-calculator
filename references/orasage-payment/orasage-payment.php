@@ -808,43 +808,14 @@ function orasage_my_reports_shortcode(): string {
             $html .= '<p style="font-size:0.875rem; color:#5D5973; margin-bottom:0.75rem;">价格：<strong>¥' . esc_html($price) . '</strong></p>';
         }
 
-        $html .= '<a href="javascript:void(0)" onclick="orasageViewReport(\'' . esc_js($reportId) . '\')" ' .
-                 'style="display:inline-block; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.8rem; font-weight:600; cursor:pointer;">查看报告</a>';
+        $html .= '<a href="' . esc_url($found['view_url'] ?? home_url('/wp-json/orasage/v1/report-view/' . ($found['token'] ?? ''))) . '" target="_blank" ' .
+                 'class="orasage-download-btn" style="display:inline-flex;align-items:center;gap:0.375rem;padding:0.5rem 1.25rem;background:#D9A441;color:#FFF;border-radius:8px;text-decoration:none;font-size:0.8rem;font-weight:600;cursor:pointer;">' .
+             '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' .
+             '下载/查看报告</a>';
         $html .= '</div>';
     }
 
     $html .= '</div>';
-
-    // 查看报告的弹窗（用 JS 隐藏/显示）
-    $html .= '<div id="orasage-report-viewer" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(14,12,9,0.7); z-index:999998; overflow-y:auto;">';
-    $html .= '<div style="max-width:700px; margin:2rem auto; background:#FFF; border-radius:16px; padding:2rem; position:relative;">';
-    $html .= '<span onclick="document.getElementById(\'orasage-report-viewer\').style.display=\'none\'" style="position:absolute; top:1rem; right:1rem; cursor:pointer; font-size:1.5rem; color:#888; line-height:1;">&times;</span>';
-    $html .= '<div id="orasage-report-content" style="margin-top:1rem;"></div>';
-    $html .= '</div></div>';
-
-    // 报告数据注入（JSON → JS）
-    $reports_json = wp_json_encode(array_map(function ($r) {
-        return [
-            'id'         => $r['id'] ?? '',
-            'plan_type'  => $r['plan_type'] ?? '',
-            'price'      => $r['price'] ?? '',
-            'created_at' => $r['created_at'] ?? '',
-            'report'     => $r['report'] ?? '',
-        ];
-    }, $reports));
-
-    $html .= '<script>
-    var ORASAGE_REPORTS = ' . $reports_json . ';
-    function orasageViewReport(reportId) {
-        var report = ORASAGE_REPORTS.find(function(r) { return r.id === reportId; });
-        if (!report) return;
-        var viewer = document.getElementById("orasage-report-viewer");
-        var content = document.getElementById("orasage-report-content");
-        content.innerHTML = "<div style=\"font-family:serif; line-height:1.8; color:#3D3852;\">" +
-            report.report.replace(/\n/g, "<br>") + "</div>";
-        viewer.style.display = "block";
-    }
-    </script>';
 
     return $html;
 }
