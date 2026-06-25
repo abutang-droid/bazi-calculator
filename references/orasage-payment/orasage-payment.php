@@ -905,7 +905,7 @@ add_action('woocommerce_account_orasage-reports_endpoint', function () {
         if ($title) echo '<p style="font-size:0.85rem; color:#2E295B; font-weight:600; margin:0 0 0.3rem; font-family:\'Noto Serif SC\',serif;">' . esc_html($title) . '</p>';
         if ($excerpt) echo '<p style="font-size:0.75rem; color:#7B7488; line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 0.75rem;">' . esc_html($excerpt) . '</p>';
         if ($reportUrl) {
-            echo '<a href="' . esc_url($reportUrl) . '" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600; font-family:\'Noto Sans SC\',sans-serif;">';
+            echo '<a href="' . esc_url($reportUrl) . '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600; font-family:\'Noto Sans SC\',sans-serif;">';
             echo '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
             echo '查看报告 →</a>';
         }
@@ -974,7 +974,7 @@ function orasage_my_reports_shortcode(): string {
         if ($title) $html .= '<p style="font-size:0.85rem; color:#2E295B; font-weight:600; margin:0 0 0.3rem; font-family:\'Noto Serif SC\',serif;">' . esc_html($title) . '</p>';
         if ($excerpt) $html .= '<p style="font-size:0.75rem; color:#7B7488; line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 0.75rem;">' . esc_html($excerpt) . '</p>';
         if ($reportUrl) {
-            $html .= '<a href="' . esc_url($reportUrl) . '" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600;">查看报告 →</a>';
+            $html .= '<a href="' . esc_url($reportUrl) . '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600;">查看报告 →</a>';
         }
         $html .= '</div>';
     }
