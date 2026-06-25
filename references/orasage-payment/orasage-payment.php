@@ -176,24 +176,8 @@ function orasage_save_report($request) {
         }
     }
 
-    // 发送邮件通知（带上链接）
-    $plan_labels = [
-        'basic'    => '深度解读',
-        'advanced' => '能量手串',
-        'premium'  => '终极能量礼盒',
-    ];
-    $planLabel = $plan_labels[$planType] ?? $planType;
-
-    wp_mail(
-        $email,
-        '您的 OraSage 命理报告已就绪',
-        "您好" . ($name ? " $name" : "") . "，\n\n" .
-        "您购买的「{$planLabel}」方案命理报告已完成。\n\n" .
-        "查看报告：" . $viewUrl . "\n\n" .
-        "感谢您的信任与支持！\n" .
-        "OraSage 团队\n" .
-        home_url()
-    );
+    // ──────────── 注意：不再发送邮件。报告通过计算器页面直接展示
+    //                  + 用户中心的「我的报告」栏目
 
     return [
         'success'    => true,

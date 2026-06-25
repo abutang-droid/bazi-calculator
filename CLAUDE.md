@@ -2,6 +2,12 @@
 
 提交信息用中文
 
+修改代码之前必须让我确认
+
+改动插件或者本地服务必须要加版本号
+
+每次做完任务简单总结，告诉我你完成了什么工作
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project: Orasage (八字排盘计算器)
