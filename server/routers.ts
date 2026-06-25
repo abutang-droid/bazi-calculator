@@ -612,11 +612,13 @@ export const appRouter = router({
           if (email) {
             let reportUrl = '';
             try {
-              // ① 生成静态 HTML 报告，保存到 dist/public/reports/
+              // ① 生成静态 HTML 报告，保存到 public/reports/
               const reportId = `report_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
               const fileName = `${reportId}.html`;
-              const reportsDir = path.resolve(import.meta.dirname, '..', 'dist', 'public', 'reports');
+              // 与 serveStatic distPath 对齐：production = server/_core/public, dev = dist/public
+              const reportsDir = path.resolve(import.meta.dirname, '_core', 'public', 'reports');
               fs.mkdirSync(reportsDir, { recursive: true });
+              console.log('[StaticReport] reportsDir:', reportsDir);
 
               const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
               const planLabel = planLabelMap[input.planType] || input.planType;

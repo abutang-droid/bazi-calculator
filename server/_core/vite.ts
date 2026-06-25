@@ -53,14 +53,28 @@ export function serveStatic(app: Express) {
       ? path.resolve(import.meta.dirname, "../..", "dist", "public")
       : path.resolve(import.meta.dirname, "public");
 
-  // 生产环境 dbg
-  console.log(`[serveStatic] NODE_ENV=${process.env.NODE_ENV}, distPath=${distPath}, cwd=${process.cwd()}, __dirname=${import.meta.dirname}`);
+  console.log(`[serveStatic] NODE_ENV=${process.env.NODE_ENV}, distPath=${distPath}`);
 
+  // 检查构建目录
   if (!fs.existsSync(distPath)) {
-    console.error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`
-    );
+    console.error(`Could not find the build directory: ${distPath}, make sure to build the client first`);
   }
+
+  // 确保 reports 目录存在（用于静态报告 HTML）
+  const reportsDir = path.join(distPath, "reports");
+  if (!fs.existsSync(reportsDir)) {
+    fs.mkdirSync(reportsDir, { recursive: true });
+    console.log(`[serveStatic] Created reports dir: ${reportsDir}`);
+  }
+
+  // /reports/* 路由必须在 app.use(express.static) 之前注册，否则 SPA fallback 会吃掉它
+  app.use("/reports", (req, res, next) => {
+    const filePath = path.join(reportsDir, path.basename(req.path));
+    if (fs.existsSync(filePath)) {
+      return res.sendFile(filePath);
+    }
+    next();
+  });
 
   app.use(express.static(distPath));
 
