@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.3.0
+ * Version: 2.4.0
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.3.0');
+define('ORASAGE_VERSION', '2.4.0');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
@@ -105,13 +105,6 @@ add_action('rest_api_init', function () {
         'callback'            => 'orasage_get_reports_by_email',
         'permission_callback' => '__return_true',
     ]);
-
-    // ── 通过 email+token 获取单份报告详情 ──────────────────
-    register_rest_route('orasage/v1', '/report-detail', [
-        'methods'             => 'GET',
-        'callback'            => 'orasage_get_report_detail',
-        'permission_callback' => '__return_true',
-    ]);
 });
 
 // ════════════════════════════════════════════════════════════════
@@ -120,18 +113,19 @@ add_action('rest_api_init', function () {
 function orasage_save_report($request) {
     $params = $request->get_json_params();
 
-    $email         = sanitize_email($params['email'] ?? '');
-    $name          = sanitize_text_field($params['name'] ?? '');
-    $planType      = sanitize_text_field($params['planType'] ?? '');
-    $price         = sanitize_text_field($params['price'] ?? '');
-    $reportContent = wp_kses_post($params['reportContent'] ?? '');
-    $sections      = $params['sections'] ?? [];
-    $createdAt     = sanitize_text_field($params['createdAt'] ?? '');
+    $email       = sanitize_email($params['email'] ?? '');
+    $name        = sanitize_text_field($params['name'] ?? '');
+    $planType    = sanitize_text_field($params['planType'] ?? '');
+    $price       = sanitize_text_field($params['price'] ?? '');
+    $reportUrl   = esc_url_raw($params['report_url'] ?? '');
+    $reportTitle = sanitize_text_field($params['report_title'] ?? '');
+    $excerpt     = sanitize_text_field($params['excerpt'] ?? '');
+    $createdAt   = sanitize_text_field($params['createdAt'] ?? '');
 
-    if (empty($email) || empty($reportContent)) {
+    if (empty($email) || empty($reportUrl)) {
         return new WP_Error(
             'missing_fields',
-            'Email and reportContent are required',
+            'Email and report_url are required',
             ['status' => 400]
         );
     }
@@ -140,7 +134,6 @@ function orasage_save_report($request) {
     $user = get_user_by('email', $email);
     if (!$user) {
         $username = sanitize_user(strstr($email, '@', true), true);
-        // 确保用户名唯一
         if (username_exists($username)) {
             $username = $username . '_' . wp_rand(100, 999);
         }
@@ -156,61 +149,48 @@ function orasage_save_report($request) {
             'ID'           => $user_id,
             'display_name' => $name ?: $username,
         ]);
-
-        // 新用户发送欢迎+密码邮件
         wp_new_user_notification($user_id, null, 'both');
     } else {
         $user_id = $user->ID;
     }
 
-    // 保存报告到用户 meta
-    $reports   = get_user_meta($user_id, 'orasage_reports', true) ?: [];
-
-    // 确保 $reports 是数组（某些存值时可能被序列化包裹）
+    // 保存报告到用户 meta（不存全文，只存 URL + 标题 + 摘要）
+    $reports = get_user_meta($user_id, 'orasage_reports', true) ?: [];
     if (!is_array($reports)) {
         $reports = [];
         update_user_meta($user_id, 'orasage_reports', $reports);
     }
 
-    $timestamp = $createdAt ?: current_time('mysql');
-    $reportId  = wp_rand(10000, 99999) . '_' . time();
-    $token     = sha1($email . $reportId . wp_rand());
-    $reports[] = [
+    $timestamp    = $createdAt ?: current_time('mysql');
+    $reportId     = wp_rand(10000, 99999) . '_' . time();
+    $reports[]    = [
         'id'           => $reportId,
-        'token'        => $token,
         'plan_type'    => $planType,
         'price'        => $price,
-        'report'       => $reportContent,
-        'sections'     => $sections,
+        'report_url'   => $reportUrl,
+        'report_title' => $reportTitle,
+        'excerpt'      => $excerpt,
         'created_at'   => $timestamp,
     ];
     update_user_meta($user_id, 'orasage_reports', $reports);
 
-    // 构建公开访问链接
-    $viewUrl = home_url('/wp-json/orasage/v1/report-view/' . $token);
-
-    // 同时写入 WooCommerce 虚拟下载项（通过订单关联）
+    // 可选：写入 WooCommerce 订单
     $orderId = intval($params['order_id'] ?? 0);
     if ($orderId) {
         $order = wc_get_order($orderId);
         if ($order && in_array($order->get_status(), ['completed', 'processing', 'on-hold'])) {
-            $order->update_meta_data('_orasage_report_token', $token);
-            $order->update_meta_data('_orasage_report_url', $viewUrl);
+            $order->update_meta_data('_orasage_report_url', $reportUrl);
             $order->update_meta_data('_orasage_report_date', $timestamp);
             $order->save();
         }
     }
 
-    // ──────────── 注意：不再发送邮件。报告通过计算器页面直接展示
-    //                  + 用户中心的「我的报告」栏目
-
     return [
-        'success'    => true,
-        'user_id'    => $user_id,
-        'report_id'  => $reportId,
-        'token'      => $token,
-        'view_url'   => $viewUrl,
-        'message'    => 'Report saved successfully',
+        'success'   => true,
+        'user_id'   => $user_id,
+        'report_id' => $reportId,
+        'report_url' => $reportUrl,
+        'message'   => 'Report saved successfully',
     ];
 }
 
@@ -248,16 +228,14 @@ function orasage_get_reports_by_email($request) {
     });
 
     $summary = array_map(function ($r) {
-        $reportContent = $r['report'] ?? '';
-        $excerpt = mb_substr(wp_strip_all_tags($reportContent), 0, 200);
         return [
-            'id'         => $r['id'] ?? '',
-            'token'      => $r['token'] ?? '',
-            'plan_type'  => $r['plan_type'] ?? '',
-            'price'      => $r['price'] ?? '',
-            'excerpt'    => $excerpt . (mb_strlen($reportContent) > 200 ? '…' : ''),
-            'created_at' => $r['created_at'] ?? '',
-            'view_url'   => home_url('/wp-json/orasage/v1/report-view/' . ($r['token'] ?? '')),
+            'id'           => $r['id'] ?? '',
+            'plan_type'    => $r['plan_type'] ?? '',
+            'price'        => $r['price'] ?? '',
+            'report_url'   => $r['report_url'] ?? '',
+            'report_title' => $r['report_title'] ?? '',
+            'excerpt'      => $r['excerpt'] ?? '',
+            'created_at'   => $r['created_at'] ?? '',
         ];
     }, $reports);
 
@@ -393,17 +371,15 @@ function orasage_get_my_reports() {
         return strtotime($b['created_at'] ?? '') - strtotime($a['created_at'] ?? '');
     });
 
-    // 去除 report 正文以减轻载荷，只返回摘要
     $summary = array_map(function ($r) {
-        $reportContent = $r['report'] ?? '';
-        // 取前 200 字作为摘要
-        $excerpt       = mb_substr(wp_strip_all_tags($reportContent), 0, 200);
         return [
-            'id'         => $r['id'] ?? '',
-            'plan_type'  => $r['plan_type'] ?? '',
-            'price'      => $r['price'] ?? '',
-            'excerpt'    => $excerpt . (mb_strlen($reportContent) > 200 ? '…' : ''),
-            'created_at' => $r['created_at'] ?? '',
+            'id'           => $r['id'] ?? '',
+            'plan_type'    => $r['plan_type'] ?? '',
+            'price'        => $r['price'] ?? '',
+            'report_url'   => $r['report_url'] ?? '',
+            'report_title' => $r['report_title'] ?? '',
+            'excerpt'      => $r['excerpt'] ?? '',
+            'created_at'   => $r['created_at'] ?? '',
         ];
     }, $reports);
 
@@ -880,7 +856,7 @@ add_filter('woocommerce_account_menu_items', function ($items) {
     return $new;
 });
 
-// 渲染「我的报告」页面内容 — 通过 iframe 嵌入计算器专属报告页
+// 渲染「我的报告」页面内容 — PHP 直接渲染列表，新开窗打开报告
 add_action('woocommerce_account_orasage-reports_endpoint', function () {
     if (!is_user_logged_in()) {
         echo '<div style="padding:2rem; text-align:center; background:#F7F4FA; border-radius:12px; color:#5D5973;">' .
@@ -890,37 +866,61 @@ add_action('woocommerce_account_orasage-reports_endpoint', function () {
         return;
     }
 
-    $user   = wp_get_current_user();
-    $email  = $user->user_email;
-    $secret = defined('ORASAGE_REPORT_SECRET') ? ORASAGE_REPORT_SECRET : wp_salt('auth');
-    $token  = hash_hmac('sha256', $email, $secret);
+    $user_id = get_current_user_id();
+    $reports = get_user_meta($user_id, 'orasage_reports', true) ?: [];
+    if (!is_array($reports)) $reports = [];
 
-    $calculatorUrl = defined('ORASAGE_CALCULATOR_URL')
-        ? rtrim(ORASAGE_CALCULATOR_URL, '/')
-        : 'https://api1.lilyfunnlove.com';
+    if (empty($reports)) {
+        echo '<div style="padding:3rem; text-align:center; background:#F7F4FA; border-radius:12px; color:#5D5973;">' .
+             '<p style="font-size:1.1rem;">暂无命理报告。</p>' .
+             '<p style="font-size:0.875rem; margin-top:0.5rem;">完成一次排盘并购买后，报告将自动出现在这里。</p>' .
+             '</div>';
+        return;
+    }
 
-    $iframeSrc = esc_url($calculatorUrl . '/reports?email=' . urlencode($email) . '&token=' . urlencode($token));
+    usort($reports, function ($a, $b) {
+        return strtotime($b['created_at'] ?? '') - strtotime($a['created_at'] ?? '');
+    });
 
-    echo '<div style="min-height:700px; background:#F7F4FA;">';
-    echo '<iframe id="orasage-reports-iframe" src="' . $iframeSrc . '" ';
-    echo 'style="width:100%; min-height:700px; border:none;" ';
-    echo 'allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups">';
-    echo '</iframe>';
+    $plan_labels = ['basic' => '深度解读', 'advanced' => '能量手串', 'premium' => '终极能量礼盒'];
+
+    echo '<div style="font-family:\'Noto Sans SC\',sans-serif; max-width:680px; margin:0 auto;">';
+    echo '<div style="text-align:center; margin-bottom:1rem;">';
+    echo '<h2 style="font-size:1.1rem; font-weight:700; color:#2E295B; margin:0 0 0.2rem; font-family:\'Noto Serif SC\',serif;">我的报告</h2>';
+    echo '<p style="font-size:0.7rem; color:#7B7488; margin:0;">共 ' . count($reports) . ' 份命理报告</p>';
     echo '</div>';
+    echo '<div style="display:flex; flex-direction:column; gap:0.75rem;">';
 
-    // iframe 高度自适应（只监听 reports-iframe 的消息，不干扰计算器 iframe）
-    echo '<script>';
-    echo '(function() {';
-    echo '  window.addEventListener("message", function(e) {';
-    echo '    if (!e.data || e.data.action !== "SET_IFRAME_HEIGHT" || !e.data.height) return;';
-    echo '    var f = document.getElementById("orasage-reports-iframe");';
-    echo '    if (f && e.source === f.contentWindow) {';
-    echo '      f.style.height = (e.data.height + 40) + "px";';
-    echo '      f.style.minHeight = "auto";';
-    echo '    }';
-    echo '  });';
-    echo '})();';
-    echo '</script>';
+    foreach ($reports as $r) {
+        $plan      = $r['plan_type'] ?? '';
+        $planLabel = $plan_labels[$plan] ?? $plan;
+        $price     = $r['price'] ?? '';
+        $date      = $r['created_at'] ?? '';
+        $title     = $r['report_title'] ?? ($planLabel . '报告');
+        $excerpt   = $r['excerpt'] ?? '';
+        $reportUrl = $r['report_url'] ?? '';
+
+        echo '<div style="background:#FFF; border:1px solid rgba(217,164,65,0.15); border-radius:14px; padding:1.1rem; box-shadow:0 2px 12px rgba(46,41,91,0.05);">';
+        echo '<div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">';
+        echo '<span style="font-size:0.7rem; font-weight:600; color:#D9A441; background:rgba(217,164,65,0.08); padding:2px 10px; border-radius:999px;">' . esc_html($planLabel) . '</span>';
+        if ($date) echo '<span style="font-size:0.65rem; color:#7B7488;">' . esc_html($date) . '</span>';
+        echo '</div>';
+        if ($price) echo '<p style="font-size:0.8rem; color:#3D3A5C; margin-bottom:0.5rem;">¥<strong style="color:#D9A441;">' . esc_html($price) . '</strong></p>';
+        if ($title) echo '<p style="font-size:0.85rem; color:#2E295B; font-weight:600; margin:0 0 0.3rem; font-family:\'Noto Serif SC\',serif;">' . esc_html($title) . '</p>';
+        if ($excerpt) echo '<p style="font-size:0.75rem; color:#7B7488; line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 0.75rem;">' . esc_html($excerpt) . '</p>';
+        if ($reportUrl) {
+            echo '<a href="' . esc_url($reportUrl) . '" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600; font-family:\'Noto Sans SC\',sans-serif;">';
+            echo '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+            echo '查看报告 →</a>';
+        }
+        echo '</div>';
+    }
+
+    echo '</div>';
+    echo '<div style="text-align:center; margin-top:2rem; padding-bottom:1rem;">';
+    echo '<p style="font-size:0.65rem; color:#7B7488; margin:0; opacity:0.6;">由 <span style="color:#D9A441;">OraSage</span> 提供 · 仅供参考</p>';
+    echo '</div>';
+    echo '</div>';
 });
 
 // 刷新 rewrite（插件激活时）
@@ -928,7 +928,7 @@ add_action('orasage_flush_rewrite', function () {
     flush_rewrite_rules();
 });
 
-// ─── 短代码（保留兼容旧用法，也改为 iframe 渲染） ───
+// ─── 短代码（保留兼容） ───
 add_shortcode('orasage_my_reports', 'orasage_my_reports_shortcode');
 
 function orasage_my_reports_shortcode(): string {
@@ -939,35 +939,52 @@ function orasage_my_reports_shortcode(): string {
                '</div>';
     }
 
-    $user   = wp_get_current_user();
-    $email  = $user->user_email;
-    $secret = defined('ORASAGE_REPORT_SECRET') ? ORASAGE_REPORT_SECRET : wp_salt('auth');
-    $token  = hash_hmac('sha256', $email, $secret);
+    $user_id = get_current_user_id();
+    $reports = get_user_meta($user_id, 'orasage_reports', true) ?: [];
+    if (!is_array($reports)) $reports = [];
 
-    $calculatorUrl = defined('ORASAGE_CALCULATOR_URL')
-        ? rtrim(ORASAGE_CALCULATOR_URL, '/')
-        : 'https://api1.lilyfunnlove.com';
+    if (empty($reports)) {
+        return '<div style="padding:3rem; text-align:center; background:#F7F4FA; border-radius:12px; color:#5D5973;">' .
+               '<p style="font-size:1.1rem;">暂无命理报告。</p>' .
+               '<p style="font-size:0.875rem; margin-top:0.5rem;">完成一次排盘并购买后，报告将自动出现在这里。</p>' .
+               '</div>';
+    }
 
-    $iframeSrc = esc_url($calculatorUrl . '/reports?email=' . urlencode($email) . '&token=' . urlencode($token));
+    usort($reports, function ($a, $b) {
+        return strtotime($b['created_at'] ?? '') - strtotime($a['created_at'] ?? '');
+    });
 
-    return '<div style="min-height:700px; background:#F7F4FA;">' .
-        '<iframe id="orasage-reports-iframe" src="' . $iframeSrc . '" ' .
-        'style="width:100%; min-height:700px; border:none;" ' .
-        'allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms allow-popups">' .
-        '</iframe>' .
-        '</div>' .
-        '<script>' .
-        '(function() {' .
-        '  window.addEventListener("message", function(e) {' .
-        '    if (!e.data || e.data.action !== "SET_IFRAME_HEIGHT" || !e.data.height) return;' .
-        '    var f = document.getElementById("orasage-reports-iframe");' .
-        '    if (f && e.source === f.contentWindow) {' .
-        '      f.style.height = (e.data.height + 40) + "px";' .
-        '      f.style.minHeight = "auto";' .
-        '    }' .
-        '  });' .
-        '})();' .
-        '</script>';
+    $plan_labels = ['basic' => '深度解读', 'advanced' => '能量手串', 'premium' => '终极能量礼盒'];
+
+    $html = '<div style="font-family:\'Noto Sans SC\',sans-serif;">';
+    $html .= '<h2 style="font-size:1.1rem; font-weight:700; color:#2E295B; margin:0 0 0.75rem; font-family:\'Noto Serif SC\',serif;">我的报告</h2>';
+    $html .= '<div style="display:flex; flex-direction:column; gap:0.75rem;">';
+
+    foreach ($reports as $r) {
+        $plan      = $r['plan_type'] ?? '';
+        $planLabel = $plan_labels[$plan] ?? $plan;
+        $price     = $r['price'] ?? '';
+        $date      = $r['created_at'] ?? '';
+        $title     = $r['report_title'] ?? ($planLabel . '报告');
+        $excerpt   = $r['excerpt'] ?? '';
+        $reportUrl = $r['report_url'] ?? '';
+
+        $html .= '<div style="background:#FFF; border:1px solid rgba(217,164,65,0.15); border-radius:14px; padding:1.1rem; box-shadow:0 2px 12px rgba(46,41,91,0.05);">';
+        $html .= '<div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">';
+        $html .= '<span style="font-size:0.7rem; font-weight:600; color:#D9A441; background:rgba(217,164,65,0.08); padding:2px 10px; border-radius:999px;">' . esc_html($planLabel) . '</span>';
+        if ($date) $html .= '<span style="font-size:0.65rem; color:#7B7488;">' . esc_html($date) . '</span>';
+        $html .= '</div>';
+        if ($price) $html .= '<p style="font-size:0.8rem; color:#3D3A5C; margin-bottom:0.5rem;">¥<strong style="color:#D9A441;">' . esc_html($price) . '</strong></p>';
+        if ($title) $html .= '<p style="font-size:0.85rem; color:#2E295B; font-weight:600; margin:0 0 0.3rem; font-family:\'Noto Serif SC\',serif;">' . esc_html($title) . '</p>';
+        if ($excerpt) $html .= '<p style="font-size:0.75rem; color:#7B7488; line-height:1.6; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:0 0 0.75rem;">' . esc_html($excerpt) . '</p>';
+        if ($reportUrl) {
+            $html .= '<a href="' . esc_url($reportUrl) . '" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; padding:0.5rem 1.25rem; background:#D9A441; color:#FFF; border-radius:8px; text-decoration:none; font-size:0.75rem; font-weight:600;">查看报告 →</a>';
+        }
+        $html .= '</div>';
+    }
+
+    $html .= '</div></div>';
+    return $html;
 }
 
 // ════════════════════════════════════════════════════════════════

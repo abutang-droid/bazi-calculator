@@ -9,6 +9,8 @@ import { eq, desc } from "drizzle-orm";
 import { invokeLLM } from "./_core/llm";
 import { ENV } from "./_core/env";
 import { PLAN_OPTIONS } from "@shared/types";
+import fs from "fs";
+import path from "path";
 
 // ─── 工具函数 ──────────────────────────────────────────────────────────────
 
@@ -608,47 +610,105 @@ export const appRouter = router({
           }
 
           if (email) {
-            let viewUrl = '';
+            let reportUrl = '';
             try {
+              // ① 生成静态 HTML 报告，保存到 dist/public/reports/
+              const reportId = `report_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+              const fileName = `${reportId}.html`;
+              const reportsDir = path.resolve(import.meta.dirname, '..', 'dist', 'public', 'reports');
+              fs.mkdirSync(reportsDir, { recursive: true });
+
+              const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
+              const planLabel = planLabelMap[input.planType] || input.planType;
+              const dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+              // 将 Markdown 转为简单 HTML 段落
+              const reportHtml = input.reportContent
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/^- (.+)$/gm, '<li>$1</li>')
+                .replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+
+              const staticHtml = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${planLabel} - OraSage</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Serif SC",serif;background:#F7F4FA;color:#3D3852;line-height:1.8}
+.container{max-width:720px;margin:2rem auto;padding:0 1rem}
+.card{background:#FFF;border-radius:16px;padding:2.5rem;box-shadow:0 4px 24px rgba(46,41,91,0.06);border:1px solid #E7E1EE;margin-bottom:1.5rem}
+.header{text-align:center;padding:2.5rem 1rem 1.5rem}
+.header h1{font-family:"Noto Serif SC",serif;font-size:1.6rem;color:#2E295B;margin-bottom:0.25rem}
+.header .meta{font-size:0.8rem;color:#7B7488}
+.header .badge{display:inline-block;background:rgba(217,164,65,0.1);color:#D9A441;padding:0.2rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;margin-bottom:0.5rem}
+.report-content h2{font-size:1.15rem;color:#2E295B;margin:1.75rem 0 0.75rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(217,164,65,0.15)}
+.report-content h3{font-size:1.05rem;color:#2E295B;margin:1.25rem 0 0.5rem}
+.report-content h1{font-size:1.25rem;color:#2E295B;margin:1.5rem 0 0.5rem}
+.report-content p{margin-bottom:0.75rem}
+.report-content ul{padding-left:1.5rem;margin-bottom:0.75rem}
+.report-content li{margin-bottom:0.25rem}
+.report-content strong{color:#2E295B}
+.footer{text-align:center;padding:1.5rem;font-size:0.7rem;color:#7B7488;font-family:"Noto Sans SC",sans-serif}
+.footer a{color:#D9A441;text-decoration:none}
+@media(max-width:640px){.card{padding:1.5rem}.container{margin:1rem auto}}
+</style>
+</head>
+<body>
+<div class="header"><div class="badge">${planLabel}</div><h1>OraSage 命理报告</h1>
+<p class="meta">生成于 ${dateStr}</p></div>
+<div class="container"><div class="card"><div class="report-content"><p>${reportHtml}</p></div></div></div>
+<div class="footer"><p>由 <a href="https://www.c2.pub">OraSage</a> 生成 · 仅供参考</p></div>
+</body>
+</html>`;
+
+              const filePath = path.join(reportsDir, fileName);
+              fs.writeFileSync(filePath, staticHtml, 'utf-8');
+
+              // report_url: 计算器域名下的公开路径
+              reportUrl = `https://api1.lilyfunnlove.com/reports/${fileName}`;
+              console.log('[StaticReport] Saved to:', filePath, 'URL:', reportUrl);
+
+              // ② 推送 report_url + 标题摘要到 WordPress 用户中心
               const wpUrl = ENV.wordpressUrl;
-              if (!wpUrl) {
-                console.error('[WordPress] WORDPRESS_URL not configured');
-                return { success: false, error: 'WORDPRESS_URL not configured', planType: input.planType };
-              }
-              const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
-              console.log('[WordPress] Pushing report to:', apiUrl, 'email:', email);
-              const res = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({
-                  email,
-                  name: buyerName,
-                  planType: input.planType,
-                  price: priceMap[input.planType],
-                  reportContent: input.reportContent,
-                  sections: input.sections,
-                  createdAt: new Date().toISOString(),
-                  order_id: input.wooOrderId || undefined,
-                }),
-              });
-              const text = await res.text();
-              console.log('[WordPress] Push response:', res.status, text.substring(0, 300));
-              if (res.ok) {
-                try {
-                  const result = JSON.parse(text);
-                  viewUrl = result?.view_url || '';
-                  if (viewUrl) {
-                    console.log('[WordPress] Report view URL:', viewUrl);
-                  }
-                } catch {}
-              } else {
-                console.error('[WordPress] Push failed with status', res.status, ':', text.substring(0, 500));
+              if (wpUrl) {
+                const title = (input.reportContent || '').match(/^###\s*(.+)$/m);
+                const reportTitle = title ? title[1].replace(/[*#]/g, '').trim() : `${planLabel} · ${buyerName || email}`;
+                const excerpt = (input.reportContent || '').slice(0, 200).replace(/[*#]/g, '').trim();
+
+                const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
+                console.log('[WordPress] Pushing report URL to:', apiUrl, 'email:', email);
+                const res = await fetch(apiUrl, {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({
+                    email,
+                    name: buyerName,
+                    planType: input.planType,
+                    price: priceMap[input.planType],
+                    report_url: reportUrl,
+                    report_title: reportTitle,
+                    excerpt,
+                    createdAt: new Date().toISOString(),
+                    order_id: input.wooOrderId || undefined,
+                  }),
+                });
+                const text = await res.text();
+                console.log('[WordPress] Push response:', res.status, text.substring(0, 300));
               }
             } catch (e) {
-              console.error('[WordPress] Failed to push report:', e);
+              console.error('[StaticReport] Failed to generate or push:', e);
             }
 
-            return { success: true, planType: input.planType, view_url: viewUrl || undefined };
+            return { success: true, planType: input.planType, report_url: reportUrl || undefined };
           } else {
             console.warn('[WordPress] Cannot push report: no email available. wooOrderId:', input.wooOrderId);
           }
@@ -692,43 +752,6 @@ export const appRouter = router({
           throw new Error("PDF not yet generated");
         }
         return { pdfUrl: report[0].pdfUrl };
-      }),
-
-    /** 用户中心：通过 email+token 获取报告列表（无需登录） */
-    getReportsByEmail: publicProcedure
-      .input(z.object({
-        email: z.string().email(),
-        token: z.string(),
-      }))
-      .query(async ({ input }) => {
-        const wpUrl = ENV.wordpressUrl;
-        if (!wpUrl) throw new Error("WORDPRESS_URL not configured");
-        const res = await fetch(`${wpUrl}/wp-json/orasage/v1/reports-by-email`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: input.email, token: input.token }),
-        });
-        if (!res.ok) return { total: 0, reports: [] };
-        const data = await res.json() as any;
-        return { total: data?.total ?? 0, reports: data?.reports ?? [] };
-      }),
-
-    /** 用户中心：通过 email+token 获取单份报告详情（无需登录） */
-    getReportDetail: publicProcedure
-      .input(z.object({
-        email: z.string().email(),
-        token: z.string(),
-        reportId: z.string(),
-      }))
-      .query(async ({ input }) => {
-        const wpUrl = ENV.wordpressUrl;
-        if (!wpUrl) throw new Error("WORDPRESS_URL not configured");
-        const params = new URLSearchParams({ email: input.email, token: input.token, report_id: input.reportId });
-        const res = await fetch(`${wpUrl}/wp-json/orasage/v1/report-detail?${params.toString()}`);
-        if (!res.ok) throw new Error("Report not found");
-        const data = await res.json() as any;
-        if (!data?.report) throw new Error("Report not found");
-        return data.report;
       }),
   }),
 });
