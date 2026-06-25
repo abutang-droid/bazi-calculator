@@ -170,8 +170,8 @@ const ui: TranslationDict = {
   "shipping.cm": "cm",
 
   /* ── 升级 ── */
-  "upgrade.basic_to_advanced": "已升级为定制专属能量手串方案，请填写收货信息",
-  "upgrade.basic_to_couple": "已升级为定制双人能量手串方案，请填写收货信息",
+  "upgrade.basic_to_advanced": "已升级为定制专属能量手串方案",
+  "upgrade.basic_to_couple": "已升级为定制双人能量手串方案",
 
   /* ── 提示 ── */
   "toast.save_error": "排盘记录保存失败，请稍后重试",
