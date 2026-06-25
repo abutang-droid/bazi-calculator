@@ -118,6 +118,7 @@ const ui: TranslationDict = {
   "report.footer": "Esta leitura é fornecida pela OraSage\ncombinando o Bazi clássico com psicologia moderna\nApenas para referência",
   "report.error": "Falha ao gerar relatório. Tente novamente",
   "report.retry": "Tentar novamente",
+  "report.view_full": "Ver Relatório Completo",
   "pdf.title": "Obter Relatório em PDF",
   "pdf.desc": "Envie o relatório completo para seu e-mail para salvar e imprimir.",
   "pdf.placeholder": "seu@email.com",

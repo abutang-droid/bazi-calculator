@@ -137,6 +137,7 @@ const ui: TranslationDict = {
   "report.footer.couple": "本报告由 OraSage 严格按照铁口直断体系生成，仅供参考。",
   "report.error": "报告生成失败，请重试",
   "report.retry": "重新生成",
+  "report.view_full": "查看完整报告",
 
   /* ── 邮箱 PDF ── */
   "pdf.title": "获取 PDF 报告",

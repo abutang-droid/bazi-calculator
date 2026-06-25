@@ -118,6 +118,7 @@ const ui: TranslationDict = {
   "report.footer": "This reading is powered by OraSage\ncombining classical BaZi with modern psychology\nFor reference only",
   "report.error": "Report generation failed. Please try again",
   "report.retry": "Retry",
+  "report.view_full": "View Full Report",
   "pdf.title": "Get PDF Report",
   "pdf.desc": "Send the full report to your email for saving and printing.",
   "pdf.placeholder": "your@email.com",

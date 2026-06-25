@@ -118,6 +118,7 @@ const ui: TranslationDict = {
   "report.footer": "以上解讀由 OraSage 完成\n融合傳統命理與現代心理學\n僅供參考，不構成任何決策依據",
   "report.error": "報告生成失敗，請重試",
   "report.retry": "重新生成",
+  "report.view_full": "查看完整報告",
   "pdf.title": "獲取 PDF 報告",
   "pdf.desc": "將完整的命盤分析報告發送到您的信箱，方便儲存和列印。",
   "pdf.placeholder": "your@email.com",
