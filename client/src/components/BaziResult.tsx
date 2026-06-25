@@ -1921,17 +1921,33 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
 
-  const planNameMap: Record<string, string> = {
+  const buttonLabelMap: Record<string, string> = {
     basic: t('plan.basic.name'),
     advanced: t('plan.advanced.name'),
     premium: t('plan.premium.name'),
+  };
+
+  // 直接调起支付（跳过计费选择中间页）
+  const openDirectPayment = (plan: PlanType) => {
+    const productIdMap: Record<string, number> = {
+      basic: 342,
+      advanced: 486,
+      premium: 488,
+    };
+    const pid = (productIdMap[plan] || 342).toString();
+    window.parent.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
+    try {
+      if (window.top && window.top !== window.parent) {
+        window.top.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
+      }
+    } catch (e) { /* ignore cross-origin */ }
   };
 
   const handlePlanSelect = (plan: PlanType, orderId?: string) => {
     setUnlocked(true);
     setPurchasedPlan(plan);
     if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${buttonLabelMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   // 报告生成完毕 → 推送到 WordPress 用户中心（用 useEffect + fetch 替代 useMutation/useQuery，避开 tRPC batch GET/POST 不匹配）
@@ -2070,7 +2086,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <button type="button" onClick={() => setShowPlans(true)}
+              <button type="button" onClick={() => openDirectPayment('basic')}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2082,7 +2098,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => setShowPlans(true)}
+              <button type="button" onClick={() => openDirectPayment('advanced')}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: "#1C1940", border: `1px solid ${GOLD}` }}>
                 <div>
@@ -2097,7 +2113,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
                 </div>
               </button>
 
-              <button type="button" onClick={() => setShowPlans(true)}
+              <button type="button" onClick={() => openDirectPayment('premium')}
                 className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
                 style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
                 <div>
@@ -2140,27 +2156,23 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
             {t('result.back')}
           </button>
-          <button type="button"
-            onClick={() => captureRef.current && saveAsImage(captureRef.current, `命盘_${result.name}.png`)}
-            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
-            style={{ background: "transparent", color: MUTED_CLR, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            {t('result.save_image')}
-          </button>
         </div>
       )}
 
-      {/* 付费方案选择弹窗 */}
-      <PlanSelectionModal
-        open={showPlans}
-        onClose={() => setShowPlans(false)}
-        mode="single"
-        onSelectPlan={(plan, orderId) => {
-          setUnlocked(true);
-          setPurchasedPlan(plan);
-          if (orderId) setWooOrderId(orderId);
-          setShowPlans(false);
-        }}
-      />
+      {/* 付费方案选择弹窗：保留供升级按钮复用 */}
+      {showPlans && (
+        <PlanSelectionModal
+          open={showPlans}
+          onClose={() => setShowPlans(false)}
+          mode="single"
+          onSelectPlan={(plan, orderId) => {
+            setUnlocked(true);
+            setPurchasedPlan(plan);
+            if (orderId) setWooOrderId(orderId);
+            setShowPlans(false);
+          }}
+        />
+      )}
       <div className="h-4" />
     </div>
   );
@@ -2186,7 +2198,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
     setUnlocked(true);
     setPurchasedPlan(plan);
     if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${buttonLabelMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   return (
@@ -2342,15 +2354,6 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
             style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
             {t('result.back')}
           </button>
-          <button type="button"
-            onClick={() => captureRef.current && saveAsImage(captureRef.current, `合盘_${result.person1.name}×${result.person2.name}.png`)}
-            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
-            style={{ background: "transparent", color: MUTED_CLR, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            {t('result.save_couple_image')}
-          </button>
         </>
       ) : (
         /* 合盘计费墙：同单人，三个方案直接展示 */
@@ -2401,18 +2404,20 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </div>
         </div>
       )}
-      {/* 付费方案选择弹窗 */}
-      <PlanSelectionModal
-        open={showPlans}
-        onClose={() => setShowPlans(false)}
-        mode="couple"
-        onSelectPlan={(plan, orderId) => {
-          setUnlocked(true);
-          setPurchasedPlan(plan);
-          if (orderId) setWooOrderId(orderId);
-          setShowPlans(false);
-        }}
-      />
+      {/* 付费方案选择弹窗：保留供升级按钮复用 */}
+      {showPlans && (
+        <PlanSelectionModal
+          open={showPlans}
+          onClose={() => setShowPlans(false)}
+          mode="couple"
+          onSelectPlan={(plan, orderId) => {
+            setUnlocked(true);
+            setPurchasedPlan(plan);
+            if (orderId) setWooOrderId(orderId);
+            setShowPlans(false);
+          }}
+        />
+      )}
       <div className="h-4" />
     </div>
   );
