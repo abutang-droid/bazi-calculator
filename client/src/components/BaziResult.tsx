@@ -1951,15 +1951,17 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     if (!pushReport) return;
     const doPush = async () => {
       try {
-        const params = new URLSearchParams();
-        params.set('input', JSON.stringify({
-          planType: pushReport.planType,
-          wooOrderId: pushReport.wooOrderId,
-          reportContent: pushReport.reportContent,
-          sections: pushReport.sections,
-          name: pushReport.name,
-        }));
-        const res = await fetch(`/api/trpc/bazi.buyPlan?${params.toString()}`);
+        const res = await fetch(`/api/trpc/bazi.buyPlan?batch=1`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 0: {
+            planType: pushReport.planType,
+            wooOrderId: pushReport.wooOrderId,
+            reportContent: pushReport.reportContent,
+            sections: pushReport.sections,
+            name: pushReport.name,
+          }}),
+        });
         if (res.ok) {
           console.log("[OraSage] Report pushed to WordPress user center ✅");
         } else {

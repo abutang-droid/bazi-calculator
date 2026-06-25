@@ -513,7 +513,7 @@ export const appRouter = router({
     /** 获取用户历史排盘记录（需登录） */
     getRecords: protectedProcedure
       .input(z.object({ limit: z.number().min(1).max(50).default(20) }).optional())
-      .query(async ({ ctx, input }) => {
+      .mutation(async ({ ctx, input }) => {
         const records = await getUserBaziRecords(ctx.user.id, input?.limit ?? 20);
         return records;
       }),
@@ -526,19 +526,19 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    /** 购买方案（query 而非 mutation，避免 tRPC batch 链路中 GET/POST 不匹配导致 405） */
+    /** 购买方案 */
     buyPlan: publicProcedure
       .input(z.object({
         planType: z.enum(["basic", "advanced", "premium"]),
-        email: z.string().email().optional(),
-        name: z.string().max(64).optional(),
+        email: z.string().optional(),
+        name: z.string().optional(),
         /** WooCommerce 订单号 — 用于从订单中提取 email */
         wooOrderId: z.union([z.string(), z.number()]).optional(),
         inputSummary: z.any().optional(),
         reportContent: z.string().optional(),
         sections: z.any().optional(),
       }))
-      .query(async ({ ctx, input }) => {
+      .mutation(async ({ ctx, input }) => {
         try {
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
@@ -646,7 +646,7 @@ export const appRouter = router({
     /** 获取用户已购报告列表（需登录） */
     getMyReports: protectedProcedure
       .input(z.object({ limit: z.number().min(1).max(50).default(20) }).optional())
-      .query(async ({ ctx, input }) => {
+      .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) return [];
         return db
