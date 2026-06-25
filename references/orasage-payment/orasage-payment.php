@@ -70,6 +70,10 @@ add_action('rest_api_init', function () {
         'methods'             => 'POST',
         'callback'            => 'orasage_save_report',
         'permission_callback' => '__return_true',
+        'args'                => [
+            'email'         => ['required' => true, 'type' => 'string'],
+            'reportContent' => ['required' => true, 'type' => 'string'],
+        ],
     ]);
 
     // ── 获取用户报告列表（需登录） ────────────────────────────
@@ -147,6 +151,13 @@ function orasage_save_report($request) {
 
     // 保存报告到用户 meta
     $reports   = get_user_meta($user_id, 'orasage_reports', true) ?: [];
+
+    // 确保 $reports 是数组（某些存值时可能被序列化包裹）
+    if (!is_array($reports)) {
+        $reports = [];
+        update_user_meta($user_id, 'orasage_reports', $reports);
+    }
+
     $timestamp = $createdAt ?: current_time('mysql');
     $reportId  = wp_rand(10000, 99999) . '_' . time();
     $token     = sha1($email . $reportId . wp_rand());
