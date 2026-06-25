@@ -168,9 +168,10 @@ function orasage_save_report($request) {
     $orderId = intval($params['order_id'] ?? 0);
     if ($orderId) {
         $order = wc_get_order($orderId);
-        if ($order) {
+        if ($order && in_array($order->get_status(), ['completed', 'processing', 'on-hold'])) {
             $order->update_meta_data('_orasage_report_token', $token);
             $order->update_meta_data('_orasage_report_url', $viewUrl);
+            $order->update_meta_data('_orasage_report_date', $timestamp);
             $order->save();
         }
     }
