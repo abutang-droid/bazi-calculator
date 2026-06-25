@@ -652,8 +652,19 @@ function orasage_get_product_id_mapping(): array {
 // ════════════════════════════════════════════════════════════════
 // 9. 用户中心短代码 [orasage_my_reports]
 //    在任意页面插入 <?php echo do_shortcode('[orasage_my_reports]'); ? > 显示用户报告列表
+//    或者更简单的方法：在古腾堡编辑器中添加「短代码」区块，粘贴 [orasage_my_reports]
 // ════════════════════════════════════════════════════════════════
 add_shortcode('orasage_my_reports', 'orasage_my_reports_shortcode');
+
+// 自动把报告列表注入到 WooCommerce 的 My Account 页面（下载栏目下方）
+add_action('woocommerce_account_downloads_endpoint', 'orasage_inject_to_wc_dashboard');
+add_action('woocommerce_account_dashboard', 'orasage_inject_to_wc_dashboard');
+
+function orasage_inject_to_wc_dashboard() {
+    echo '<div style="margin-top:2rem;">';
+    echo do_shortcode('[orasage_my_reports]');
+    echo '</div>';
+}
 
 function orasage_my_reports_shortcode(): string {
     if (!is_user_logged_in()) {
@@ -684,7 +695,11 @@ function orasage_my_reports_shortcode(): string {
         'premium'  => '终极能量礼盒',
     ];
 
-    $html = '<div class="orasage-reports-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1rem;">';
+    $html = '<div class="orasage-section-header" style="margin-bottom:1rem;">';
+    $html .= '<h2 style="font-size:1.25rem; font-weight:700; color:#2E295B; margin:0 0 0.25rem;">📿 命理报告</h2>';
+    $html .= '<p style="font-size:0.8rem; color:#7B7488; margin:0;">您购买的八字排盘解读报告</p>';
+    $html .= '</div>';
+    $html .= '<div class="orasage-reports-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1rem;">';
 
     foreach ($reports as $idx => $r) {
         $plan      = $r['plan_type'] ?? '';
