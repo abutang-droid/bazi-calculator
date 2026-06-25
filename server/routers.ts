@@ -564,27 +564,44 @@ export const appRouter = router({
               const wpUrl = ENV.wordpressUrl;
               const ck = ENV.wpWooKey;
               const cs = ENV.wpWooSecret;
+              console.log('[WordPress] Fetching order email from WC API. orderId:', input.wooOrderId, 'wpUrl:', wpUrl);
               if (wpUrl && ck && cs) {
                 const auth = Buffer.from(ck + ":" + cs).toString("base64");
                 const orderRes = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.wooOrderId}`, {
                   headers: { authorization: "Basic " + auth },
                 });
+                console.log('[WordPress] WC API response status:', orderRes.status);
                 if (orderRes.ok) {
                   const order = await orderRes.json() as any;
+                  console.log('[WordPress] Order billing:', JSON.stringify(order?.billing));
                   email = order?.billing?.email || '';
                   const firstName = order?.billing?.first_name || '';
                   const lastName = order?.billing?.last_name || '';
                   buyerName = buyerName || [firstName, lastName].filter(Boolean).join(' ');
+                } else {
+                  const body = await orderRes.text();
+                  console.error('[WordPress] WC API error:', orderRes.status, body.substring(0, 300));
                 }
+              } else {
+                console.warn('[WordPress] Missing WC API credentials. wpUrl:', wpUrl, 'ck:', !!ck, 'cs:', !!cs);
               }
             } catch (e) {
               console.error('[buyPlan] Failed to fetch WooCommerce order email:', e);
             }
+          } else if (!email) {
+            console.warn('[WordPress] No wooOrderId provided and no direct email');
           }
 
           if (email) {
             try {
-              await fetch(`${ENV.wordpressUrl || ''}/wp-json/orasage/v1/save-report`, {
+              const wpUrl = ENV.wordpressUrl;
+              if (!wpUrl) {
+                console.error('[WordPress] WORDPRESS_URL not configured');
+                return;
+              }
+              const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
+              console.log('[WordPress] Pushing report to:', apiUrl, 'email:', email);
+              const res = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
@@ -597,9 +614,16 @@ export const appRouter = router({
                   createdAt: new Date().toISOString(),
                 }),
               });
+              const text = await res.text();
+              console.log('[WordPress] Push response:', res.status, text.substring(0, 200));
+              if (!res.ok) {
+                console.error('[WordPress] Push failed with status', res.status, ':', text.substring(0, 500));
+              }
             } catch (e) {
               console.error('[WordPress] Failed to push report:', e);
             }
+          } else {
+            console.warn('[WordPress] Cannot push report: no email available. wooOrderId:', input.wooOrderId);
           }
         }
 
