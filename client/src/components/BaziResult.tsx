@@ -1911,6 +1911,18 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
 
+  const buyPlanMutation = trpc.bazi.buyPlan.useMutation({
+    onSuccess: (data) => {
+      console.log("[OraSage] buyPlan SUCCESS:", data);
+      if (data?.report_url) {
+        console.log("[OraSage] Report saved at:", data.report_url);
+      }
+    },
+    onError: (err) => {
+      console.error("[OraSage] buyPlan failed:", err.message);
+    },
+  });
+
   const planNameMap: Record<string, string> = {
     basic: t('plan.basic.name'),
     advanced: t('plan.advanced.name'),
@@ -1978,31 +1990,14 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
   useEffect(() => {
     if (!pushReport) return;
-    const doPush = async () => {
-      try {
-        const res = await fetch(`/api/trpc/bazi.buyPlan`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            planType: pushReport.planType,
-            wooOrderId: pushReport.wooOrderId,
-            reportContent: pushReport.reportContent,
-            email: buyerEmail,
-            name: buyerName || pushReport.name,
-          }),
-        });
-        if (res.ok) {
-          console.log("[OraSage] Report pushed to WordPress ✅");
-        } else {
-          console.error("[OraSage] Report push failed:", res.status);
-        }
-      } catch (e: any) {
-        console.error("[OraSage] Report push failed:", e?.message || e);
-      } finally {
-        setPushReport(null);
-      }
-    };
-    doPush();
+    buyPlanMutation.mutate({
+      planType: pushReport.planType,
+      wooOrderId: pushReport.wooOrderId,
+      reportContent: pushReport.reportContent,
+      email: buyerEmail,
+      name: buyerName || pushReport.name,
+    } as any);
+    setPushReport(null);
   }, [pushReport]);
 
   return (
