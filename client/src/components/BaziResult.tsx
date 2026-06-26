@@ -1955,6 +1955,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
         setBuyerEmail(incomingEmail);
         setBuyerName(incomingName);
         setUnlocked(true);
+      } else {
+        console.warn("[OraSage] WP_PAYMENT_SUCCESS received but no orderId in data:", JSON.stringify(event.data));
       }
     };
     window.addEventListener("message", handler);
@@ -1978,17 +1980,16 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     if (!pushReport) return;
     const doPush = async () => {
       try {
-        const res = await fetch(`/api/trpc/bazi.buyPlan?batch=1`, {
+        const res = await fetch(`/api/trpc/bazi.buyPlan`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 0: {
+          body: JSON.stringify({
             planType: pushReport.planType,
             wooOrderId: pushReport.wooOrderId,
             reportContent: pushReport.reportContent,
             email: buyerEmail,
             name: buyerName || pushReport.name,
-            sections: pushReport.sections,
-          }}),
+          }),
         });
         if (res.ok) {
           console.log("[OraSage] Report pushed to WordPress ✅");
