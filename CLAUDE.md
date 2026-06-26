@@ -5,6 +5,7 @@
 - 修改代码之前，必须先列出【修改计划】（明确说明涉及文件及改动逻辑）供我确认，严禁直接修改或重写代码。
 - 改动任何插件、第三方依赖或本地服务时，必须显式更新版本号。
 - 每次完成任务，必须向我详细汇报改动结果与测试通过情况。
+- 改动完成后推送到github
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

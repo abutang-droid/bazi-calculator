@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.4.1
+ * Version: 2.4.2
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -584,7 +584,7 @@ function orasage_inject_payment_modal() {
             if (data.action === 'SET_IFRAME_HEIGHT') {
                 var appFrame = getAppFrame();
                 // 只处理来自计算器 iframe 的消息，不处理用户中心 reports iframe
-                if (appFrame && data.height && e.source === appFrame.contentWindow) {
+                if (appFrame && data.height && event.source === appFrame.contentWindow) {
                     // 加 40px 余量避免底部截断
                     appFrame.style.height = (data.height + 40) + 'px';
                     // 移除之前可能设置的固定高度
