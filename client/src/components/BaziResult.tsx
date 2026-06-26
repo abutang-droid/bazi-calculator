@@ -328,7 +328,7 @@ function GanZhiCell({ gan, zhi, label, isDay, shiShen, dark }: {
       </div>
       {/* 地支 */}
       <div className="w-14 h-14 rounded-lg flex items-center justify-center text-2xl font-bold"
-        style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.05)", color: dark ? "#1A1732" : GOLD, fontFamily: SERIF_F }}>
+        style={{ background: dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.05)", color: dark ? "#EDE8D8" : GOLD, fontFamily: SERIF_F }}>
         {zhi}
       </div>
       <div className="flex items-center gap-1">
