@@ -1,35 +1,34 @@
 /**
  * OraSage 主题常量 — 统一设计令牌
  *
- * 所有页面和组件统一从此文件引用，避免重复定义。
- * CSS 变量在 index.css 中定义，JS 常量在此处同步。
+ * 墨金主题：墨玉底色 · 鎏金文字 · 东方命理
  */
 
 // ─── 颜色 ──────────────────────────────────────────────────────
 
-/** 品牌金主色 */
-export const GOLD = "#D9A441";
+/** 鎏金主色 */
+export const GOLD = "#C4A04E";
 
-/** 浅金高亮 */
-export const GOLD_LIGHT = "#EFC97A";
+/** 亮金高亮 */
+export const GOLD_LIGHT = "#D4B86A";
 
 /** 淡化金（用于分隔线/边框） */
-export const GOLD_FAINT = "rgba(217,164,65,0.25)";
+export const GOLD_FAINT = "rgba(196,160,78,0.20)";
 
 /** 幽灵金（极淡背景） */
-export const GOLD_GHOST = "rgba(217,164,65,0.08)";
+export const GOLD_GHOST = "rgba(196,160,78,0.07)";
 
-/** 深紫标题色 */
-export const HEADING = "#2E295B";
+/** 素绢白标题色 */
+export const HEADING = "#EDE8D8";
 
-/** 正文深紫 */
-export const BODY_CLR = "#3D3A5C";
+/** 灰金正文 */
+export const BODY_CLR = "#ADA898";
 
-/** 淡紫薄雾背景 */
-export const BG_PAGE = "#F7F4FA";
+/** 墨玉页面底色 */
+export const BG_PAGE = "#0A0815";
 
-/** 白色卡片背景 */
-export const BG_CARD = "#FFFFFF";
+/** 玄天色卡片背景 */
+export const BG_CARD = "#15122A";
 
 // ─── 字体 ──────────────────────────────────────────────────────
 
@@ -41,5 +40,5 @@ export const SANS_F = "'Noto Sans SC', 'Noto Sans', sans-serif";
 
 // ─── 阴影 ──────────────────────────────────────────────────────
 
-export const CARD_SHADOW = "0 2px 12px rgba(46,41,91,0.05)";
-export const CARD_BORDER = "rgba(217,164,65,0.15)";
+export const CARD_SHADOW = "0 2px 16px rgba(0,0,0,0.40)";
+export const CARD_BORDER = "rgba(196,160,78,0.12)";

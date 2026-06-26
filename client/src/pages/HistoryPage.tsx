@@ -7,17 +7,17 @@ import { getLoginUrl } from "@/const";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
-// ─── OraSage 设计常量 ─────────────────────────────────────────────────────────
-const GOLD        = "#D9A441";
-const GOLD_DIM    = "rgba(217,164,65,0.75)";
-const GOLD_FAINT  = "rgba(217,164,65,0.2)";
+// ─── OraSage 设计常量（墨金主题）────────────────────────────────────
+const GOLD        = "#C4A04E";
+const GOLD_DIM    = "rgba(196,160,78,0.75)";
+const GOLD_FAINT  = "rgba(196,160,78,0.2)";
 const SERIF       = "'Noto Serif SC', 'ZCOOL XiaoWei', serif";
-const HEADING_CLR = "#2E295B";
-const BODY_CLR    = "#3D3A5C";
-const MUTED_CLR   = "rgba(93,89,115,0.6)";
-const BG_PAGE     = "#F7F4FA";
-const CARD_BG     = "rgba(255,255,255,0.95)";
-const BORDER_CLR  = "rgba(217,164,65,0.18)";
+const HEADING_CLR = "#EDE8D8";
+const BODY_CLR    = "#ADA898";
+const MUTED_CLR   = "#6E6858";
+const BG_PAGE     = "#0A0815";
+const CARD_BG     = "rgba(15,12,32,0.95)";
+const BORDER_CLR  = "rgba(196,160,78,0.18)";
 
 function WuXingBar({ wuXing }: { wuXing: Record<string, number> }) {
   const WX_COLOR: Record<string, string> = {
@@ -83,12 +83,12 @@ export default function HistoryPage() {
             fontFamily: SERIF,
             fontSize: "0.85rem",
             letterSpacing: "0.15em",
-            color: "#FFFFFF",
+            color: "#0A0815",
             textDecoration: "none",
             padding: "0.6rem 2rem",
             background: `linear-gradient(135deg, ${GOLD} 0%, #EFC97A 50%, ${GOLD} 100%)`,
             borderRadius: "999px",
-            boxShadow: "0 4px 14px rgba(217,164,65,0.35)",
+            boxShadow: "0 4px 14px rgba(196,160,78,0.35)",
           }}
         >
           登录
@@ -104,7 +104,7 @@ export default function HistoryPage() {
         <div
           className="flex items-center justify-between px-5 py-3.5 sticky top-0 z-10"
           style={{
-            background: "rgba(247,244,250,0.92)",
+            background: "rgba(10,8,21,0.92)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
             borderBottom: `1px solid ${BORDER_CLR}`,
@@ -137,7 +137,7 @@ export default function HistoryPage() {
             </div>
           ) : !records || records.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 gap-5">
-              <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "rgba(217,164,65,0.08)", border: `1px solid ${BORDER_CLR}` }}>
+              <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "rgba(196,160,78,0.08)", border: `1px solid ${BORDER_CLR}` }}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={GOLD_DIM} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                   <polyline points="14 2 14 8 20 8"/>
@@ -154,12 +154,12 @@ export default function HistoryPage() {
                     fontFamily: SERIF,
                     fontSize: "0.8rem",
                     letterSpacing: "0.12em",
-                    color: "#FFFFFF",
+                    color: "#0A0815",
                     cursor: "pointer",
                     padding: "0.5rem 1.5rem",
                     background: `linear-gradient(135deg, ${GOLD} 0%, #EFC97A 50%, ${GOLD} 100%)`,
                     borderRadius: "999px",
-                    boxShadow: "0 4px 12px rgba(217,164,65,0.3)",
+                    boxShadow: "0 4px 12px rgba(196,160,78,0.3)",
                     display: "inline-block",
                   }}
                 >
@@ -200,7 +200,7 @@ export default function HistoryPage() {
                             fontSize: "0.6rem",
                             letterSpacing: "0.08em",
                             color: isCouple ? "#7C3AED" : GOLD,
-                            background: isCouple ? "rgba(124,58,237,0.08)" : "rgba(217,164,65,0.1)",
+                            background: isCouple ? "rgba(124,58,237,0.08)" : "rgba(196,160,78,0.1)",
                             border: `1px solid ${isCouple ? "rgba(124,58,237,0.2)" : BORDER_CLR}`,
                             padding: "0.15rem 0.5rem",
                             borderRadius: "999px",

@@ -13,16 +13,16 @@ interface WheelPickerProps {
   formatLabel?: (val: string) => string;
 }
 
-// ── 设计常量 ────────
-const GOLD       = "#D9A441";
-const GOLD_GHOST = "rgba(217,164,65,0.08)";
-const HEADING    = "#2E295B";
-const BODY_CLR   = "#413C55";
-const MUTED_CLR  = "#7B7488";
+// ── 设计常量（墨金主题）───────
+const GOLD       = "#C4A04E";
+const GOLD_GHOST = "rgba(196,160,78,0.08)";
+const HEADING    = "#EDE8D8";
+const BODY_CLR   = "#ADA898";
+const MUTED_CLR  = "#6E6858";
 const ERR_CLR    = "#f87171";
-const BG_PAGE    = "#F7F4FA";
-const BG_CARD    = "#FFFFFF";
-const BORDER_CLR = "#E7E1EE";
+const BG_PAGE    = "#0A0815";
+const BG_CARD    = "#15122A";
+const BORDER_CLR = "#15122A";
 const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
 
 // ── 各字段的验证规则 ────────

@@ -1,10 +1,10 @@
 import { Link } from "wouter";
 import { useT } from "@/lib/i18n";
 
-const GOLD = "#D9A441";
-const HEADING = "#2E295B";
-const BODY_CLR = "#413C55";
-const MUTED_CLR = "#7B7488";
+const GOLD = "#C4A04E";
+const HEADING = "#EDE8D8";
+const BODY_CLR = "#ADA898";
+const MUTED_CLR = "#6E6858";
 const SERIF = "'Noto Serif SC', serif";
 const SANS = "'Noto Sans SC', sans-serif";
 
@@ -47,7 +47,7 @@ function SocialLink({ icon, label, href }: { icon: React.ReactNode; label: strin
         alignItems: "center",
         justifyContent: "center",
         color: HEADING,
-        background: "rgba(255,255,255,0.72)",
+        background: "rgba(15,12,32,0.72)",
         border: "1px solid rgba(217,209,228,0.9)",
         textDecoration: "none",
         transition: "color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease",
@@ -295,7 +295,7 @@ export function Footer() {
                     alignItems: "center",
                     justifyContent: "center",
                     color: HEADING,
-                    background: "rgba(255,255,255,0.74)",
+                    background: "rgba(15,12,32,0.74)",
                     border: "1px solid rgba(217,209,228,0.92)",
                     fontSize: 12,
                     fontWeight: 600,
@@ -362,7 +362,7 @@ export function Footer() {
           color: ${GOLD} !important;
           border-color: ${GOLD} !important;
           transform: translateY(-2px) !important;
-          box-shadow: 0 8px 18px rgba(217,164,65,0.14) !important;
+          box-shadow: 0 8px 18px rgba(196,160,78,0.14) !important;
         }
         .footer-nav-link:hover {
           color: ${GOLD} !important;

@@ -51,8 +51,8 @@ type ResultData =
 
 // ─── 设计常量 ─────────────────────────
 // 颜色从 theme.ts 统一定义
-const MUTED_CLR  = "#7B7488";
-const BORDER_CLR = "#E7E1EE";
+const MUTED_CLR  = "#6E6858";
+const BORDER_CLR = "#15122A";
 const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
 
 // ─── 太极 SVG ─────────────────────────
@@ -62,9 +62,9 @@ function TaijiSVG({ size = 48 }: { size?: number }) {
       <circle cx="50" cy="50" r="46" stroke={GOLD_FAINT} strokeWidth="1.5"/>
       <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={GOLD_GHOST}/>
       <circle cx="50" cy="27" r="11.5" fill={GOLD_GHOST} stroke={GOLD_FAINT} strokeWidth="1"/>
-      <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
-      <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.75)"/>
-      <circle cx="50" cy="73" r="4" fill="rgba(217,164,65,0.25)"/>
+      <circle cx="50" cy="73" r="11.5" fill="rgba(196,160,78,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
+      <circle cx="50" cy="27" r="4" fill="rgba(196,160,78,0.75)"/>
+      <circle cx="50" cy="73" r="4" fill="rgba(196,160,78,0.25)"/>
       {[0,45,90,135,180,225,270,315].map((deg, i) => (
         <g key={i} transform={`rotate(${deg} 50 50)`}>
           <line x1="50" y1="2" x2="50" y2="10" stroke={GOLD} strokeWidth="2" strokeLinecap="round" opacity="0.6"/>
@@ -416,7 +416,7 @@ function PersonFormPanel({ form, onChange }: {
               style={{
                 minWidth: "32px", padding: "0.5rem 0.55rem",
                 background: form.gender === g ? GOLD : "transparent",
-                color: form.gender === g ? "#FFFFFF" : MUTED_CLR,
+                color: form.gender === g ? "#0A0815" : MUTED_CLR,
                 fontFamily: SANS, fontSize: "0.75rem", fontWeight: form.gender === g ? 600 : 400,
                 border: "none", lineHeight: 1,
               }}
@@ -436,7 +436,7 @@ function PersonFormPanel({ form, onChange }: {
               style={{
                 minWidth: "32px", padding: "0.5rem 0.55rem",
                 background: form.calendar === c ? GOLD : "transparent",
-                color: form.calendar === c ? "#FFFFFF" : MUTED_CLR,
+                color: form.calendar === c ? "#0A0815" : MUTED_CLR,
                 fontFamily: SANS, fontSize: "0.75rem", fontWeight: form.calendar === c ? 600 : 400,
                 border: "none", lineHeight: 1,
               }}
@@ -692,8 +692,8 @@ export default function Home() {
                   <circle cx="50" cy="50" r="46" stroke={GOLD_FAINT} strokeWidth="1.5"/>
                   <path d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4Z" fill={GOLD_GHOST}/>
                   <circle cx="50" cy="27" r="11.5" fill={GOLD_GHOST} stroke={GOLD_FAINT} strokeWidth="1"/>
-                  <circle cx="50" cy="73" r="11.5" fill="rgba(217,164,65,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
-                  <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.75)"/>
+                  <circle cx="50" cy="73" r="11.5" fill="rgba(196,160,78,0.04)" stroke={GOLD_FAINT} strokeWidth="1"/>
+                  <circle cx="50" cy="27" r="4" fill="rgba(196,160,78,0.75)"/>
                 </svg>
                 <p style={{
                   fontFamily: SERIF_F, fontSize: "1.1rem", fontWeight: 700,
@@ -770,9 +770,9 @@ export default function Home() {
                 style={{
                   padding: "1.125rem 0", border: "none", borderRadius: "20px",
                   background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)`,
-                  color: "#FFFFFF", fontFamily: SANS, fontSize: "1.125rem",
+                  color: "#0A0815", fontFamily: SANS, fontSize: "1.125rem",
                   fontWeight: 700, letterSpacing: "0.16em",
-                  boxShadow: `0 6px 24px rgba(217,164,65,0.40)`,
+                  boxShadow: `0 6px 24px rgba(196,160,78,0.40)`,
                 }}
               >
                 <svg width="18" height="18" viewBox="0 0 100 100" fill="none">

@@ -7,66 +7,66 @@
 
 /* ══════════════════════════════════════════════════════════════
    OraSage Design System
-   清晨薄雾感 · 淡紫浅金 · 东方智慧 × 现代 AI
+   墨金风格 · 墨玉为底 · 鎏金点睛 · 东方命理
    ══════════════════════════════════════════════════════════════ */
 :root {
   /* ── OraSage 品牌色 ── */
-  --gold:          #D9A441;   /* Brand Gold：品牌金、按钮、链接 */
-  --gold-light:    #F0B354;   /* Light Gold：Hover、渐变 */
-  --gold-bright:   #EAB854;   /* Brighter Gold：强调高亮 */
-  --gold-faint:    rgba(217, 164, 65, 0.18);
-  --gold-ghost:    rgba(217, 164, 65, 0.08);
-  --gold-glow:     rgba(217, 164, 65, 0.22);
+  --gold:          #C4A04E;   /* 鎏金：品牌金、按钮、链接 */
+  --gold-light:    #D4B86A;   /* 亮金：Hover、渐变 */
+  --gold-bright:   #DBC47A;   /* 灿金：强调高亮 */
+  --gold-faint:    rgba(196, 160, 78, 0.20);
+  --gold-ghost:    rgba(196, 160, 78, 0.07);
+  --gold-glow:     rgba(196, 160, 78, 0.25);
 
   /* ── 文字色 ── */
-  --heading:       #2E295B;   /* Ink Purple：H1-H6、重要标题 */
-  --body:          #3D3852;   /* Body Purple Gray：正文、表单 */
-  --muted:         #625B72;   /* 弱化文字、元信息 */
+  --heading:       #EDE8D8;   /* 素绢白：H1-H6、重要标题 */
+  --body:          #ADA898;   /* 灰金：正文、表单 */
+  --muted:         #6E6858;   /* 古铜：弱化文字、元信息 */
 
   /* ── 深色背景（视觉锚点）── */
-  --ink-deep:      #1C1940;   /* Deep Ink：四柱等需要高对比的区域 */
-  --ink-border:    rgba(255,255,255,0.08);  /* 深色背景上的边框 */
+  --ink-deep:      #0F0C20;   /* 墨玉深：四柱等需要高对比的区域 */
+  --ink-border:    rgba(196, 160, 78, 0.15);  /* 深色背景上的鎏金边框 */
 
   /* ── 背景与边框 ── */
-  --bg-page:       #F7F4FA;   /* Lavender Mist：页面主背景 */
-  --bg-card:       #FFFFFF;   /* Pure White：卡片背景 */
-  --bg-white:      #FFFFFF;   /* Pure White：输入框、Header */
-  --border-color:  #E0DAEA;   /* Mist Border：边框、分割线 */
+  --bg-page:       #0A0815;   /* 墨玉：页面主背景 */
+  --bg-card:       #15122A;   /* 玄天：卡片背景 */
+  --bg-white:      #1A1732;   /* 代替原 #FFF 的浅墨色 */
+  --border-color:  rgba(196, 160, 78, 0.12);   /* 鎏金边框、分割线 */
 
   /* ── 字体 ── */
   --font-serif: 'Noto Serif SC', 'Source Han Serif SC', serif;
   --font-sans:  'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
-  /* ── Tailwind / shadcn 兼容变量（亮色主题）── */
+  /* ── Tailwind / shadcn 兼容变量 ── */
   --radius: 0.75rem;
-  --background:              #F7F4FA;
-  --foreground:              #2E295B;
-  --card:                    #FFFFFF;
-  --card-foreground:         #2E295B;
-  --popover:                 #FFFFFF;
-  --popover-foreground:      #2E295B;
-  --primary:                 #D9A441;
-  --primary-foreground:      #FFFFFF;
-  --secondary:               #F0EBF8;
-  --secondary-foreground:    #413C55;
-  --muted:                   #F0EBF8;
-  --muted-foreground:        #7B7488;
-  --accent:                  #F0EBF8;
-  --accent-foreground:       #2E295B;
+  --background:              #0A0815;
+  --foreground:              #EDE8D8;
+  --card:                    #15122A;
+  --card-foreground:         #EDE8D8;
+  --popover:                 #1A1732;
+  --popover-foreground:      #EDE8D8;
+  --primary:                 #C4A04E;
+  --primary-foreground:      #0A0815;
+  --secondary:               #1A1732;
+  --secondary-foreground:    #EDE8D8;
+  --muted:                   #1A1732;
+  --muted-foreground:        #6E6858;
+  --accent:                  #1A1732;
+  --accent-foreground:       #EDE8D8;
   --destructive:             oklch(0.577 0.245 27.325);
   --destructive-foreground:  oklch(0.985 0 0);
-  --border:                  #E7E1EE;
-  --input:                   #FFFFFF;
-  --ring:                    #D9A441;
-  --sidebar:                 #FFFFFF;
-  --sidebar-foreground:      #2E295B;
-  --sidebar-primary:         #D9A441;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent:          #F0EBF8;
-  --sidebar-accent-foreground: #2E295B;
-  --sidebar-border:          #E7E1EE;
-  --sidebar-ring:            #D9A441;
-  --chart-1: #D9A441;
+  --border:                  rgba(196, 160, 78, 0.12);
+  --input:                   #1A1732;
+  --ring:                    #C4A04E;
+  --sidebar:                 #0F0C20;
+  --sidebar-foreground:      #EDE8D8;
+  --sidebar-primary:         #C4A04E;
+  --sidebar-primary-foreground: #0A0815;
+  --sidebar-accent:          #1A1732;
+  --sidebar-accent-foreground: #EDE8D8;
+  --sidebar-border:          rgba(196, 160, 78, 0.12);
+  --sidebar-ring:            #C4A04E;
+  --chart-1: #C4A04E;
   --chart-2: #7F6CB3;
   --chart-3: #5D9B8C;
   --chart-4: #C47A5A;
@@ -123,10 +123,11 @@
   html {
     font-size: 16px;
     -webkit-text-size-adjust: 100%;
+    background: var(--bg-page);
   }
 
   body {
-    background-color: transparent;
+    background-color: var(--bg-page);
     color: var(--body);
     font-family: var(--font-sans);
     line-height: 1.65;
@@ -183,12 +184,12 @@
     min-width: 0;
   }
 
-  /* ── OraSage 卡片 ── */
+  /* ── OraSage 卡片（墨金版）── */
   .ora-card {
-    background: var(--bg-white);
+    background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 20px;
-    box-shadow: 0 4px 24px rgba(46, 41, 91, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
   }
 
   /* ── 金色分隔线 ── */
@@ -210,7 +211,7 @@
     margin-bottom: 0.75rem;
   }
 
-  /* ── 输入框：白色背景 + 淡紫描边 ── */
+  /* ── 输入框：深色背景 + 鎏金描边 ── */
   .ora-input {
     width: 100%;
     background: var(--bg-white);
@@ -223,7 +224,7 @@
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     caret-color: var(--gold);
-    height: 52px;
+    min-height: 52px;
   }
   .ora-input::placeholder {
     color: var(--muted);
@@ -282,26 +283,26 @@
     box-shadow: 0 0 0 2px var(--gold-faint);
   }
   .option-btn:hover:not(.active) {
-    border-color: var(--gold-light);
+    border-color: var(--gold);
     color: var(--heading);
   }
   .option-btn:active {
     transform: scale(0.97);
   }
 
-  /* ── 主按钮：金色实心 ── */
+  /* ── 主按钮：鎏金实心 ── */
   .btn-primary {
     width: 100%;
     padding: 0.875rem 1.5rem;
     background: var(--gold);
-    color: #FFFFFF;
+    color: #0A0815;
     font-family: var(--font-sans);
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     border: none;
     border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(217, 164, 65, 0.30);
+    box-shadow: 0 4px 16px rgba(196, 160, 78, 0.25);
     transition: all 0.18s cubic-bezier(0.23, 1, 0.32, 1);
     display: flex;
     align-items: center;
@@ -311,12 +312,33 @@
   }
   .btn-primary:hover {
     background: var(--gold-light);
-    box-shadow: 0 6px 20px rgba(217, 164, 65, 0.40);
+    box-shadow: 0 6px 20px rgba(196, 160, 78, 0.35);
     transform: translateY(-1px);
   }
   .btn-primary:active {
     transform: scale(0.98) translateY(0);
-    box-shadow: 0 2px 10px rgba(217, 164, 65, 0.25);
+    box-shadow: 0 2px 10px rgba(196, 160, 78, 0.20);
+  }
+
+  /* ── 模式标签（公历/农历 切换） ── */
+  .mode-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--gold);
+    transition: all 0.18s ease;
+  }
+  .mode-tag.active {
+    background: var(--gold-ghost);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold-faint);
   }
 
   /* ── 动画 ── */
@@ -345,17 +367,17 @@
   .wheel-scroll::-webkit-scrollbar { display: none; }
   .wheel-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* ── OraSage 页脚 ── */
+  /* ── OraSage 页脚（墨金版）── */
   .orasage-global-footer {
     position: relative;
     width: 100%;
     overflow: hidden;
     color: var(--body);
-    border-top: 1px solid rgba(231, 225, 238, 0.85);
+    border-top: 1px solid var(--border-color);
     background: linear-gradient(
       180deg,
-      rgba(252, 250, 255, 0.98) 0%,
-      rgba(247, 244, 250, 0.96) 100%
+      rgba(15, 12, 32, 0.98) 0%,
+      rgba(10, 8, 21, 0.96) 100%
     );
   }
 
@@ -407,8 +429,8 @@
     align-items: center;
     justify-content: center;
     color: var(--heading);
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(217, 209, 228, 0.9);
+    background: rgba(26, 23, 50, 0.72);
+    border: 1px solid var(--border-color);
     text-decoration: none;
     font-size: 14px;
     transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
@@ -417,7 +439,7 @@
     color: var(--gold);
     border-color: var(--gold);
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(217, 164, 65, 0.14);
+    box-shadow: 0 8px 18px rgba(196, 160, 78, 0.12);
   }
 
   .orasage-footer-col h4,
@@ -456,17 +478,17 @@
     align-items: center;
     justify-content: center;
     color: var(--heading);
-    background: rgba(255, 255, 255, 0.74);
-    border: 1px solid rgba(217, 209, 228, 0.92);
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgba(46, 41, 91, 0.04);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
   .orasage-footer-bottom {
     margin-top: 44px;
     padding-top: 24px;
-    border-top: 1px solid rgba(217, 209, 228, 0.85);
+    border-top: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
