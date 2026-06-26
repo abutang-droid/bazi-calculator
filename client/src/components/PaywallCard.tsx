@@ -32,15 +32,15 @@ interface PlanConfig {
 }
 
 const SINGLE_PLANS: PlanConfig[] = [
-  { type: "basic",    price: "¥69",   nameKey: "plan.basic.name",    descKey: "plan.basic.desc" },
-  { type: "advanced", price: "¥699",  nameKey: "plan.advanced.name", descKey: "plan.advanced.desc", highlight: true },
-  { type: "premium",  price: "¥1999", nameKey: "plan.premium.name",  descKey: "plan.premium.desc" },
+  { type: "basic",    price: "$9.99", nameKey: "plan.basic.name",    descKey: "plan.basic.desc" },
+  { type: "advanced", price: "$99",   nameKey: "plan.advanced.name", descKey: "plan.advanced.desc", highlight: true },
+  { type: "premium",  price: "$299",  nameKey: "plan.premium.name",  descKey: "plan.premium.desc" },
 ];
 
 const COUPLE_PLANS: PlanConfig[] = [
-  { type: "basic",    price: "¥69",   nameKey: "plan.couple.basic.name",    descKey: "plan.couple.basic.desc" },
-  { type: "advanced", price: "¥1398", nameKey: "plan.couple.advanced.name", descKey: "plan.couple.advanced.desc", highlight: true },
-  { type: "premium",  price: "¥3998", nameKey: "plan.couple.premium.name",  descKey: "plan.couple.premium.desc" },
+  { type: "basic",    price: "$9.99", nameKey: "plan.couple.basic.name",    descKey: "plan.couple.basic.desc" },
+  { type: "advanced", price: "$198",  nameKey: "plan.couple.advanced.name", descKey: "plan.couple.advanced.desc", highlight: true },
+  { type: "premium",  price: "$598",  nameKey: "plan.couple.premium.name",  descKey: "plan.couple.premium.desc" },
 ];
 
 interface PaywallCardProps {

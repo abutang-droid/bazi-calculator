@@ -290,7 +290,7 @@ export const appRouter = router({
         // 诊断日志
         console.log('[buyPlan] rawInput:', typeof rawInput === 'undefined' ? 'undefined' : JSON.stringify(rawInput).substring(0, 500));
         const db = await getDb();
-        const priceMap = { basic: "69", advanced: "699", premium: "1999" };
+        const priceMap: Record<string, string> = { basic: "9.9", advanced: "99", premium: "299" };
 
         let purchaseId: number | null = null;
 

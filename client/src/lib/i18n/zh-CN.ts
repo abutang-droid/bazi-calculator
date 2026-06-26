@@ -98,8 +98,8 @@ const ui: TranslationDict = {
   /* ── 手串推荐 ── */
   "bracelet.title": "定制专属能量手串",
   "bracelet.desc": "根据您的五行缺失，由资深匠人手工定制专属能量手串。精选天然水晶、宝石材质，融合东方命理与现代工艺，为您补足五行，调和气场。",
-  "bracelet.upgrade": "¥699 升级获取能量手串",
-  "bracelet.upgrade_couple": "¥1398 升级获取双人能量手串",
+  "bracelet.upgrade": "$99 升级获取能量手串",
+  "bracelet.upgrade_couple": "$198 升级获取双人能量手串",
   "bracelet.recommend": "五行手串推荐",
   "bracelet.standard": "标准版",
   "bracelet.premium_box": "礼盒版",
