@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.4.1');
+define('ORASAGE_VERSION', '2.4.2');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
