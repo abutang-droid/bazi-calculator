@@ -42,6 +42,7 @@ const ui: TranslationDict = {
   "form.calendar.lunar_hint": "年闰月",
   "form.mode.single": "单人排盘",
   "form.mode.couple": "双人合盘",
+  "form.person.editing": "编辑",
   "form.person.first": "第一位",
   "form.person.second": "第二位",
 

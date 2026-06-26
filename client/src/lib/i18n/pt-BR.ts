@@ -38,6 +38,7 @@ const ui: TranslationDict = {
   "form.calendar.lunar_hint": "Ano - Mês Bissexto",
   "form.mode.single": "Leitura Individual",
   "form.mode.couple": "Sinastria de Casal",
+  "form.person.editing": "Editando",
   "form.person.first": "Pessoa 1",
   "form.person.second": "Pessoa 2",
   "pillar.year": "Ano",

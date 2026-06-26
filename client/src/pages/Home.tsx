@@ -709,9 +709,9 @@ export default function Home() {
                 <div style={{ height: 1, width: "60%", background: `linear-gradient(90deg, transparent, ${GOLD_FAINT}, transparent)`, marginTop: "0.25rem" }} />
               </div>
 
-              {/* 模式切换 */}
+              {/* 模式切换 — 主级导航条 */}
               <div className="mx-5 mt-5 mb-2">
-                <div className="flex p-1 gap-1" style={{ background: "#F0EBF8", borderRadius: "14px" }}>
+                <div className="flex p-1 gap-1" style={{ background: "rgba(196,160,78,0.08)", borderRadius: "14px", border: "1px solid rgba(196,160,78,0.12)" }}>
                   {(["single", "couple"] as const).map((m) => (
                     <button
                       key={m} type="button"
@@ -719,12 +719,12 @@ export default function Home() {
                       className="flex-1 flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.97]"
                       style={{
                         padding: "0.6rem 0", border: "none",
-                        background: mode === m ? BG_CARD : "transparent",
-                        color: mode === m ? GOLD : MUTED_CLR,
+                        background: mode === m ? `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 100%)` : "transparent",
+                        color: mode === m ? "#0A0815" : MUTED_CLR,
                         fontFamily: SANS, fontSize: "0.875rem",
-                        fontWeight: mode === m ? 600 : 400,
+                        fontWeight: mode === m ? 700 : 400,
                         borderRadius: "11px",
-                        boxShadow: mode === m ? "0 2px 8px rgba(46,41,91,0.1)" : "none",
+                        boxShadow: mode === m ? `0 3px 12px rgba(196,160,78,0.4)` : "none",
                       }}
                     >
                       {m === "single" ? t('form.mode.single') : t('form.mode.couple')}
@@ -733,22 +733,24 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* 双人 Tab */}
+              {/* 双人 Tab — 次级标签，指示当前编辑人选 */}
               {mode === "couple" && (
-                <div className="flex mx-5 mb-3" style={{ background: "#F0EBF8", borderRadius: "12px", padding: "4px", gap: "4px" }}>
+                <div className="flex items-center gap-2 mx-5 mb-1">
+                  <p className="text-[10px] shrink-0" style={{ color: MUTED_CLR, fontFamily: SANS, letterSpacing: "0.08em" }}>
+                    {t('form.person.editing', '编辑')}
+                  </p>
                   {([t('form.person.first'), t('form.person.second')] as const).map((label, idx) => (
                     <button
                       key={idx} type="button"
                       onClick={() => setActivePerson(idx as 0 | 1)}
-                      className="flex-1 transition-all duration-200"
+                      className="px-4 py-1.5 transition-all duration-200 text-xs font-medium"
                       style={{
-                        padding: "0.5rem 0", border: "none",
-                        fontFamily: SANS, fontSize: "0.875rem",
-                        fontWeight: activePerson === idx ? 600 : 400,
+                        border: "none",
+                        fontFamily: SANS,
                         color: activePerson === idx ? GOLD : MUTED_CLR,
-                        background: activePerson === idx ? BG_CARD : "transparent",
-                        borderRadius: "9px",
-                        boxShadow: activePerson === idx ? "0 1px 6px rgba(46,41,91,0.1)" : "none",
+                        background: "transparent",
+                        borderBottom: activePerson === idx ? `2px solid ${GOLD}` : "2px solid transparent",
+                        borderRadius: 0,
                       }}
                     >
                       {label}

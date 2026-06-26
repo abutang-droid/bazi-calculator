@@ -38,6 +38,7 @@ const ui: TranslationDict = {
   "form.calendar.lunar_hint": "Year Leap Month",
   "form.mode.single": "Single Reading",
   "form.mode.couple": "Couple Synastry",
+  "form.person.editing": "Edit",
   "form.person.first": "Person 1",
   "form.person.second": "Person 2",
   "pillar.year": "Year",
