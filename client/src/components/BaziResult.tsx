@@ -18,7 +18,6 @@ import { PaywallCard } from "@/components/PaywallCard";
 import { useT } from "@/lib/i18n";
 import { usePaymentFlow } from "@/_core/hooks/usePaymentFlow";
 import type { PlanType } from "@shared/types";
-import { COUPLE_PLAN_OPTIONS } from "@shared/types";
 
 async function saveAsImage(el: HTMLElement, filename: string) {
   try {
@@ -2042,7 +2041,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const { t, term } = useT();
-  const payment = usePaymentFlow();
+  const payment = usePaymentFlow("couple");
   const [showPlans, setShowPlans] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
@@ -2208,53 +2207,8 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           </button>
         </>
       ) : (
-        /* 合盘计费墙：同单人，三个方案直接展示 */
-        <div className="rounded-xl px-5 py-5"
-          style={{
-            background: "linear-gradient(180deg, rgba(196,160,78,0.04) 0%, rgba(10,8,21,0.6) 100%)",
-            border: `1px solid rgba(196,160,78,0.12)`,
-          }}>
-          <div className="flex items-center gap-2 mb-1">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-            <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>
-              {t('paywall.couple.title')}
-            </p>
-          </div>
-          <p className="text-xs mb-4" style={{ color: MUTED_CLR, lineHeight: 1.5, paddingLeft: "1.625rem" }}>
-            {t('paywall.couple.subtitle')}
-          </p>
-
-        <div className="flex flex-col gap-2.5">
-          {COUPLE_PLAN_OPTIONS.map((plan) => (
-            <button key={plan.type} type="button" onClick={() => setShowPlans(true)}
-              className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{
-                background: plan.type === "advanced" ? "#0F0C20" : BG_CARD,
-                border: `1px solid ${plan.type === "advanced" ? GOLD : BORDER_CLR}`,
-              }}>
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold" style={{ color: plan.type === "advanced" ? "#D4B86A" : HEADING_CLR, fontFamily: SANS }}>
-                    {plan.name}
-                  </p>
-                  {plan.popular && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS }}>{t('plan.popular')}</span>
-                  )}
-                </div>
-                <p className="text-xs mt-0.5" style={{ color: plan.type === "advanced" ? "rgba(255,255,255,0.55)" : MUTED_CLR }}>
-                  {plan.description}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>{plan.priceLabel}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-        </div>
+        /* 合盘计费墙：同单人，直接调起支付 */
+        <PaywallCard onPay={payment.openDirectPayment} />
       )}
       {/* 付费方案选择弹窗：保留供升级按钮复用 */}
       {showPlans && (

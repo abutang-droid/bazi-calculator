@@ -15,11 +15,11 @@ import type { PlanType } from "@shared/types";
 import { trpc } from "@/lib/trpc";
 import { useT } from "@/lib/i18n";
 
-/** WooCommerce 产品 ID 映射 */
-const PRODUCT_ID_MAP: Record<string, number> = {
-  basic: 342,
-  advanced: 486,
-  premium: 488,
+/** WooCommerce 产品 ID 映射（单人 / 双人） */
+const PRODUCT_ID_MAP: Record<string, { single: number; couple: number }> = {
+  basic:    { single: 342, couple: 342 },
+  advanced: { single: 486, couple: 2226 },
+  premium:  { single: 488, couple: 3591 },
 };
 
 export interface PaymentFlowState {
@@ -42,7 +42,7 @@ export interface PushReportParams {
   name: string;
 }
 
-export function usePaymentFlow() {
+export function usePaymentFlow(mode: "single" | "couple" = "single") {
   const { t } = useT();
 
   const planNameMap: Record<string, string> = {
@@ -98,7 +98,8 @@ export function usePaymentFlow() {
 
   // ── 直接调起支付 ──
   const openDirectPayment = useCallback((plan: PlanType) => {
-    const pid = (PRODUCT_ID_MAP[plan] || 342).toString();
+    const entry = PRODUCT_ID_MAP[plan];
+    const pid = (entry ? entry[mode] : 342).toString();
     setState(prev => ({ ...prev, purchasedPlan: plan }));
     window.parent.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
     try {
