@@ -284,8 +284,10 @@ export const appRouter = router({
         wooOrderId: z.union([z.string(), z.number()]).optional(),
         inputSummary: z.any().optional(),
         reportContent: z.string().optional().default(''),
-      }))
-      .mutation(async ({ ctx, input }) => {
+      }).passthrough())
+      .mutation(async ({ ctx, input, rawInput }) => {
+        // 诊断日志：打印 raw input 帮助排查 400 错误
+        console.log('[buyPlan] rawInput:', JSON.stringify(rawInput).substring(0, 500));
         try {
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
