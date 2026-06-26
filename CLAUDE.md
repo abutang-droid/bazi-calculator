@@ -1,12 +1,10 @@
 # CLAUDE.md
 
-提交信息用中文
-
-修改代码之前必须让我确认
-
-改动插件或者本地服务必须要加版本号
-
-每次完成任务，必须向我汇报
+## 🤖 行为准则 (Behavioral Rules)
+- 提交信息（Commit Message）必须使用中文。
+- 修改代码之前，必须先列出【修改计划】（明确说明涉及文件及改动逻辑）供我确认，严禁直接修改或重写代码。
+- 改动任何插件、第三方依赖或本地服务时，必须显式更新版本号。
+- 每次完成任务，必须向我详细汇报改动结果与测试通过情况。
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -28,6 +26,7 @@ pnpm db:push            # Push Drizzle schema to database
 ```
 
 ### Architecture Overview
+
 
 ```
 ┌─────────────────────────────────────────────────┐

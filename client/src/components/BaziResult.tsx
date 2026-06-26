@@ -1998,7 +1998,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   }, [pushReport]);
 
   return (
-    <div className="flex flex-col gap-4 animate-fade-in-up">
+    <div style={{ minHeight: "auto" }} className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部操作栏 */}
       <div className="flex items-center justify-between">
         <button type="button" onClick={onBack}
@@ -2207,7 +2207,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 animate-fade-in-up">
+    <div style={{ minHeight: "auto" }} className="flex flex-col gap-4 animate-fade-in-up">
       {/* 顶部重新排盘 */}
       <button type="button" onClick={onBack}
         className="flex items-center gap-1.5 text-sm transition-opacity hover:opacity-80 active:scale-95"

@@ -661,7 +661,7 @@ export default function Home() {
 
   return (
     <div className="w-full" style={{ background: "transparent" }}>
-      <div className="w-full mx-auto flex flex-col" style={{ maxWidth: "480px", background: "transparent" }}>
+      <div className="w-full mx-auto" style={{ maxWidth: "480px", background: "transparent", minHeight: "auto" }}>
 
         {/* ── 内容 ── */}
         <div className="px-4">

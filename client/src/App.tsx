@@ -66,7 +66,7 @@ function App() {
         <TooltipProvider>
           <LocaleContext.Provider value={{ locale, ui }}>
             <Toaster />
-            <div ref={containerRef} style={{ display: "flex", flexDirection: "column" }}>
+            <div ref={containerRef} style={{ display: "flex", flexDirection: "column", minHeight: "auto" }}>
               <Router />
             </div>
           </LocaleContext.Provider>
