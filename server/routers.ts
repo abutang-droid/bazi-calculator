@@ -286,9 +286,9 @@ export const appRouter = router({
         reportContent: z.string().optional().default(''),
       }).passthrough())
       .mutation(async ({ ctx, input, rawInput }) => {
-        // 诊断日志：打印 raw input 帮助排查 400 错误
-        console.log('[buyPlan] rawInput:', JSON.stringify(rawInput).substring(0, 500));
         try {
+        // 诊断日志
+        console.log('[buyPlan] rawInput:', typeof rawInput === 'undefined' ? 'undefined' : JSON.stringify(rawInput).substring(0, 500));
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
 
