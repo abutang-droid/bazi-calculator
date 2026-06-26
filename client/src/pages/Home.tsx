@@ -664,7 +664,7 @@ export default function Home() {
       <div className="w-full mx-auto flex flex-col" style={{ maxWidth: "480px", background: "transparent" }}>
 
         {/* ── 内容 ── */}
-        <div className="flex-1 px-4">
+        <div className="px-4">
 
           {view === "loading" && <LoadingView />}
 
