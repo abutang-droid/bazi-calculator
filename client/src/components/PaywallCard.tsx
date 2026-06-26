@@ -11,7 +11,9 @@
  */
 
 import type { PlanType } from "@shared/types";
+import { useMemo } from "react";
 import { useT } from "@/lib/i18n";
+import { usePriceFetcher } from "@/lib/priceFetcher";
 
 // ─── 墨金设计令牌 ───
 const GOLD      = "#C4A04E";
@@ -32,15 +34,15 @@ interface PlanConfig {
 }
 
 const SINGLE_PLANS: PlanConfig[] = [
-  { type: "basic",    price: "$9.99", nameKey: "plan.basic.name",    descKey: "plan.basic.desc" },
-  { type: "advanced", price: "$99",   nameKey: "plan.advanced.name", descKey: "plan.advanced.desc", highlight: true },
-  { type: "premium",  price: "$299",  nameKey: "plan.premium.name",  descKey: "plan.premium.desc" },
+  { type: "basic",    price: "", nameKey: "plan.basic.name",    descKey: "plan.basic.desc" },
+  { type: "advanced", price: "", nameKey: "plan.advanced.name", descKey: "plan.advanced.desc", highlight: true },
+  { type: "premium",  price: "", nameKey: "plan.premium.name",  descKey: "plan.premium.desc" },
 ];
 
 const COUPLE_PLANS: PlanConfig[] = [
-  { type: "basic",    price: "$9.99", nameKey: "plan.couple.basic.name",    descKey: "plan.couple.basic.desc" },
-  { type: "advanced", price: "$198",  nameKey: "plan.couple.advanced.name", descKey: "plan.couple.advanced.desc", highlight: true },
-  { type: "premium",  price: "$598",  nameKey: "plan.couple.premium.name",  descKey: "plan.couple.premium.desc" },
+  { type: "basic",    price: "", nameKey: "plan.couple.basic.name",    descKey: "plan.couple.basic.desc" },
+  { type: "advanced", price: "", nameKey: "plan.couple.advanced.name", descKey: "plan.couple.advanced.desc", highlight: true },
+  { type: "premium",  price: "", nameKey: "plan.couple.premium.name",  descKey: "plan.couple.premium.desc" },
 ];
 
 interface PaywallCardProps {
@@ -51,7 +53,16 @@ interface PaywallCardProps {
 
 export function PaywallCard({ onPay, mode = "single", className }: PaywallCardProps) {
   const { t } = useT();
-  const plans = mode === "couple" ? COUPLE_PLANS : SINGLE_PLANS;
+  const { prices, loading } = usePriceFetcher();
+
+  const planList: PlanConfig[] = useMemo(() => {
+    const base = mode === "couple" ? COUPLE_PLANS : SINGLE_PLANS;
+    if (!prices) return base;
+    return base.map(p => ({
+      ...p,
+      price: prices[p.type]?.[mode] ?? p.price,
+    }));
+  }, [mode, prices]);
 
   return (
     <div
@@ -68,7 +79,7 @@ export function PaywallCard({ onPay, mode = "single", className }: PaywallCardPr
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-        {plans.map((plan) => (
+        {planList.map((plan) => (
           <button
             key={plan.type}
             type="button"
