@@ -6,6 +6,7 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { Streamdown } from "streamdown";
 import { trpc } from "@/lib/trpc";
+import { GOLD, GOLD_LIGHT, GOLD_FAINT, GOLD_GHOST, HEADING, BODY_CLR, BG_CARD, BG_PAGE, SERIF_F, SANS_F, CARD_BORDER } from "@/theme";
 import {
   SingleBaziResult, DoubleBaziResult, ScoreDimension,
   DailyFortune,
@@ -140,26 +141,13 @@ interface DoubleProps {
 const PILLAR_LABELS_KEYS = ["pillar.year", "pillar.month", "pillar.day", "pillar.hour"];
 // PILLAR_LABELS is now assigned per-component via useT()
 
-// OraSage 设计系统
-const GOLD = "#D9A441";           // 浅金主色
-const GOLD_LIGHT = "#EFC97A";     // 浅金高亮
+// OraSage 设计系统 — 颜色和字体从 theme.ts 导入，仅保留本地常量
 const GOLD_DIM = "rgba(217,164,65,0.8)";
-const GOLD_FAINT = "rgba(217,164,65,0.25)";
 const CARD_BG = "rgba(255,255,255,0.95)";
-const CARD_BORDER = "rgba(46,41,91,0.10)"; // 通用边框（淡紫灰，不再用金色）
-const SERIF_F = "'Noto Serif SC', 'ZCOOL XiaoWei', serif";
-const SANS_F = "'Noto Sans SC', sans-serif";
-const BG_CARD = "#FFFFFF";
-const GOLD_GHOST = "rgba(217,164,65,0.08)";
 const SANS = "'Noto Sans SC', sans-serif";
-const HEADING_CLR = "#2E295B";    // 深紫标题
-const BODY_CLR = "#3D3A5C";       // 正文深紫
-const MUTED_CLR = "#7B7488";      // 辅助文字（提升对比度）
-const BG_PAGE = "#F7F4FA";        // 淡紫薄雾背景
-const BORDER_CLR = "rgba(217,164,65,0.2)"; // 通用边框
-
-// 抑制未使用警告
-void SANS_F; void BG_PAGE;
+const MUTED_CLR = "#7B7488";
+const BORDER_CLR = "rgba(217,164,65,0.2)";
+const HEADING_CLR = HEADING;
 
 // ── 五行雷达图（SVG五边形） ──────────────────────────────────────────────────────
 function WuXingRadar({
@@ -1921,7 +1909,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
 
-  const buttonLabelMap: Record<string, string> = {
+  const planNameMap: Record<string, string> = {
     basic: t('plan.basic.name'),
     advanced: t('plan.advanced.name'),
     premium: t('plan.premium.name'),
@@ -1949,7 +1937,7 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     setUnlocked(true);
     setPurchasedPlan(plan);
     if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${buttonLabelMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   // ── 监听支付成功信号（WP_PAYMENT_SUCCESS）解除内容锁定 ──
@@ -2215,7 +2203,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
     setUnlocked(true);
     setPurchasedPlan(plan);
     if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${buttonLabelMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
+    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   return (

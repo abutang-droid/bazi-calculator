@@ -209,12 +209,17 @@ const normalizeToolChoice = (
   return toolChoice;
 };
 
-const resolveApiUrl = () =>
-  ENV.deepseekApiKey
-    ? "https://api.deepseek.com/v1/chat/completions"
-    : ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
-    ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
-    : "https://forge.manus.im/v1/chat/completions";
+const resolveApiUrl = () => {
+  if (ENV.deepseekApiKey) {
+    return "https://api.deepseek.com/v1/chat/completions";
+  }
+  // 仅当明确配置了 forgeApiUrl 时才使用，否则不推测默认 URL
+  const forgeUrl = ENV.forgeApiUrl?.trim();
+  if (forgeUrl && forgeUrl.length > 0) {
+    return `${forgeUrl.replace(/\/$/, "")}/v1/chat/completions`;
+  }
+  throw new Error("LLM API not configured: set DEEPSEEK_API_KEY or FORGE_API_URL");
+};
 
 const assertApiKey = () => {
   if (ENV.deepseekApiKey) return;

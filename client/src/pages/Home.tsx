@@ -16,6 +16,8 @@ import { SingleBaziResultView, DoubleBaziResultView } from "@/components/BaziRes
 import { DatePicker } from "@/components/WheelPicker";
 import { trpc } from "@/lib/trpc";
 import { useT } from "@/lib/i18n";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { GOLD, GOLD_LIGHT, GOLD_FAINT, GOLD_GHOST, HEADING, BODY_CLR, BG_PAGE, BG_CARD, SERIF_F } from "@/theme";
 
 const YEARS = Array.from({ length: 201 }, (_, i) => String(2100 - i)); // 1900-2100
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"));
@@ -48,17 +50,9 @@ type ResultData =
   | { type: "double"; data: DoubleBaziResult };
 
 // ─── 设计常量 ─────────────────────────
-const GOLD       = "#D9A441";
-const GOLD_LIGHT = "#F0B354";
-const GOLD_FAINT = "rgba(217,164,65,0.18)";
-const GOLD_GHOST = "rgba(217,164,65,0.08)";
-const HEADING    = "#2E295B";
-const BODY_CLR   = "#413C55";
+// 颜色从 theme.ts 统一定义
 const MUTED_CLR  = "#7B7488";
-const BG_PAGE    = "#F7F4FA";
-const BG_CARD    = "#FFFFFF";
 const BORDER_CLR = "#E7E1EE";
-const SERIF      = "'Noto Serif SC','Source Han Serif SC',serif";
 const SANS       = "'Noto Sans SC','PingFang SC',sans-serif";
 
 // ─── 太极 SVG ─────────────────────────
@@ -94,7 +88,7 @@ function LoadingView() {
           <circle cx="50" cy="73" r="4" fill={GOLD_FAINT}/>
         </svg>
       </div>
-      <p style={{ fontFamily: SERIF, fontSize: "0.9rem", color: GOLD, letterSpacing: "0.15em" }}>{t('loading.calculating')}</p>
+      <p style={{ fontFamily: SERIF_F, fontSize: "0.9rem", color: GOLD, letterSpacing: "0.15em" }}>{t('loading.calculating')}</p>
     </div>
   );
 }
@@ -530,7 +524,7 @@ export default function Home() {
   }, [mode]);
   const [view, setView] = useState<ViewState>("form");
   const [result, setResult] = useState<ResultData | null>(null);
-  const isAuthenticated = false;
+  const { isAuthenticated } = useAuth();
   const utils = trpc.useUtils();
   const saveRecord = trpc.bazi.saveRecord.useMutation({
     onSuccess: () => { utils.bazi.getRecords.refetch(); },
@@ -702,7 +696,7 @@ export default function Home() {
                   <circle cx="50" cy="27" r="4" fill="rgba(217,164,65,0.75)"/>
                 </svg>
                 <p style={{
-                  fontFamily: SERIF, fontSize: "1.1rem", fontWeight: 700,
+                  fontFamily: SERIF_F, fontSize: "1.1rem", fontWeight: 700,
                   color: GOLD, letterSpacing: "0.3em",
                 }}>OraSage</p>
                 <p style={{

@@ -6,7 +6,7 @@
 
 改动插件或者本地服务必须要加版本号
 
-每次做完任务简单总结，告诉我你完成了什么工作
+每次完成任务，必须向我汇报
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

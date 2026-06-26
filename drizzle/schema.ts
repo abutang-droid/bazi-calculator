@@ -83,8 +83,6 @@ export const baziReports = mysqlTable("bazi_reports", {
   baziData: json("baziData").notNull(),
   /** AI 解读报告内容（Markdown） */
   reportContent: text("reportContent"),
-  /** 报告的 section 数组（JSON） */
-  sections: json("sections"),
   /** PDF 下载链接 */
   pdfUrl: varchar("pdfUrl", { length: 512 }),
   /** 推荐手串五行 */

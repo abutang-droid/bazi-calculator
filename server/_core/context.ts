@@ -16,7 +16,12 @@ export async function createContext(
   try {
     user = await sdk.authenticateRequest(opts.req);
   } catch (error) {
-    // Authentication is optional for public procedures.
+    // 区分正常认证失败（TRPCError）和意外系统错误
+    if (error && typeof error === "object" && "code" in error) {
+      // TRPCError 是预期的（未登录），静默处理
+    } else {
+      console.error("[Context] Unexpected auth error:", error);
+    }
     user = null;
   }
 
