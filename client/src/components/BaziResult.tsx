@@ -14,7 +14,9 @@ import {
   calcDailyFortune, recommendBracelet,
 } from "@/lib/bazi";
 import { PlanSelectionModal } from "@/components/PlanSelectionModal";
+import { PaywallCard } from "@/components/PaywallCard";
 import { useT } from "@/lib/i18n";
+import { usePaymentFlow } from "@/_core/hooks/usePaymentFlow";
 import type { PlanType } from "@shared/types";
 import { COUPLE_PLAN_OPTIONS } from "@shared/types";
 
@@ -1900,28 +1902,11 @@ function UnlockedContent({ result, purchasedPlan, braceletRec, captureRef, onRep
 export function SingleBaziResultView({ result, onBack, onStartDouble }: SingleProps) {
   const { t, term } = useT();
   const pillarLabels = PILLAR_LABELS_KEYS.map(k => t(k));
-  const [unlocked, setUnlocked] = useState(false);
+  const payment = usePaymentFlow();
   const [showPlans, setShowPlans] = useState(false);
-  const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
-  const [wooOrderId, setWooOrderId] = useState<string | null>(null);
-  const [buyerEmail, setBuyerEmail] = useState<string>('');
-  const [buyerName, setBuyerName] = useState<string>('');
-  const [pushReport, setPushReport] = useState<{ planType: PlanType; wooOrderId: string; reportContent: string; sections: any; name: string } | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
   const braceletRec = useMemo(() => recommendBracelet(result.wuXing as unknown as Record<string, number>), [result]);
-
-  const buyPlanMutation = trpc.bazi.buyPlan.useMutation({
-    onSuccess: (data) => {
-      console.log("[OraSage] buyPlan SUCCESS:", data);
-      if (data?.report_url) {
-        console.log("[OraSage] Report saved at:", data.report_url);
-      }
-    },
-    onError: (err) => {
-      console.error("[OraSage] buyPlan failed:", err.message);
-    },
-  });
 
   const planNameMap: Record<string, string> = {
     basic: t('plan.basic.name'),
@@ -1929,76 +1914,17 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     premium: t('plan.premium.name'),
   };
 
-  // 直接调起支付（跳过计费选择中间页）
-  const openDirectPayment = (plan: PlanType) => {
-    const productIdMap: Record<string, number> = {
-      basic: 342,
-      advanced: 486,
-      premium: 488,
-    };
-    const pid = (productIdMap[plan] || 342).toString();
-    // 设置 selectedPlan 供 WP_PAYMENT_SUCCESS 回来时使用
-    setPurchasedPlan(plan);
-    window.parent.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
-    try {
-      if (window.top && window.top !== window.parent) {
-        window.top.postMessage({ action: 'OPEN_WP_PAYMENT', productId: pid }, '*');
-      }
-    } catch (e) { /* ignore cross-origin */ }
-  };
-
-  const handlePlanSelect = (plan: PlanType, orderId?: string) => {
-    setUnlocked(true);
-    setPurchasedPlan(plan);
-    if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
-  };
-
-  // ── 监听支付成功信号（WP_PAYMENT_SUCCESS）解除内容锁定 ──
-  useEffect(() => {
-    const handler = (event: MessageEvent) => {
-      if (event.data?.action !== "WP_PAYMENT_SUCCESS") return;
-      const incomingOrderId = event.data?.orderId || event.data?.order_id;
-      const incomingEmail = event.data?.email || '';
-      const incomingName = event.data?.name || '';
-      console.log("[OraSage] WP_PAYMENT_SUCCESS received, orderId:", incomingOrderId, "email:", incomingEmail);
-      if (incomingOrderId) {
-        setWooOrderId(String(incomingOrderId));
-        setBuyerEmail(incomingEmail);
-        setBuyerName(incomingName);
-        setUnlocked(true);
-      } else {
-        console.warn("[OraSage] WP_PAYMENT_SUCCESS received but no orderId in data:", JSON.stringify(event.data));
-      }
-    };
-    window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
-  }, []);
-
-  // 报告生成完毕 → 推送到 WordPress 用户中心（用 useEffect + fetch 替代 useMutation/useQuery，避开 tRPC batch GET/POST 不匹配）
+  // 报告生成完毕 → 推送到 WordPress 用户中心
   const handleReportReady = (reportContent: string, sections: Array<{ title: string; content: string }>) => {
-    if (purchasedPlan && wooOrderId) {
-      setPushReport({
-        planType: purchasedPlan,
-        wooOrderId,
+    if (payment.purchasedPlan && payment.wooOrderId) {
+      payment.pushReportToWordPress({
+        planType: payment.purchasedPlan,
+        wooOrderId: payment.wooOrderId,
         reportContent,
-        sections,
         name: result.name,
       });
     }
   };
-
-  useEffect(() => {
-    if (!pushReport) return;
-    buyPlanMutation.mutate({
-      planType: pushReport.planType,
-      wooOrderId: pushReport.wooOrderId,
-      reportContent: pushReport.reportContent,
-      email: buyerEmail,
-      name: buyerName || pushReport.name,
-    } as any);
-    setPushReport(null);
-  }, [pushReport]);
 
   return (
     <div style={{ minHeight: "auto" }} className="flex flex-col gap-4 animate-fade-in-up">
@@ -2062,60 +1988,20 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
       <FreeBaziInsight result={result} />
 
       {/* 计费墙：未付费时展示 */}
-      {!unlocked && (
-        <div className="rounded-xl px-5 py-4"
-          style={{
-            background: "linear-gradient(180deg, rgba(196,160,78,0.04) 0%, rgba(10,8,21,0.5) 100%)",
-            border: `1px solid rgba(196,160,78,0.12)`,
-          }}>
-          <p className="text-xs mb-3" style={{ color: MUTED_CLR, textAlign: "center" }}>{t('paywall.subtitle')}</p>
-          <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => openDirectPayment('basic')}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-              <div>
-                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
-                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.basic.desc')}</p>
-              </div>
-              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
-            </button>
-            <button type="button" onClick={() => openDirectPayment('advanced')}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: "#0F0C20", border: `1px solid ${GOLD}` }}>
-              <div>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold" style={{ color: "#D4B86A", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS }}>{t('plan.popular')}</span>
-                </div>
-                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{t('plan.advanced.desc')}</p>
-              </div>
-              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
-            </button>
-            <button type="button" onClick={() => openDirectPayment('premium')}
-              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-              <div>
-                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.premium.name')}</p>
-                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.premium.desc')}</p>
-              </div>
-              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥1999</p>
-            </button>
-          </div>
-        </div>
-      )}
+      {!payment.unlocked && <PaywallCard onPay={payment.openDirectPayment} />}
 
       {/* 已解锁内容 */}
-      {unlocked && (
-        <UnlockedContent result={result} purchasedPlan={purchasedPlan} braceletRec={braceletRec} captureRef={captureRef} onReportReady={handleReportReady} />
+      {payment.unlocked && (
+        <UnlockedContent result={result} purchasedPlan={payment.purchasedPlan} braceletRec={braceletRec} captureRef={captureRef} onReportReady={handleReportReady} />
       )}
 
       {/* 付费后操作区 */}
-      {unlocked && (
+      {payment.unlocked && (
         <div className="flex flex-col gap-3 pt-2">
           {/* basic 用户：手串广告钩子 → 直接升级到 advanced */}
-          {purchasedPlan === "basic" && (
+          {payment.purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
-              setPurchasedPlan("advanced");
+              payment.setPurchasedPlan("advanced");
               toast.success(t('upgrade.basic_to_advanced'));
             }} />
           )}
@@ -2141,9 +2027,9 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
           onClose={() => setShowPlans(false)}
           mode="single"
           onSelectPlan={(plan, orderId) => {
-            setUnlocked(true);
-            setPurchasedPlan(plan);
-            if (orderId) setWooOrderId(orderId);
+            payment.setUnlocked(true);
+            payment.setPurchasedPlan(plan);
+            if (orderId) payment.setWooOrderId(orderId);
             setShowPlans(false);
           }}
         />
@@ -2156,10 +2042,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const { t, term } = useT();
-  const [unlocked, setUnlocked] = useState(false);
+  const payment = usePaymentFlow();
   const [showPlans, setShowPlans] = useState(false);
-  const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
-  const [wooOrderId, setWooOrderId] = useState<string | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
@@ -2167,13 +2051,6 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
     basic: t('plan.couple.basic.name'),
     advanced: t('plan.couple.advanced.name'),
     premium: t('plan.couple.premium.name'),
-  };
-
-  const handlePlanSelect = (plan: PlanType, orderId?: string) => {
-    setUnlocked(true);
-    setPurchasedPlan(plan);
-    if (orderId) setWooOrderId(orderId);
-    toast.success(`${t('plan.selected_prefix', '已选择')} ${planNameMap[plan] || plan}${t('plan.selected_suffix', '，正在生成报告…')}`);
   };
 
   return (
@@ -2264,7 +2141,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
       </InfoCard>
 
       {/* 免费转化钩子：在评分后、计费墙前插入 */}
-      {!unlocked && (
+      {!payment.unlocked && (
         <div className="rounded-xl px-5 py-5" style={{
           background: "linear-gradient(135deg, rgba(196,160,78,0.04) 0%, rgba(15,12,32,0.95) 100%)",
           border: "1px solid rgba(196,160,78,0.12)",
@@ -2288,7 +2165,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </div>
       )}
       {/* 两人命盘 — 付费解锁后展示单人命盘 + AI解读 */}
-      {unlocked ? (
+      {payment.unlocked ? (
         <>
           <div ref={captureRef}>
             <div className="rounded-xl px-4 py-3" style={{ background: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
@@ -2307,14 +2184,14 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           />
 
           {/* 付费后操作区 */}
-          {purchasedPlan === "basic" && (
+          {payment.purchasedPlan === "basic" && (
             <BraceletUpsell onUpgrade={() => {
-              setPurchasedPlan("advanced");
+              payment.setPurchasedPlan("advanced");
               toast.success(t('upgrade.basic_to_couple'));
             }} />
           )}
           {/* 升级按钮 */}
-          {purchasedPlan && purchasedPlan !== "premium" && (
+          {payment.purchasedPlan && payment.purchasedPlan !== "premium" && (
             <button type="button" onClick={() => setShowPlans(true)}
               className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-95"
               style={{
@@ -2386,9 +2263,9 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
           onClose={() => setShowPlans(false)}
           mode="couple"
           onSelectPlan={(plan, orderId) => {
-            setUnlocked(true);
-            setPurchasedPlan(plan);
-            if (orderId) setWooOrderId(orderId);
+            payment.setUnlocked(true);
+            payment.setPurchasedPlan(plan);
+            if (orderId) payment.setWooOrderId(orderId);
             setShowPlans(false);
           }}
         />
