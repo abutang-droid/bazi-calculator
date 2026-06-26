@@ -2063,78 +2063,30 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
       {/* 计费墙：未付费时展示 */}
       {!unlocked && (
-        <>
-          {/* 免费→付费过渡分隔 */}
-          <div style={{
-            display: "flex", alignItems: "center", gap: "0.75rem",
-            padding: "0 0.5rem",
+        <div className="rounded-xl px-4 py-3"
+          style={{
+            background: "linear-gradient(180deg, rgba(196,160,78,0.03) 0%, rgba(10,8,21,0.3) 100%)",
+            border: `1px solid rgba(196,160,78,0.10)`,
           }}>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, transparent, rgba(196,160,78,0.15))` }} />
-            <svg width="20" height="20" viewBox="0 0 100 100" fill="none" style={{ opacity: 0.35 }}>
-              <circle cx="50" cy="50" r="46" stroke="rgba(196,160,78,0.5)" strokeWidth="1.5"/>
-              <path d="M50 6 A44 44 0 0 1 50 94 A22 22 0 0 1 50 50 A22 22 0 0 0 50 6Z" fill="rgba(196,160,78,0.15)"/>
-              <circle cx="50" cy="28" r="4" fill="rgba(196,160,78,0.6)"/>
-            </svg>
-            <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, rgba(196,160,78,0.15), transparent)` }} />
+          <p className="text-xs mb-2.5" style={{ color: MUTED_CLR, textAlign: "center" }}>{t('paywall.subtitle')}</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => openDirectPayment('basic')}
+              className="flex-1 rounded-lg px-3 py-2.5 text-center transition-all active:scale-[0.98]"
+              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
+              <p className="text-xs font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
+              <p className="text-sm font-bold mt-0.5" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
+            </button>
+            <button type="button" onClick={() => openDirectPayment('advanced')}
+              className="flex-1 rounded-lg px-3 py-2.5 text-center transition-all active:scale-[0.98]"
+              style={{ background: "#0F0C20", border: `1px solid ${GOLD}` }}>
+              <div className="flex items-center justify-center gap-1 mb-0.5">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS, fontWeight: 600 }}>{t('plan.popular')}</span>
+              </div>
+              <p className="text-xs font-bold" style={{ color: "#D4B86A", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
+              <p className="text-sm font-bold mt-0.5" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
+            </button>
           </div>
-
-          {/* 计费方案 */}
-          <div className="rounded-xl px-5 py-5"
-            style={{
-              background: "linear-gradient(180deg, rgba(196,160,78,0.04) 0%, rgba(10,8,21,0.5) 100%)",
-              border: `1px solid rgba(196,160,78,0.12)`,
-            }}>
-            <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 0.25rem", display: "block" }}>
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F, letterSpacing: "0.08em" }}>{t('paywall.title')}</p>
-              <p className="text-xs mt-1" style={{ color: MUTED_CLR }}>{t('paywall.subtitle')}</p>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              <button type="button" onClick={() => openDirectPayment('basic')}
-                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-                style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-                <div>
-                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
-                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.basic.desc')}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
-                </div>
-              </button>
-
-              <button type="button" onClick={() => openDirectPayment('advanced')}
-                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-                style={{ background: "#0F0C20", border: `1px solid ${GOLD}` }}>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold" style={{ color: "#D4B86A", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS }}>{t('plan.popular')}</span>
-                  </div>
-                  <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.55)" }}>{t('plan.advanced.desc')}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
-                </div>
-              </button>
-
-              <button type="button" onClick={() => openDirectPayment('premium')}
-                className="w-full rounded-xl px-4 py-3.5 text-left flex items-center justify-between transition-all active:scale-[0.98]"
-                style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-                <div>
-                  <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.premium.name')}</p>
-                  <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.premium.desc')}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥1999</p>
-                </div>
-              </button>
-            </div>
-          </div>
-        </>
+        </div>
       )}
 
       {/* 已解锁内容 */}
