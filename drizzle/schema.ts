@@ -64,6 +64,10 @@ export const purchases = mysqlTable("purchases", {
   name: varchar("name", { length: 64 }),
   /** 排盘输入的 JSON 摘要 */
   inputSummary: json("inputSummary"),
+  /** 报告 HTML 的公开 URL（生成后立即可用） */
+  reportUrl: text("reportUrl"),
+  /** 报告推送到 WordPress 的状态 */
+  pushStatus: mysqlEnum("pushStatus", ["pending", "pushed", "failed"]).default("pending").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

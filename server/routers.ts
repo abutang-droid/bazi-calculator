@@ -15,6 +15,34 @@ import { llmRateLimit, paymentRateLimit } from "./_core/rateLimitMiddleware";
 import { parseSections, buildSingleBaziPrompt, buildDoubleBaziPrompt, buildFreeInsightPrompt } from "./prompts";
 import { renderMarkdown } from "./reportHtml";
 
+/** 推送报告 URL 到 WordPress 用户中心（独立函数，buyPlan 和补推复用） */
+async function pushReportToWordPress(wpUrl: string, params: {
+  email: string; name: string; planType: string; price: string;
+  reportUrl: string; reportTitle: string; excerpt: string;
+  wooOrderId?: string | number;
+}) {
+  const res = await fetch(`${wpUrl}/wp-json/orasage/v1/save-report`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      email: params.email,
+      name: params.name,
+      planType: params.planType,
+      price: params.price,
+      report_url: params.reportUrl,
+      report_title: params.reportTitle,
+      excerpt: params.excerpt,
+      createdAt: new Date().toISOString(),
+      order_id: params.wooOrderId || undefined,
+    }),
+  });
+  const text = await res.text();
+  console.log('[WordPress] Push response:', res.status, text.substring(0, 300));
+  if (!res.ok) {
+    throw new Error(`WordPress returned ${res.status}: ${text.substring(0, 200)}`);
+  }
+}
+
 export const verifyWooOrderProc = publicProcedure
   .input(z.object({
     orderId: z.union([z.string(), z.number()]),
@@ -245,7 +273,7 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    /** 购买方案（查询订单邮箱 + 推送报告到用户中心） */
+    /** 购买方案（生成报告 + 推送 WordPress 用户中心，两步解耦可补推） */
     /** 该接口同时支持 batch=1 POST 和直接 POST body */
     buyPlan: publicProcedure
       .use(paymentRateLimit)
@@ -261,10 +289,13 @@ export const appRouter = router({
         try {
         const db = await getDb();
         const priceMap = { basic: "69", advanced: "699", premium: "1999" };
-        // DB 写入允许降级：数据库不可用时依然要继续执行报告推送
+
+        let purchaseId: number | null = null;
+
+        // ── ① 记录购买（DB 降级不阻塞） ──
         if (db) {
           try {
-            await db.insert(purchases).values({
+            const result = await db.insert(purchases).values({
               userId: ctx.user?.id ?? 0,
               baziRecordId: null,
               planType: input.planType,
@@ -274,79 +305,37 @@ export const appRouter = router({
               name: input.name ?? null,
               inputSummary: input.inputSummary ?? null,
             });
+            purchaseId = Number((result as any)?.insertId ?? 0);
           } catch (e) {
             console.error('[buyPlan] Failed to insert purchase record:', e);
           }
         } else {
-          console.warn('[buyPlan] Database not available — skipping purchase record, still pushing report');
+          console.warn('[buyPlan] Database not available — skipping purchase record');
         }
 
-        // 推送报告到 WordPress 用户中心
-        // 优先级：已登录用户 ctx.user.email → 前端传入 email → WC API 查订单
+        let email = ctx.user?.email || input.email || '';
+        let buyerName = input.name || ctx.user?.name || '';
+
+        // ── ② 生成静态 HTML 报告（不依赖 email，有报告内容就执行） ──
+        let reportUrl = '';
+
         if (input.reportContent) {
-          let email = ctx.user?.email || '';       // 已登录：自动取 email
-          let buyerName = input.name || ctx.user?.name || '';
+          try {
+            const reportId = `report_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const fileName = `${reportId}.html`;
+            const reportsDir = process.env.NODE_ENV === "development"
+              ? path.resolve(import.meta.dirname, "..", "dist", "public", "reports")
+              : path.resolve(import.meta.dirname, "public", "reports");
+            fs.mkdirSync(reportsDir, { recursive: true });
+            console.log('[StaticReport] reportsDir:', reportsDir, 'exists:', fs.existsSync(reportsDir));
 
-          // 未登录用户：用前端传入的 email
-          if (!email && input.email) {
-            email = input.email;
-          }
+            const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
+            const planLabel = planLabelMap[input.planType] || input.planType;
+            const dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 
-          // 兜底：从 WooCommerce API 查订单获取邮箱
-          if (!email && input.wooOrderId) {
-            try {
-              const wpUrl = ENV.wordpressUrl;
-              const ck = ENV.wpWooKey;
-              const cs = ENV.wpWooSecret;
-              console.log('[WordPress] Fetching order email from WC API. orderId:', input.wooOrderId, 'wpUrl:', wpUrl);
-              if (wpUrl && ck && cs) {
-                const auth = Buffer.from(ck + ":" + cs).toString("base64");
-                const orderRes = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.wooOrderId}`, {
-                  headers: { authorization: "Basic " + auth },
-                });
-                console.log('[WordPress] WC API response status:', orderRes.status);
-                if (orderRes.ok) {
-                  const order = await orderRes.json() as any;
-                  console.log('[WordPress] Order billing:', JSON.stringify(order?.billing));
-                  email = order?.billing?.email || '';
-                  const firstName = order?.billing?.first_name || '';
-                  const lastName = order?.billing?.last_name || '';
-                  buyerName = buyerName || [firstName, lastName].filter(Boolean).join(' ');
-                } else {
-                  const body = await orderRes.text();
-                  console.error('[WordPress] WC API error:', orderRes.status, body.substring(0, 300));
-                }
-              } else {
-                console.warn('[WordPress] Missing WC API credentials. wpUrl:', wpUrl, 'ck:', !!ck, 'cs:', !!cs);
-              }
-            } catch (e) {
-              console.error('[buyPlan] Failed to fetch WooCommerce order email:', e);
-            }
-          } else if (!email) {
-            console.warn('[WordPress] No wooOrderId provided and no direct email');
-          }
+            const reportHtml = renderMarkdown(input.reportContent);
 
-          if (email) {
-            let reportUrl = '';
-            try {
-              // ① 生成静态 HTML 报告，保存到 public/reports/
-              const reportId = `report_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-              const fileName = `${reportId}.html`;
-              // 与 serveStatic distPath 对齐：production = dist/public, dev = dist/public
-              const reportsDir = process.env.NODE_ENV === "development"
-                ? path.resolve(import.meta.dirname, "..", "dist", "public", "reports")
-                : path.resolve(import.meta.dirname, "public", "reports");
-              fs.mkdirSync(reportsDir, { recursive: true });
-              console.log('[StaticReport] reportsDir:', reportsDir, 'exists:', fs.existsSync(reportsDir));
-
-              const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
-              const planLabel = planLabelMap[input.planType] || input.planType;
-              const dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
-
-              // 将 Markdown 转为安全 HTML
-              const reportHtml = renderMarkdown(input.reportContent);
-
-              const staticHtml = `<!doctype html>
+            const staticHtml = `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -382,51 +371,99 @@ body{font-family:"Noto Serif SC",serif;background:#F7F4FA;color:#3D3852;line-hei
 </body>
 </html>`;
 
-              const filePath = path.join(reportsDir, fileName);
-              fs.writeFileSync(filePath, staticHtml, 'utf-8');
+            const filePath = path.join(reportsDir, fileName);
+            fs.writeFileSync(filePath, staticHtml, 'utf-8');
+            reportUrl = `https://api1.lilyfunnlove.com/reports/${fileName}`;
+            console.log('[StaticReport] Saved to:', filePath, 'size:', fs.statSync(filePath).size, 'URL:', reportUrl);
 
-              // report_url: 计算器域名下的公开路径
-              reportUrl = `https://api1.lilyfunnlove.com/reports/${fileName}`;
-              console.log('[StaticReport] Saved to:', filePath, 'size:', fs.statSync(filePath).size, 'URL:', reportUrl);
+            // 更新 purchase 记录：设置 reportUrl，标记 push 状态初始为 pending
+            if (purchaseId && db) {
+              try {
+                await db.update(purchases)
+                  .set({ reportUrl, pushStatus: 'pending' })
+                  .where(eq(purchases.id, purchaseId));
+              } catch (e) {
+                // 非致命
+              }
+            }
+          } catch (e) {
+            console.error('[StaticReport] Failed to generate:', e);
+          }
+        }
 
-              // ② 推送 report_url + 标题摘要到 WordPress 用户中心
+        // ── ③ 推送 WordPress 用户中心（需 email） ──
+        // 优先级：ctx.user.email > input.email > WC API 反查
+        if (input.reportContent && reportUrl) {
+          // WC API 反查兜底
+          if (!email && input.wooOrderId) {
+            try {
+              const wpUrl = ENV.wordpressUrl;
+              const ck = ENV.wpWooKey;
+              const cs = ENV.wpWooSecret;
+              console.log('[WordPress] Fetching order email from WC API. orderId:', input.wooOrderId);
+              if (wpUrl && ck && cs) {
+                const auth = Buffer.from(ck + ":" + cs).toString("base64");
+                const orderRes = await fetch(`${wpUrl}/wp-json/wc/v3/orders/${input.wooOrderId}`, {
+                  headers: { authorization: "Basic " + auth },
+                });
+                if (orderRes.ok) {
+                  const order = await orderRes.json() as any;
+                  email = order?.billing?.email || '';
+                  const firstName = order?.billing?.first_name || '';
+                  const lastName = order?.billing?.last_name || '';
+                  buyerName = buyerName || [firstName, lastName].filter(Boolean).join(' ');
+                } else {
+                  const body = await orderRes.text();
+                  console.error('[WordPress] WC API error:', orderRes.status, body.substring(0, 200));
+                }
+              } else {
+                console.warn('[WordPress] Missing WC API credentials');
+              }
+            } catch (e) {
+              console.error('[buyPlan] Failed to fetch WooCommerce order email:', e);
+            }
+          }
+
+          if (email) {
+            try {
               const wpUrl = ENV.wordpressUrl;
               if (wpUrl) {
+                const planLabelMap: Record<string, string> = { basic: '深度解读', advanced: '能量手串', premium: '终极能量礼盒' };
+                const planLabel = planLabelMap[input.planType] || input.planType;
                 const title = (input.reportContent || '').match(/^###\s*(.+)$/m);
                 const reportTitle = title ? title[1].replace(/[*#]/g, '').trim() : `${planLabel} · ${buyerName || email}`;
                 const excerpt = (input.reportContent || '').slice(0, 200).replace(/[*#]/g, '').trim();
 
-                const apiUrl = `${wpUrl}/wp-json/orasage/v1/save-report`;
-                console.log('[WordPress] Pushing report URL to:', apiUrl, 'email:', email, 'reportContent length:', input.reportContent.length);
-                const res = await fetch(apiUrl, {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({
-                    email,
-                    name: buyerName,
-                    planType: input.planType,
-                    price: priceMap[input.planType],
-                    report_url: reportUrl,
-                    report_title: reportTitle,
-                    excerpt,
-                    createdAt: new Date().toISOString(),
-                    order_id: input.wooOrderId || undefined,
-                  }),
+                // 推送当前报告
+                await pushReportToWordPress(wpUrl, {
+                  email, name: buyerName, planType: input.planType, price: priceMap[input.planType],
+                  reportUrl, reportTitle, excerpt,
+                  wooOrderId: input.wooOrderId,
                 });
-                const text = await res.text();
-                console.log('[WordPress] Push response:', res.status, text.substring(0, 300));
+                console.log('[WordPress] Push SUCCESS for email:', email);
+
+                // 标记 push 成功
+                if (purchaseId && db) {
+                  try {
+                    await db.update(purchases).set({ pushStatus: 'pushed' }).where(eq(purchases.id, purchaseId));
+                  } catch (_) {}
+                }
               }
             } catch (e) {
-              console.error('[StaticReport] Failed to generate or push:', e);
+              console.error('[WordPress] Push failed for email:', email, e);
+              // 失败可以后续补推 — reportUrl 已生成，purchase.pushStatus 保持 pending
+              if (purchaseId && db) {
+                try {
+                  await db.update(purchases).set({ pushStatus: 'failed' }).where(eq(purchases.id, purchaseId));
+                } catch (_) {}
+              }
             }
-
-            return { success: true, planType: input.planType, report_url: reportUrl || undefined };
           } else {
-            console.warn('[WordPress] Cannot push report: no email available. wooOrderId:', input.wooOrderId);
+            console.warn('[WordPress] No email — report saved but not pushed. wooOrderId:', input.wooOrderId);
           }
         }
 
-        return { success: true, planType: input.planType };
+        return { success: true, planType: input.planType, report_url: reportUrl || undefined };
         } catch (e: any) {
           console.error('[buyPlan] Unhandled error:', e?.message || e, e?.stack?.substring(0, 500));
           return { success: false, error: e?.message || 'Unknown error', planType: input.planType };

@@ -125,6 +125,38 @@ export async function createPurchase(record: InsertPurchase) {
   return result;
 }
 
+/** 更新购买记录的 reportUrl 和 pushStatus */
+export async function updatePurchaseReport(purchaseId: number, reportUrl: string, pushStatus: 'pushed' | 'failed') {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db
+    .update(purchases)
+    .set({ reportUrl, pushStatus })
+    .where(eq(purchases.id, purchaseId));
+  return result;
+}
+
+/** 获取所有 pushStatus 为 pending 的购买记录（用于补推） */
+export async function getPendingPushPurchases() {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(purchases)
+    .where(eq(purchases.pushStatus, 'pending'))
+    .orderBy(desc(purchases.createdAt))
+    .limit(50);
+}
+
+/** 获取指定 email 的所有 pending 购买记录（用于关联补推） */
+export async function getPendingPurchasesByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return [];
+  // purchase 表没有 email 列，通过 name 字段间接关联不够可靠
+  // 实际补推逻辑在 buyPlan 中：每次成功推送时顺带尝试补推同 email 的 pending 记录
+  return [];
+}
+
 export async function getUserPurchases(userId: number) {
   const db = await getDb();
   if (!db) return [];

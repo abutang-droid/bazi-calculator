@@ -3,7 +3,7 @@
  * Plugin Name: OraSage Payment
  * Plugin URI: https://orasage.com
  * Description: OraSage 八字计算器支付对接 — postMessage 跨域支付 + 报告推送 + 用户中心
- * Version: 2.4.2
+ * Version: 2.5.0
  * Author: OraSage
  * Text Domain: orasage-payment
  * Requires at least: 6.0
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No direct access');
 define('ORASAGE_APP_IFRAME_ID', 'orasage-calculator');
 define('ORASAGE_MODAL_CONTAINER_ID', 'orasage-payment-modal');
 define('ORASAGE_CHECKOUT_IFRAME_ID', 'orasage-checkout-iframe');
-define('ORASAGE_VERSION', '2.4.2');
+define('ORASAGE_VERSION', '2.5.0');
 
 // ────────────────────────────────────────────────────────────────
 // 调试标记（确认插件已加载）
@@ -743,6 +743,17 @@ function orasage_handle_payment_success($order_id) {
     $modal_id        = esc_js(ORASAGE_MODAL_CONTAINER_ID);
     $checkout_iframe = esc_js(ORASAGE_CHECKOUT_IFRAME_ID);
     $safe_order_id   = esc_js((string) $order_id);
+    $buyer_email     = '';
+    $buyer_name      = '';
+
+    // 从订单获取购买者 email 和姓名（传递给计算器，避免计算器反查 WC API）
+    $order = wc_get_order($order_id);
+    if ($order) {
+        $buyer_email = esc_js($order->get_billing_email() ?? '');
+        $fn = $order->get_billing_first_name() ?? '';
+        $ln = $order->get_billing_last_name() ?? '';
+        $buyer_name  = esc_js(($fn || $ln) ? trim($fn . ' ' . $ln) : '');
+    }
 
     ?>
     <script>
@@ -753,6 +764,8 @@ function orasage_handle_payment_success($order_id) {
         var MODAL_ID        = '<?php echo $modal_id; ?>';
         var CHECKOUT_IFRAME = '<?php echo $checkout_iframe; ?>';
         var ORDER_ID        = '<?php echo $safe_order_id; ?>';
+        var BUYER_EMAIL     = '<?php echo $buyer_email; ?>';
+        var BUYER_NAME      = '<?php echo $buyer_name; ?>';
 
         // 1. 向计算器 iframe 发送支付成功信号
         // 结算 iframe 嵌套在两层的 Modal 中，需要同时尝试 parent 和 top
@@ -765,7 +778,9 @@ function orasage_handle_payment_success($order_id) {
                     if (appFrame && appFrame.contentWindow) {
                         appFrame.contentWindow.postMessage({
                             action:  'WP_PAYMENT_SUCCESS',
-                            orderId: ORDER_ID
+                            orderId: ORDER_ID,
+                            email:   BUYER_EMAIL,
+                            name:    BUYER_NAME
                         }, '*');
                         console.log('[OraSage] Payment success signal sent to calculator via target ' + t);
                         return true;

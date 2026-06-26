@@ -1904,6 +1904,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
   const [showPlans, setShowPlans] = useState(false);
   const [purchasedPlan, setPurchasedPlan] = useState<PlanType | null>(null);
   const [wooOrderId, setWooOrderId] = useState<string | null>(null);
+  const [buyerEmail, setBuyerEmail] = useState<string>('');
+  const [buyerName, setBuyerName] = useState<string>('');
   const [pushReport, setPushReport] = useState<{ planType: PlanType; wooOrderId: string; reportContent: string; sections: any; name: string } | null>(null);
   const captureRef = useRef<HTMLDivElement>(null);
   const dailyFortune = useMemo(() => calcDailyFortune(result), [result]);
@@ -1945,9 +1947,13 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
     const handler = (event: MessageEvent) => {
       if (event.data?.action !== "WP_PAYMENT_SUCCESS") return;
       const incomingOrderId = event.data?.orderId || event.data?.order_id;
-      console.log("[OraSage] WP_PAYMENT_SUCCESS received, orderId:", incomingOrderId);
+      const incomingEmail = event.data?.email || '';
+      const incomingName = event.data?.name || '';
+      console.log("[OraSage] WP_PAYMENT_SUCCESS received, orderId:", incomingOrderId, "email:", incomingEmail);
       if (incomingOrderId) {
         setWooOrderId(String(incomingOrderId));
+        setBuyerEmail(incomingEmail);
+        setBuyerName(incomingName);
         setUnlocked(true);
       }
     };
@@ -1979,8 +1985,9 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
             planType: pushReport.planType,
             wooOrderId: pushReport.wooOrderId,
             reportContent: pushReport.reportContent,
+            email: buyerEmail,
+            name: buyerName || pushReport.name,
             sections: pushReport.sections,
-            name: pushReport.name,
           }}),
         });
         if (res.ok) {
