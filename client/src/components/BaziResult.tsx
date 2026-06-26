@@ -2208,7 +2208,7 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </>
       ) : (
         /* 合盘计费墙：同单人，直接调起支付 */
-        <PaywallCard onPay={payment.openDirectPayment} />
+        <PaywallCard onPay={payment.openDirectPayment} mode="couple" />
       )}
       {/* 付费方案选择弹窗：保留供升级按钮复用 */}
       {showPlans && (

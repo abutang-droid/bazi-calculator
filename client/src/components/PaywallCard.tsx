@@ -6,7 +6,8 @@
  *
  * Props:
  *   onPay(planType)  — 点击方案按钮时触发
- *   className       — 可选外部 class
+ *   mode             — "single"（默认）或 "couple"，影响方案名/描述/价格
+ *   className        — 可选外部 class
  */
 
 import type { PlanType } from "@shared/types";
@@ -22,19 +23,35 @@ const BORDER    = "rgba(196,160,78,0.18)";
 const SANS      = "'Noto Sans SC', 'PingFang SC', sans-serif";
 const SERIF     = "'Noto Serif SC', serif";
 
-const PLANS: { type: PlanType; price: string; highlight?: boolean }[] = [
-  { type: "basic",    price: "¥69" },
-  { type: "advanced", price: "¥699",  highlight: true },
-  { type: "premium",  price: "¥1999" },
+interface PlanConfig {
+  type: PlanType;
+  price: string;
+  highlight?: boolean;
+  nameKey: string;
+  descKey: string;
+}
+
+const SINGLE_PLANS: PlanConfig[] = [
+  { type: "basic",    price: "¥69",   nameKey: "plan.basic.name",    descKey: "plan.basic.desc" },
+  { type: "advanced", price: "¥699",  nameKey: "plan.advanced.name", descKey: "plan.advanced.desc", highlight: true },
+  { type: "premium",  price: "¥1999", nameKey: "plan.premium.name",  descKey: "plan.premium.desc" },
+];
+
+const COUPLE_PLANS: PlanConfig[] = [
+  { type: "basic",    price: "¥69",   nameKey: "plan.couple.basic.name",    descKey: "plan.couple.basic.desc" },
+  { type: "advanced", price: "¥1398", nameKey: "plan.couple.advanced.name", descKey: "plan.couple.advanced.desc", highlight: true },
+  { type: "premium",  price: "¥3998", nameKey: "plan.couple.premium.name",  descKey: "plan.couple.premium.desc" },
 ];
 
 interface PaywallCardProps {
   onPay: (planType: PlanType) => void;
+  mode?: "single" | "couple";
   className?: string;
 }
 
-export function PaywallCard({ onPay, className }: PaywallCardProps) {
+export function PaywallCard({ onPay, mode = "single", className }: PaywallCardProps) {
   const { t } = useT();
+  const plans = mode === "couple" ? COUPLE_PLANS : SINGLE_PLANS;
 
   return (
     <div
@@ -51,7 +68,7 @@ export function PaywallCard({ onPay, className }: PaywallCardProps) {
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-        {PLANS.map((plan) => (
+        {plans.map((plan) => (
           <button
             key={plan.type}
             type="button"
@@ -86,7 +103,7 @@ export function PaywallCard({ onPay, className }: PaywallCardProps) {
                     fontWeight: 700,
                   }}
                 >
-                  {t(`plan.${plan.type}.name`)}
+                  {t(plan.nameKey)}
                 </span>
                 {plan.highlight && (
                   <span
@@ -105,7 +122,7 @@ export function PaywallCard({ onPay, className }: PaywallCardProps) {
                 )}
               </div>
               <p style={{ color: plan.highlight ? "rgba(255,255,255,0.5)" : MUTED, fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                {t(`plan.${plan.type}.desc`)}
+                {t(plan.descKey)}
               </p>
             </div>
             <span style={{ color: GOLD, fontFamily: SERIF, fontSize: "1rem", fontWeight: 700 }}>
