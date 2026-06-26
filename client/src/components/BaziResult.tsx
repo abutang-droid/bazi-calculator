@@ -2063,27 +2063,42 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 
       {/* 计费墙：未付费时展示 */}
       {!unlocked && (
-        <div className="rounded-xl px-4 py-3"
+        <div className="rounded-xl px-5 py-4"
           style={{
-            background: "linear-gradient(180deg, rgba(196,160,78,0.03) 0%, rgba(10,8,21,0.3) 100%)",
-            border: `1px solid rgba(196,160,78,0.10)`,
+            background: "linear-gradient(180deg, rgba(196,160,78,0.04) 0%, rgba(10,8,21,0.5) 100%)",
+            border: `1px solid rgba(196,160,78,0.12)`,
           }}>
-          <p className="text-xs mb-2.5" style={{ color: MUTED_CLR, textAlign: "center" }}>{t('paywall.subtitle')}</p>
-          <div className="flex gap-2">
+          <p className="text-xs mb-3" style={{ color: MUTED_CLR, textAlign: "center" }}>{t('paywall.subtitle')}</p>
+          <div className="flex flex-col gap-2">
             <button type="button" onClick={() => openDirectPayment('basic')}
-              className="flex-1 rounded-lg px-3 py-2.5 text-center transition-all active:scale-[0.98]"
+              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
               style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
-              <p className="text-xs font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
-              <p className="text-sm font-bold mt-0.5" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
+              <div>
+                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.basic.name')}</p>
+                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.basic.desc')}</p>
+              </div>
+              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥69</p>
             </button>
             <button type="button" onClick={() => openDirectPayment('advanced')}
-              className="flex-1 rounded-lg px-3 py-2.5 text-center transition-all active:scale-[0.98]"
+              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
               style={{ background: "#0F0C20", border: `1px solid ${GOLD}` }}>
-              <div className="flex items-center justify-center gap-1 mb-0.5">
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS, fontWeight: 600 }}>{t('plan.popular')}</span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-bold" style={{ color: "#D4B86A", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: GOLD, color: "#0A0815", fontFamily: SANS }}>{t('plan.popular')}</span>
+                </div>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{t('plan.advanced.desc')}</p>
               </div>
-              <p className="text-xs font-bold" style={{ color: "#D4B86A", fontFamily: SANS }}>{t('plan.advanced.name')}</p>
-              <p className="text-sm font-bold mt-0.5" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
+              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥699</p>
+            </button>
+            <button type="button" onClick={() => openDirectPayment('premium')}
+              className="w-full rounded-xl px-4 py-3 text-left flex items-center justify-between transition-all active:scale-[0.98]"
+              style={{ background: BG_CARD, border: `1px solid ${BORDER_CLR}` }}>
+              <div>
+                <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SANS }}>{t('plan.premium.name')}</p>
+                <p className="text-xs mt-0.5" style={{ color: MUTED_CLR }}>{t('plan.premium.desc')}</p>
+              </div>
+              <p className="text-base font-bold" style={{ color: GOLD, fontFamily: SERIF_F }}>¥1999</p>
             </button>
           </div>
         </div>
