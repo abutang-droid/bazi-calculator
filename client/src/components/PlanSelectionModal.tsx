@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import type { PlanType } from "@shared/types";
-import { PLAN_OPTIONS } from "@shared/types";
+import { PLAN_OPTIONS, COUPLE_PLAN_OPTIONS } from "@shared/types";
 import { useT } from "@/lib/i18n";
+import { usePriceFetcher } from "@/lib/priceFetcher";
 
 // ─── OraSage 设计常量（墨金主题）────────────────────────────────────
 const GOLD       = "#C4A04E";
@@ -28,8 +29,19 @@ interface PlanSelectionModalProps {
 
 export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single" }: PlanSelectionModalProps) {
   const { t } = useT();
+  const { prices } = usePriceFetcher();
   const [selectedPlan, setSelectedPlan] = useState<PlanType | null>(null);
   const [purchasing, setPurchasing] = useState(false);
+
+  // 根据 mode 选择基础方案数组，并用 fetched prices 合并动态价格
+  const baseOptions = mode === "couple" ? COUPLE_PLAN_OPTIONS : PLAN_OPTIONS;
+  const displayOptions = useMemo(() => {
+    if (!prices) return baseOptions;
+    return baseOptions.map(p => ({
+      ...p,
+      priceLabel: prices[p.type]?.[mode] ?? p.priceLabel,
+    }));
+  }, [prices, mode, baseOptions]);
 
   const WP_HOST_DOMAIN = "https://www.c2.pub";
   const WP_HOST_DOMAINS = ["https://www.c2.pub", "https://c2.pub", "http://www.c2.pub"];
@@ -175,7 +187,7 @@ export function PlanSelectionModal({ open, onClose, onSelectPlan, mode = "single
 
         {/* 方案列表 */}
         <div className="flex flex-col px-5 py-4" style={{ gap: "0.75rem" }}>
-          {PLAN_OPTIONS.map((plan) => (
+          {displayOptions.map((plan) => (
             <div
               key={plan.type}
               className="relative flex flex-col rounded-xl overflow-hidden transition-all duration-200"

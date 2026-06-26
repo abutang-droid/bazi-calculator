@@ -14,6 +14,7 @@ import path from "path";
 import { llmRateLimit, paymentRateLimit } from "./_core/rateLimitMiddleware";
 import { parseSections, buildSingleBaziPrompt, buildDoubleBaziPrompt, buildFreeInsightPrompt } from "./prompts";
 import { renderMarkdown } from "./reportHtml";
+import { getPriceMap, DEFAULT_PRICE_MAP } from "./priceFetcher";
 
 /** 推送报告 URL 到 WordPress 用户中心（独立函数，buyPlan 和补推复用） */
 async function pushReportToWordPress(wpUrl: string, params: {
@@ -285,12 +286,13 @@ export const appRouter = router({
         inputSummary: z.any().optional(),
         reportContent: z.string().optional().default(''),
       }).passthrough())
-      .mutation(async ({ ctx, input, rawInput }) => {
+      .mutation(async ({ ctx, input }) => {
         try {
         // 诊断日志
-        console.log('[buyPlan] rawInput:', typeof rawInput === 'undefined' ? 'undefined' : JSON.stringify(rawInput).substring(0, 500));
+        console.log('[buyPlan] input:', typeof input === 'undefined' ? 'undefined' : JSON.stringify(input).substring(0, 500));
         const db = await getDb();
-        const priceMap: Record<string, string> = { basic: "9.9", advanced: "99", premium: "299" };
+        // 从 WooCommerce 动态获取定价（失败时 fallback 到默认值）
+        const priceMap = await getPriceMap().catch(() => ({ ...DEFAULT_PRICE_MAP }));
 
         let purchaseId: number | null = null;
 
